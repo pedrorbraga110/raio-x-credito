@@ -1,5 +1,5 @@
 import json,gzip,statistics,sys
-d=json.load(gzip.open('/home/user/data/cvm.json.gz'))
+d=json.load(gzip.open('/home/user/data/cvm_merged.json.gz'))
 F=d['F'][1:];ia=F.index('at');log=[]
 for cd,v in d['c'].items():
     P=v[-1]

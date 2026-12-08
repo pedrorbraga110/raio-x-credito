@@ -114,7 +114,7 @@ for cd, keys in by_cd.items():
     if not m: continue  # mantem o universo atual do painel
     src_t = 'con' if used['con'] and not used['ind'] else ('ind' if not used['con'] else 'mix')
     comps[cd] = m[:2] + [src_t] + m[3:10] + [P]
-res = {'F': ['ini'] + F, 'gen': datetime.datetime.utcnow().isoformat() + 'Z', 'c': comps}
+res = {'F': ['ini'] + F, 'gen': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'c': comps}
 json.dump(res, gzip.open(out, 'wt', encoding='utf-8'))
 c = collections.Counter(v[2] for v in comps.values())
 print(len(comps), dict(c), 'sem coleta nova:', len(set(meta['c']) - set(comps)))
