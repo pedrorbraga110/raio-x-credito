@@ -4,7 +4,7 @@ on:
     - cron: '0 10 * * 1-6'   # 07h00 em Brasília, de segunda a sábado
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-njc85k]
+    branches: [main]
     paths: ['coleta/fundos.py', 'coleta/cda.py', '.github/workflows/fundos.yml']
 permissions:
   contents: write
