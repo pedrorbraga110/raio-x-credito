@@ -8,11 +8,12 @@ resumo extrativo (o trecho que diz o que está sendo comunicado).
 Saída: dados/fatos.json  {"gen": ISO, "f": {cd: [[data, assunto, resumo, link, protocolo], ...]}}
 É incremental: documentos já resumidos não são baixados de novo.
 """
-import csv, io, json, os, re, sys, time, zipfile, datetime, base64
+import gzip, csv, io, json, os, re, sys, time, zipfile, datetime, base64
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 OUT = 'dados/fatos.json'
+TXT = 'dados/fatos_txt.json.gz'  # texto bruto (início) de cada documento, para refazer resumos sem baixar de novo
 ANO0 = 2026
 UA = {'User-Agent': 'Mozilla/5.0 (raio-x-credito coleta)'}
 
@@ -76,6 +77,11 @@ CUT = re.compile(r'(?:vem|vêm)?\s*(?:a\s+público\s+)?(?:informar|comunicar|div
 TAIL = re.compile(r'\s(?:A\s+Companhia\s+manterá|A\s+Companhia\s+reitera|A\s+Companhia\s+informa\s+ainda\s+que\s+manterá|Permanecemos|Mais\s+informações|São\s+Paulo,\s+\d|Rio\s+de\s+Janeiro,\s+\d)', re.I)
 
 
+def assunto(a):
+    partes = [x.strip() for x in re.split(r'\|+', a) if x.strip()]
+    return partes[0] if partes else ''
+
+
 def resumo(t, limite=520):
     t = re.sub(r'\s+', ' ', t.replace('­', '')).strip()
     t = re.sub(r'(\w)- (\w)', r'\1\2', t)
@@ -102,38 +108,37 @@ def resumo(t, limite=520):
 
 
 def main():
-    cache = {}
-    if os.path.exists(OUT):
-        old = json.load(open(OUT, encoding='utf-8'))
-        for cd, lst in old.get('f', {}).items():
-            for it in lst:
-                cache[it[4]] = it[2]
+    txt = {}
+    if os.path.exists(TXT):
+        txt = json.loads(gzip.decompress(open(TXT, 'rb').read()))
     rows = lista()
-    print('fatos relevantes desde', ANO0, ':', len(rows), '| em cache:', sum(r['Protocolo_Entrega'] in cache for r in rows))
-    novos = [r for r in rows if r['Protocolo_Entrega'] not in cache]
+    print('fatos relevantes desde', ANO0, ':', len(rows), '| texto em cache:', sum(r['Protocolo_Entrega'] in txt for r in rows))
+    novos = [r for r in rows if r['Protocolo_Entrega'] not in txt]
 
     def faz(r):
         try:
-            return r['Protocolo_Entrega'], resumo(pdf_text(get(r['Link_Download'])))
-        except Exception as e:
+            t = re.sub(r'\s+', ' ', pdf_text(get(r['Link_Download']))).strip()
+            return r['Protocolo_Entrega'], t[:6000]
+        except Exception:
             return r['Protocolo_Entrega'], None
 
     ok = 0
     with ThreadPoolExecutor(4) as ex:
-        for k, s in ex.map(faz, novos):
-            if s is not None:
-                cache[k] = s
+        for k, t in ex.map(faz, novos):
+            if t is not None:
+                txt[k] = t
                 ok += 1
-    print('novos resumidos:', ok, 'de', len(novos))
+    print('novos baixados:', ok, 'de', len(novos))
     f = {}
     for r in rows:
         k = r['Protocolo_Entrega']
         cd = re.sub(r'\D', '', r.get('Codigo_CVM') or '').zfill(6)
         d = (r.get('Data_Entrega') or r.get('Data_Referencia'))[:10]
-        f.setdefault(cd, []).append([d, (r.get('Assunto') or '').strip(), cache.get(k, ''), r['Link_Download'], k])
+        f.setdefault(cd, []).append([d, assunto(r.get('Assunto') or ''), resumo(txt[k]) if txt.get(k) else '', r['Link_Download'], k])
     for v in f.values():
         v.sort(key=lambda x: x[0], reverse=True)
     os.makedirs('dados', exist_ok=True)
+    open(TXT, 'wb').write(gzip.compress(json.dumps(txt, ensure_ascii=False).encode(), 9))
     json.dump({'gen': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'), 'f': f},
               open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('empresas com fatos:', len(f))

@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add dados/fatos.json
+          git add dados/fatos.json dados/fatos_txt.json.gz
           git commit -m "Fatos relevantes $(date -u +%F)" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
