@@ -188,6 +188,11 @@ for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência d
     if b.get('ix') == 'IPCA SPREAD' and b.get('ti') is not None and b.get('ntnb'):
         cur = NB.get(pdate(d1), {}); v = pdate(b['ntnb'])
         if v in cur: b['spi'] = round(((1 + b['ti'] / 100) / (1 + cur[v] / 100) - 1) * 1e4, 2); b['nbx'] = cur[v]
+    if b.get('ix') == 'IPCA SPREAD' and b.get('ntnb'):  # histórico do spread da indicativa (gráfico)
+        v = pdate(b['ntnb']); sx = lambda x, d: round(((1 + x / 100) / (1 + NB[d][v] / 100) - 1) * 100, 4)
+        b['hs'] = [[d, sx(x, pdate(d))] for d, x in b['h'] if v in NB.get(pdate(d), {})]
+        cur = NB.get(pdate(d1), {})
+        if v in cur and b.get('imin') is not None: b['smin'], b['smax'] = sx(b['imin'], pdate(d1)), sx(b['imax'], pdate(d1))
 meta = dict(nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
