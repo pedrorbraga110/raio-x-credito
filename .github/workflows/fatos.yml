@@ -1,0 +1,29 @@
+name: Fatos relevantes CVM
+on:
+  schedule:
+    - cron: '30 9 * * *'   # todo dia, 06h30 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['coleta/fatos.py', '.github/workflows/fatos.yml']
+permissions:
+  contents: write
+concurrency: {group: fatos, cancel-in-progress: false}
+jobs:
+  fatos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pypdf==5.1.0
+      - run: python coleta/fatos.py
+      - name: Grava no repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/fatos.json
+          git commit -m "Fatos relevantes $(date -u +%F)" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
