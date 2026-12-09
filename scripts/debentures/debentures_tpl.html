@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debêntures: taxas e negócios</title>
-<meta name="claude:search" content="Visão de debêntures do painel Raio-X de crédito. Em cima, a base de todas as séries com taxa indicativa, duration, Z-spread, % do PU par e variação na semana, com busca e filtros por indexador; embaixo, o histórico de negócios de cada papel, só com negócios intermediados (passagens descartadas), comparados com a taxa indicativa. Visual em marinho e ouro, como uma tabela de cotações de jornal financeiro.">
+<meta name="claude:search" content="Visão de debêntures do painel Raio-X de crédito. Em cima, a base de todas as séries com taxa indicativa, duration, % do PU par e variação na semana, com busca e filtros por indexador; embaixo, o histórico de negócios de cada papel, só com negócios intermediados (passagens descartadas), comparados com a taxa indicativa. Visual em marinho e ouro, como uma tabela de cotações de jornal financeiro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -110,7 +110,7 @@ $('#fl').addEventListener('click',e=>{S.lei=!S.lei;e.currentTarget.setAttribute(
 $('#fn').addEventListener('click',e=>{S.neg=!S.neg;e.currentTarget.setAttribute('aria-pressed',S.neg);S.lim=100;render()});
 $('#q').addEventListener('input',e=>{S.q=e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();S.lim=100;render()});
 $('#more').addEventListener('click',()=>{S.lim+=200;render()});
-const COLS=[['c','Código','l'],['n','Emissor','l'],['ix','Indexador'],['rem','Remuneração'],['vk','Vencimento'],['ti','Taxa indic.'],['var','Var. (bps)'],['durA','Duration'],['par','% PU par'],['z','Z-spread'],['lei','12.431'],['nn','Negócios']];
+const COLS=[['c','Código','l'],['n','Emissor','l'],['ix','Indexador'],['rem','Remuneração'],['vk','Vencimento'],['ti','Taxa indic.'],['var','Var. (bps)'],['durA','Duration'],['par','% PU par'],['lei','12.431'],['nn','Negócios']];
 $('#th').innerHTML=COLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col">${l}</th>`).join('');
 $('#th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(['c','n','ix','rem','vk'].includes(k)?1:-1);S.sort=k;render()});
 function rows(){const q=S.q;return B.filter(b=>(!S.ix.size||S.ix.has(b.ix))&&(!S.lei||b.lei)&&(!S.neg||b.nn)&&(!q||(b.c+' '+b.n+' '+(b.rs||'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)))
@@ -119,7 +119,7 @@ const sg=v=>v==null?'–':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${
 function render(){
  const R=rows();
  $('#th').querySelectorAll('th').forEach(th=>{if(th.dataset.k===S.sort)th.setAttribute('aria-sort',S.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort')});
- $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}</td><td class="l">${esc(b.n)}${b.fora?' <span class="pill">fora da base</span>':''}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${esc(b.rem||'–')}</td><td>${esc(b.v||'–')}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${nf(b.durA,1)}</td><td>${nf(b.par,1)}</td><td>${nf(b.z,2)}</td><td>${b.lei?'<span class="pill g">Sim</span>':''}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="12" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}</td><td class="l">${esc(b.n)}${b.fora?' <span class="pill">fora da base</span>':''}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${esc(b.rem||'–')}</td><td>${esc(b.v||'–')}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${nf(b.durA,1)}</td><td>${nf(b.par,1)}</td><td>${b.lei?'<span class="pill g">Sim</span>':''}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="11" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
  $('#more').hidden=R.length<=S.lim;$('#more').textContent=`Mostrar mais (${(R.length-S.lim).toLocaleString('pt-BR')} restantes)`;
 }
 $('#tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)});
@@ -138,7 +138,7 @@ function neg(){
   const ta=$('#tall');if(ta)ta.addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,false)});return}
  const ts=TB[b.c]||[];$('#hn').textContent=`Histórico de negócios: ${b.c}`;
  const rx=b.cd?`<a href="index.html#c-${esc(b.cd)}">abrir no Raio-X</a>`:'';
- const F=b.fora?[['Razão social',b.rs]]:[['Indexador',IXN[b.ix]||b.ix],['Remuneração',b.rem],['Vencimento',b.v],['Taxa indicativa',b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)],['Intervalo indicativo',b.imin!=null?nf(b.imin,2)+' – '+nf(b.imax,2):'–'],['Taxa compra / venda',b.tc!=null?nf(b.tc,2)+' / '+nf(b.tv,2):'–'],['PU indicativo',nf(b.pu,2)],['PU par',nf(b.pp,2)],['% PU par',nf(b.par,2)],['VNA',nf(b.vna,2)],['Duration',b.durA!=null?nf(b.durA,2)+' anos':'–'],['Z-spread',nf(b.z,2)],['NTN-B de referência',b.ntnb||'–'],['% Reúne',b.re||'–'],['Lei 12.431',b.lei?'Sim':'Não']];
+ const F=b.fora?[['Razão social',b.rs]]:[['Indexador',IXN[b.ix]||b.ix],['Remuneração',b.rem],['Vencimento',b.v],['Taxa indicativa',b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)],['Intervalo indicativo',b.imin!=null?nf(b.imin,2)+' – '+nf(b.imax,2):'–'],['Taxa compra / venda',b.tc!=null?nf(b.tc,2)+' / '+nf(b.tv,2):'–'],['PU indicativo',nf(b.pu,2)],['PU par',nf(b.pp,2)],['% PU par',nf(b.par,2)],['VNA',nf(b.vna,2)],['Duration',b.durA!=null?nf(b.durA,2)+' anos':'–'],['NTN-B de referência',b.ntnb||'–'],['% Reúne',b.re||'–'],['Lei 12.431',b.lei?'Sim':'Não']];
  el.innerHTML=`<p style="margin:6px 0 0"><b>${esc(b.n)}</b> <span class="mut sm">${esc(b.rs||'')}${b.st?' · '+esc(b.st):''}</span> ${rx} · <button class="chip" id="clr" style="min-height:32px;padding:2px 12px">Ver todos os papéis</button></p>
  <div class="ficha">${F.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v??'–')}</b></div>`).join('')}</div>
  <div class="lgd"><span><i style="background:var(--acc)"></i>Taxa indicativa</span><span><i style="background:var(--sky);height:10px;opacity:.5"></i>Intervalo indicativo (${esc(M.base)})</span><span><i class="dot"></i>Negócio válido (tamanho = volume)</span></div>
