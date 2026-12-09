@@ -90,7 +90,7 @@ tbody tr{cursor:default}
   <div class="fig" id="g1" role="img" aria-label="Captação líquida por período e categoria"></div>
 
   <h2>Patrimônio líquido</h2>
-  <p class="mut sm">Fim de cada mês e último dia disponível, em R$ bilhões.</p>
+  <p class="mut sm">Fim de cada mês e último dia disponível, em R$ bilhões.</p><div class="lgd" id="lgd2"></div>
   <div class="fig" id="g2" role="img" aria-label="Patrimônio líquido por categoria"></div>
 
   <h2>Gestores</h2>
@@ -160,7 +160,7 @@ const ticks=(lo,hi,n=5)=>{const sp=hi-lo||1,st0=Math.pow(10,Math.floor(Math.log1
 function periodos(){const g=[];const key=d=>{if(st.per==='d')return d;if(st.per==='m')return d.slice(0,7);const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
   let i0=0;if(st.per==='d')i0=Math.max(0,nd-66);
   for(let i=i0;i<nd;i++){const k=key(datas[i]);if(!g.length||g[g.length-1].k!==k)g.push({k,i0:i,i1:i});else g[g.length-1].i1=i}
-  if(st.per==='s'&&g.length>78)g.splice(0,g.length-78);return g}
+  const mx=st.per==='s'?($('#g1').clientWidth<600?26:78):st.per==='d'?($('#g1').clientWidth<600?22:66):99;if(g.length>mx)g.splice(0,g.length-mx);return g}
 const rot=(p)=>st.per==='m'?MES[+p.k.slice(5,7)-1]+'/'+p.k.slice(2,4):dBR(datas[p.i0]).slice(0,5)+(st.per==='s'?' a '+dBR(datas[p.i1]).slice(0,5):'');
 function g1(){const el=$('#g1'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:8,t:10,b:26};
   const cats=CATS.filter(c=>st.cats.has(c));
@@ -180,6 +180,7 @@ function g1(){const el=$('#g1'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:8,t
 }
 function g2(){const el=$('#g2'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:150,t:12,b:26};if(W<520)m.r=12;
   const cats=CATS.filter(c=>st.cats.has(c));
+  $('#lgd2').innerHTML=m.r>100?'':cats.map(c=>`<span><i style="background:${CV[c]}"></i>${D.cats[c]}: R$ ${f2(A.pl[c][nd-1]/1000)} bi</span>`).join('');
   const idx=[];for(let i=0;i<nd;i++)if(i===nd-1||datas[i+1].slice(0,7)!==datas[i].slice(0,7))idx.push(i);
   let hi=0;for(const c of cats)for(const i of idx)hi=Math.max(hi,A.pl[c][i]/1000);const T=ticks(0,hi);hi=T[T.length-1];
   const y=v=>m.t+(hi-v)/(hi||1)*(H-m.t-m.b),x=k=>m.l+(idx.length<2?0:k/(idx.length-1))*(W-m.l-m.r);
@@ -189,12 +190,12 @@ function g2(){const el=$('#g2'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:150
   for(const c of cats){const pts=idx.map((i,k)=>[x(k),y(A.pl[c][i]/1000)]);s+=`<path d="M${pts.map(p=>p.join(',')).join('L')}" fill="none" stroke="${CV[c]}" stroke-width="2" stroke-linejoin="round"/>`;const lp=pts[pts.length-1];s+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="${CV[c]}" stroke="var(--bg)" stroke-width="2"/>`;ends.push({c,y:lp[1],v:A.pl[c][nd-1]/1000})}
   if(m.r>100){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+30);for(const e of ends)s+=`<text x="${W-m.r+10}" y="${e.y}" style="font:600 12px Inter;fill:var(--ink)">${esc(D.cats[e.c].replace(' (Lei 12.431)',''))}<tspan x="${W-m.r+10}" dy="15" style="font-weight:400;fill:var(--mut)">R$ ${f2(e.v)} bi</tspan></text>`}
   const every=Math.ceil(idx.length/(W/60));idx.forEach((i,k)=>{if((idx.length-1-k)%every===0)s+=`<text class="ax" x="${x(k)}" y="${H-8}" text-anchor="middle">${MES[+datas[i].slice(5,7)-1]}/${datas[i].slice(2,4)}</text>`});
-  s+=`<line id="xh" class="grid" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--mut)" hidden/>`;
+  s+=`<line id="xh" class="grid" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--mut);display:none"/>`;
   s+=`<rect id="hit2" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
   el.innerHTML=s+'</svg>';
-  const xh=el.querySelector('#xh');el.querySelector('#hit2').onmousemove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left;const k=Math.max(0,Math.min(idx.length-1,Math.round((px-m.l)/((W-m.l-m.r)/Math.max(1,idx.length-1)))));const i=idx[k];xh.setAttribute('x1',x(k));xh.setAttribute('x2',x(k));xh.removeAttribute('hidden');
+  const xh=el.querySelector('#xh');el.querySelector('#hit2').onmousemove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left;const k=Math.max(0,Math.min(idx.length-1,Math.round((px-m.l)/((W-m.l-m.r)/Math.max(1,idx.length-1)))));const i=idx[k];xh.setAttribute('x1',x(k));xh.setAttribute('x2',x(k));xh.style.display='';
     let t=0;showTip(el,`<b>${dBR(datas[i])}</b><table>${cats.map(c=>{const v=A.pl[c][i]/1000;t+=v;return`<tr><td><i style="background:${CV[c]}"></i>${D.cats[c]}</td><td>${f2(v)}</td></tr>`}).join('')}${cats.length>1?`<tr><td><b>Total</b></td><td><b>${f2(t)}</b></td></tr>`:''}</table><span class="mut">R$ bilhões</span>`,px,e.clientY-b.top)};
-  el.querySelector('#hit2').onmouseleave=()=>{hideTip();xh.setAttribute('hidden','')}}
+  el.querySelector('#hit2').onmouseleave=()=>{hideTip();xh.style.display='none'}}
 // tabelas
 const FI=Object.fromEntries(D.Fcols.map((c,i)=>[c,i]));
 function tabela(id,cols,rows,sk,n,more){const t=$(id);const [k,dir]=st[sk];

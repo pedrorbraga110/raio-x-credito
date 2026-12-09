@@ -46,7 +46,7 @@ R_CAIXA = re.compile(r'\bCFIN\b|LIQUIDEZ|TITULOS PUBLICOS|TESOURARIA|\bSOBERANO\
 LIMPA = [r'\bLTDA\b\.?', r'\bS\.?\s?A\.?$', r'\bS/A\b', r'\bEIRELI\b', r'\bDISTRIBUIDORA DE TITULOS E VALORES MOBILIARIOS\b',
          r'\bDTVM\b', r'\bGESTAO DE RECURSOS\b', r'\bGESTAO DE INVESTIMENTOS\b', r'\bGESTORA DE RECURSOS\b', r'\bADMINISTRACAO DE RECURSOS\b',
          r'\bGESTAO DE ATIVOS\b', r'\bADMINISTRADORA DE RECURSOS\b', r'\bINVESTIMENTOS\b', r'\bGESTAO\b', r'\bGESTORA\b', r'\bCAPITAL\b(?= *$)',
-         r'\bBRASIL\b(?= *$)', r'\bDO BRASIL\b(?= *$)', r'[-,.]+\s*$']
+         r'(?<!\bDO )\bBRASIL\b(?= *$)', r'[-,.]+\s*$']
 MARCAS = [('ITAU UNIBANCO ASSET', 'Itaú Asset'), ('ITAU DTVM', 'Itaú Asset'), ('BB GESTAO DE RECURSOS', 'BB Asset'), ('BB ASSET', 'BB Asset'),
           ('BANCO BRADESCO', 'Bradesco Asset'), ('BRAM', 'Bradesco Asset'), ('BRADESCO ASSET', 'Bradesco Asset'),
           ('SANTANDER', 'Santander Asset'), ('CAIXA ECONOMICA', 'Caixa Asset'), ('CAIXA DTVM', 'Caixa Asset'), ('CAIXA ASSET', 'Caixa Asset'),
@@ -56,7 +56,7 @@ MARCAS = [('ITAU UNIBANCO ASSET', 'Itaú Asset'), ('ITAU DTVM', 'Itaú Asset'), 
           ('ICATU', 'Icatu Vanguarda'), ('SICREDI', 'Sicredi'), ('SICOOB', 'Sicoob'), ('SAFRA', 'Safra'), ('BNP PARIBAS', 'BNP Paribas'),
           ('PLURAL', 'Plural'), ('GENIAL', 'Genial'), ('OPPORTUNITY', 'Opportunity'), ('ABSOLUTE', 'Absolute'), ('LEGACY', 'Legacy'),
           ('ITAU', 'Itaú Asset'), ('BANCO DO BRASIL', 'BB Asset'), ('UBS', 'UBS'), ('JP MORGAN', 'J.P. Morgan'), ('MAG ', 'MAG'),
-          ('SULAMERICA', 'SulAmérica'), ('PORTO', 'Porto Asset'), ('BANRISUL', 'Banrisul'), ('DAYCOVAL', 'Daycoval'), ('VALORA', 'Valora'),
+          ('SULAMERICA', 'SulAmérica'), ('SUL AMERICA', 'SulAmérica'), ('BANCO DO NORDESTE', 'BNB'), ('PORTO', 'Porto Asset'), ('BANRISUL', 'Banrisul'), ('DAYCOVAL', 'Daycoval'), ('VALORA', 'Valora'),
           ('POLO', 'Polo'), ('QUASAR', 'Quasar'), ('CANVAS', 'Canvas'), ('TAG ', 'TAG'), ('WESTERN ASSET', 'Western Asset'), ('ITAU', 'Itaú Asset')]
 
 
@@ -69,7 +69,11 @@ def gestor_curto(n):
         s = re.sub(p, '', s).strip()
     s = re.sub(r'\s+', ' ', s).strip(' -.,')
     keep = {'BB', 'XP', 'BTG', 'JGP', 'SPX', 'ARX', 'AZ', 'BNP', 'UBS', 'TAG', 'MAG', 'RBR', 'VBI', 'CSHG', 'BV', 'ASA', 'GTI', 'QR', 'ACE'}
-    return ' '.join(w if w in keep else w.capitalize() for w in s.split()) or (n or '').title()
+    orig = {sem_acento(w): w for w in re.sub(r'[^\w&/.-]+', ' ', (n or '').upper()).split()}
+    s = ' '.join(orig.get(w, w) for w in s.split())
+    keep = keep | {sem_acento(w) for w in keep}
+    low = {'DE', 'DO', 'DA', 'DOS', 'DAS', 'E'}
+    return ' '.join(w if w in keep else w.lower() if w in low and i else w.capitalize() for i, w in enumerate(s.split())) or (n or '').title()
 
 
 def nome_fundo(n):
