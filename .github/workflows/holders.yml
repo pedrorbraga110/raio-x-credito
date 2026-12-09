@@ -4,7 +4,7 @@ on:
     - cron: '30 10 * * 1'   # segunda, 07h30 em Brasília (a carteira é mensal)
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-njc85k]
+    branches: [main]
     paths: ['coleta/holders.py', 'dados/deb_cadastro.json', '.github/workflows/holders.yml']
 permissions:
   contents: write
