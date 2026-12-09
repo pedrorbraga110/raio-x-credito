@@ -81,8 +81,7 @@ def resumo(t, limite=520):
     t = re.sub(r'(\w)- (\w)', r'\1\2', t)
     m = CUT.search(t)
     if m and m.end() < len(t) - 40:
-        s = t[m.end():]
-        s = s[:1].upper() + s[1:]
+        s = t[m.end():].strip(' .,:;-–')
     else:
         i = t.upper().find('FATO RELEVANTE')
         s = t[i + 14:] if i >= 0 else t
@@ -91,6 +90,7 @@ def resumo(t, limite=520):
         if m2 and m2.start() < 300:
             s = s[m2.end():]
     s = s.strip(' .,:;-–')
+    s = s[:1].upper() + s[1:]
     mt = TAIL.search(s)
     if mt and mt.start() > 120:
         s = s[:mt.start()]
