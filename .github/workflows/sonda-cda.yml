@@ -1,0 +1,22 @@
+name: Sonda CDA
+on:
+  push:
+    branches: [claude/project-thread-njc85k]
+    paths: ['coleta/sonda_cda.py', '.github/workflows/sonda-cda.yml']
+permissions:
+  contents: write
+jobs:
+  sonda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python coleta/sonda_cda.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/sonda_cda.txt
+          git commit -m "Sonda CDA" || exit 0
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
