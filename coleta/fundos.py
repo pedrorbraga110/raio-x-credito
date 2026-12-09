@@ -183,11 +183,28 @@ def main():
                 v = x['c']
             f = cad[cn]
             s = serie[(f['cat'], f['cic'], f['exc'], f['prev'], d)]
-            s[0] += v[0]; s[1] += v[1]; s[2] += v[2]
+            s[0] += v[0]; s[1] += v[1]
             porfundo[cn].append((d,) + v)
         diag.append(f'{m:%Y-%m}: {len(dia)} linhas de crédito')
     diag.append(f'datas só com subclasses somadas: {nsub}')
     datas = sorted({k[4] for k in serie})
+    # PL: repete o último PL informado por até 7 dias corridos, para que fundos que entregam com atraso
+    # (ou em dias alternados) não façam o patrimônio cair de um dia para o outro
+    dd = [datetime.date.fromisoformat(d) for d in datas]
+    for cn, rows in porfundo.items():
+        rows.sort()
+        f = cad[cn]
+        base = (f['cat'], f['cic'], f['exc'], f['prev'])
+        j = 0
+        for i, d in enumerate(datas):
+            while j + 1 < len(rows) and rows[j + 1][0] <= d:
+                j += 1
+            r = rows[j]
+            if r[0] > d:
+                continue
+            if (dd[i] - datetime.date.fromisoformat(r[0])).days > 7:
+                continue
+            serie[base + (d,)][2] += r[3]
     # descarta o último dia se poucas classes reportaram (arquivo do dia ainda incompleto)
     cont = collections.Counter(r[0] for rows in porfundo.values() for r in rows)
     ult = datas[-1]

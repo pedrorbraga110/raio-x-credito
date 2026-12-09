@@ -118,7 +118,7 @@ let D;
 try{D=window.__FUNDOS__||await (await fetch('dados/fundos.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados dos fundos.</p>';return}
 const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',liv:'var(--c-liv)',hg:'var(--c-hg)'};
 // descarta o último dia se ele tiver bem menos fundos reportando que a mediana recente (arquivo do dia ainda incompleto)
-let nd=D.datas.length;{const r=D.nreport.slice(-11,-1).slice().sort((a,b)=>a-b),m=r[r.length>>1]||0;while(nd>1&&D.nreport[nd-1]<.8*m)nd--}
+let nd=D.datas.length;{const r=D.nreport.slice(-11,-1).slice().sort((a,b)=>a-b),m=r[r.length>>1]||0;while(nd>1&&D.nreport[nd-1]<.9*m)nd--}
 const datas=D.datas.slice(0,nd);
 const st={cats:new Set(CATS),cic:false,exc:true,prev:true,per:'s',jan:'mtd',ng:25,nf:50,q:'',sg:['f',-1],sf:['f',-1]};
 const keyOk=k=>{const [c,ci,ex,pv]=k.split('|');return st.cats.has(c)&&(st.cic||ci==='0')&&(st.exc||ex==='0')&&(st.prev||pv==='0')};
