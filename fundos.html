@@ -68,7 +68,7 @@ input[type=range]{accent-color:var(--gold);width:180px;min-height:40px}.seg outp
 .tip td{padding:1px 0 1px 12px;border:0}.tip td:first-child{padding-left:0;text-align:left}
 .lgd i{height:10px;width:10px;border-radius:2px}
 .pos{color:var(--grn)}.neg{color:var(--red)}
-.cat{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.cat{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0;box-shadow:0 0 0 1.5px var(--bg)}
 .kpis b.pos{color:var(--grn)}.kpis b.neg{color:var(--red)}
 tbody tr{cursor:default}
 </style>
@@ -158,7 +158,7 @@ function kpis(){const ult=datas[nd-1],du=new Date(ult+'T12:00');
 const tip=document.createElement('div');tip.className='tip';tip.hidden=true;
 function showTip(el,html,x,y){if(tip.parentNode!==el)el.append(tip);tip.innerHTML=html;tip.hidden=false;const W=el.clientWidth,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-w,x+14))+'px';tip.style.top=Math.max(0,y-10)+'px'}
 const hideTip=()=>tip.hidden=true;
-const ticks=(lo,hi,n=5)=>{const sp=hi-lo||1,st0=Math.pow(10,Math.floor(Math.log10(sp/n))),m=[1,2,2.5,5,10].find(m=>sp/(st0*m)<=n)*st0;const t=[];for(let v=Math.ceil(lo/m)*m;v<=hi+1e-9;v+=m)t.push(+v.toFixed(10));return t};
+const ticks=(lo,hi,n=5)=>{const sp=hi-lo||1,st0=Math.pow(10,Math.floor(Math.log10(sp/n))),m=[1,2,2.5,5,10].find(m=>sp/(st0*m)<=n)*st0;const t=[];let v=Math.floor(lo/m+1e-9)*m;for(;v<hi-1e-9;v+=m)t.push(+v.toFixed(10));t.push(+v.toFixed(10));return t};
 // agrupamento de períodos
 function periodos(){const g=[];const key=d=>{if(st.per==='d')return d;if(st.per==='m')return d.slice(0,7);const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
   let i0=0;if(st.per==='d')i0=Math.max(0,nd-66);
@@ -210,7 +210,7 @@ function tabela(id,cols,rows,sk,n,more){const t=$(id);const [k,dir]=st[sk];
 const ji=()=>FI[st.jan];
 function tg(){const G=new Map();for(const f of D.F){if(!fOk(f))continue;let g=G.get(f[1]);if(!g)G.set(f[1],g={n:D.G[f[1]],pl:0,f:0,q:0,c:new Set()});g.pl+=f[6];g.f+=f[ji()];g.q++;g.c.add(f[2])}
   const rows=[...G.values()].map(g=>({...g,p:g.pl-g.f>0?g.f/(g.pl-g.f)*100:null}));
-  tabela('#tg',[{k:'n',h:'Gestor',l:1,f:r=>`${[...r.c].map(c=>`<i class="cat" style="background:${CV[c]}"></i>`).join('')}${esc(r.n)}`},{k:'q',h:'Fundos',f:r=>ni.format(r.q)},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'p',h:'% do PL inicial',t:'Captação líquida sobre o PL no início do período',f:r=>r.p==null?'':sg(r.p)+'%',c:r=>cl(r.p)}],rows,'sg','ng',tg)}
+  tabela('#tg',[{k:'n',h:'Gestor',l:1,f:r=>`${CATS.filter(c=>r.c.has(c)).map(c=>`<i class="cat" style="background:${CV[c]}"></i>`).join('')}${esc(r.n)}`},{k:'q',h:'Fundos',f:r=>ni.format(r.q)},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'p',h:'% do PL inicial',t:'Captação líquida sobre o PL no início do período',f:r=>r.p==null?'':sg(r.p)+'%',c:r=>cl(r.p)}],rows,'sg','ng',tg)}
 function tf(){const q=st.q;const rows=D.F.filter(f=>fOk(f)&&(!q||f[0].toLowerCase().includes(q)||D.G[f[1]].toLowerCase().includes(q)||f[8].includes(q.replace(/\D/g,'')||'#'))).map(f=>({n:f[0],g:D.G[f[1]],c:f[2],pl:f[6],q:f[7],f:f[ji()],cn:f[8],exc:f[3],pc:f[4],pq:f[5],mes:f[9],det:f[10]}));
   const DN=['Deb.','LF','CDB','CRA','CRI','NC/NP'];
   const cnpj=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
