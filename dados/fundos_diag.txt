@@ -1,30 +1,35 @@
 Classe_Cotas: [('N', 16927), ('', 10440), ('S', 9812)]
-classes de crédito: Counter({'inc': 2886, 'liv': 1495, 'hg': 787})
-cic: Counter({('inc', 0): 2186, ('liv', 0): 928, ('inc', 1): 700, ('liv', 1): 567, ('hg', 0): 444, ('hg', 1): 343})
-2025-01: 64891 linhas de crédito
-2025-02: 60567 linhas de crédito
-2025-03: 58807 linhas de crédito
-2025-04: 62989 linhas de crédito
-2025-05: 67622 linhas de crédito
-2025-06: 66140 linhas de crédito
-2025-07: 78050 linhas de crédito
-2025-08: 72954 linhas de crédito
-2025-09: 78623 linhas de crédito
-2025-10: 84620 linhas de crédito
-2025-11: 72205 linhas de crédito
-2025-12: 86725 linhas de crédito
-2026-01: 85063 linhas de crédito
-2026-02: 74288 linhas de crédito
-2026-03: 92588 linhas de crédito
-2026-04: 85708 linhas de crédito
-2026-05: 87140 linhas de crédito
-2026-06: 92818 linhas de crédito
-2026-07: 103211 linhas de crédito
-2026-08: 95639 linhas de crédito
-2026-09: 97361 linhas de crédito
-2026-10: 98827 linhas de crédito
-2026-11: 90577 linhas de crédito
-2026-12: 22719 linhas de crédito
-datas só com subclasses somadas: 48638
-datas 2025-01-02..2026-12-08 (494), fundos ativos 4819, gestores 312, tamanho 998638
-últimos dias (classes reportando): [('2026-11-27', 24), ('2026-11-30', 24), ('2026-12-01', 24), ('2026-12-02', 24), ('2026-12-03', 24), ('2026-12-04', 24), ('2026-12-07', 24), ('2026-12-08', 2)]
+cad_fi cols: ['TP_FUNDO', 'CNPJ_FUNDO', 'DENOM_SOCIAL', 'DT_REG', 'DT_CONST', 'CD_CVM', 'DT_CANCEL', 'SIT', 'DT_INI_SIT', 'DT_INI_ATIV', 'DT_INI_EXERC', 'DT_FIM_EXERC', 'CLASSE', 'DT_INI_CLASSE', 'RENTAB_FUNDO', 'CONDOM', 'FUNDO_COTAS', 'FUNDO_EXCLUSIVO', 'TRIB_LPRAZO', 'PUBLICO_ALVO', 'ENTID_INVEST', 'TAXA_PERFM', 'INF_TAXA_PERFM', 'TAXA_ADM', 'INF_TAXA_ADM', 'VL_PATRIM_LIQ', 'DT_PATRIM_LIQ', 'DIRETOR', 'CNPJ_ADMIN', 'ADMIN', 'PF_PJ_GESTOR', 'CPF_CNPJ_GESTOR', 'GESTOR', 'CNPJ_AUDITOR', 'AUDITOR', 'CNPJ_CUSTODIANTE', 'CUSTODIANTE', 'CNPJ_CONTROLADOR', 'CONTROLADOR', 'INVEST_CEMPR_EXTER', 'CLASSE_ANBIMA']
+fundos antigos (cad_fi) acrescentados: 1609
+classes de crédito: Counter({'inc': 3149, 'hg': 2000, 'liv': 1556})
+cic: Counter({('inc', 0): 2406, ('hg', 0): 1350, ('liv', 0): 956, ('inc', 1): 743, ('hg', 1): 650, ('liv', 1): 600})
+2025-01: 65140 linhas de crédito
+2025-02: 60671 linhas de crédito
+2025-03: 58676 linhas de crédito
+2025-04: 62617 linhas de crédito
+2025-05: 67022 linhas de crédito
+2025-06: 65358 linhas de crédito
+2025-07: 77089 linhas de crédito
+2025-08: 72072 linhas de crédito
+2025-09: 77688 linhas de crédito
+2025-10: 83599 linhas de crédito
+2025-11: 71325 linhas de crédito
+2025-12: 85660 linhas de crédito
+2026-01: 84029 linhas de crédito
+2026-02: 73373 linhas de crédito
+2026-03: 91436 linhas de crédito
+2026-04: 84628 linhas de crédito
+2026-05: 86006 linhas de crédito
+2026-06: 91590 linhas de crédito
+2026-07: 101808 linhas de crédito
+2026-08: 94342 linhas de crédito
+2026-09: 96052 linhas de crédito
+2026-10: 97501 linhas de crédito
+2026-11: 89347 linhas de crédito
+2026-12: 22398 linhas de crédito
+datas só com subclasses somadas: 47343
+datas 2025-01-02..2026-12-08 (495), fundos ativos 4754, gestores 302, tamanho 989408
+últimos dias (classes reportando): [('2026-11-27', 4680), ('2026-11-30', 4726), ('2026-12-01', 4731), ('2026-12-02', 4733), ('2026-12-03', 4727), ('2026-12-04', 4626), ('2026-12-07', 3579), ('2026-12-08', 2)]
+inc (sem cotas) fim do mês: PL bi, fluxo do mês bi: [('2025-01-31', 187.1, -0.3), ('2025-02-28', 193.0, 3.8), ('2025-03-31', 206.4, 10.4), ('2025-04-30', 217.6, 8.2), ('2025-05-30', 230.4, 12.0), ('2025-06-30', 246.6, 12.5), ('2025-07-31', 261.3, 18.6), ('2025-08-29', 284.0, 18.9), ('2025-09-30', 310.7, 20.3), ('2025-10-31', 326.9, 9.7), ('2025-11-28', 339.4, 9.5), ('2025-12-31', 349.6, 7.7), ('2026-01-30', 364.0, 7.5), ('2026-02-27', 374.1, 8.0), ('2026-03-31', 384.8, 11.7), ('2026-04-30', 384.0, -0.1), ('2026-05-29', 373.9, -12.6), ('2026-06-30', 376.8, -1.6), ('2026-07-31', 380.2, -1.2), ('2026-08-31', 388.3, 5.1), ('2026-09-30', 385.3, -3.0), ('2026-10-30', 382.9, -4.6), ('2026-11-30', 370.2, -12.1), ('2026-12-08', 0.0, -2.9)]
+liv (sem cotas) fim do mês: PL bi, fluxo do mês bi: [('2025-01-31', 413.6, 1.4), ('2025-02-28', 410.3, -7.5), ('2025-03-31', 411.0, -3.4), ('2025-04-30', 419.5, 6.9), ('2025-05-30', 435.9, 8.8), ('2025-06-30', 443.4, 5.7), ('2025-07-31', 455.7, 6.7), ('2025-08-29', 473.2, 8.4), ('2025-09-30', 486.1, 10.7), ('2025-10-31', 509.2, 12.0), ('2025-11-28', 513.4, 3.5), ('2025-12-31', 516.2, -1.9), ('2026-01-30', 532.2, 9.5), ('2026-02-27', 552.6, 10.2), ('2026-03-31', 562.7, 5.0), ('2026-04-30', 560.7, -8.1), ('2026-05-29', 570.2, 2.7), ('2026-06-30', 582.4, 5.5), ('2026-07-31', 591.3, 1.5), ('2026-08-31', 609.3, 11.5), ('2026-09-30', 619.9, 3.8), ('2026-10-30', 627.7, 0.6), ('2026-11-30', 630.6, -3.3), ('2026-12-08', 0.0, -0.0)]
+hg (sem cotas) fim do mês: PL bi, fluxo do mês bi: [('2025-01-31', 839.0, -8.4), ('2025-02-28', 843.8, -3.8), ('2025-03-31', 860.0, 6.9), ('2025-04-30', 860.0, -9.5), ('2025-05-30', 877.2, 7.2), ('2025-06-30', 885.7, -1.4), ('2025-07-31', 907.0, 9.9), ('2025-08-29', 922.8, 5.2), ('2025-09-30', 943.4, 8.7), ('2025-10-31', 970.4, 15.2), ('2025-11-28', 976.0, -4.6), ('2025-12-31', 967.3, -20.4), ('2026-01-30', 981.9, 2.1), ('2026-02-27', 990.0, -2.5), ('2026-03-31', 995.9, -4.6), ('2026-04-30', 991.3, -15.4), ('2026-05-29', 996.2, -6.6), ('2026-06-30', 1013.8, 6.5), ('2026-07-31', 1037.5, 11.0), ('2026-08-31', 1048.8, -0.4), ('2026-09-30', 1071.0, 10.7), ('2026-10-30', 1081.3, -0.4), ('2026-11-30', 1080.9, -7.5), ('2026-12-08', 0.0, -0.2)]
