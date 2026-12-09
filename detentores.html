@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detentores de debêntures</title>
+<meta name="claude:search" content="Visão de detentores de debêntures do painel Raio-X de crédito: quanto cada fundo e cada gestor carrega de cada debênture e de cada emissor, com variação no mês e participação no estoque, a partir da carteira mensal (CDA) entregue à CVM. Tabelas por emissor, por papel e por gestor com ficha de detalhe. Paleta marinho e ouro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: o livro de registro de quem tem cada papel, como a lista de maiores credores de um prospecto.
+   PICTURE: a tabela de emissores na primeira tela e, ao tocar, a ficha com barras de quem carrega.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha, seletor de visão e filtros numa linha, KPIs, tabela, ficha embaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+tbody tr{cursor:pointer}
+.bars{display:grid;gap:6px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(40px,1fr) 10.5em;gap:10px;align-items:center;font-size:14px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:14px;background:var(--soft);border-radius:3px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--gold);border-radius:0 3px 3px 0}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ficha2{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:22px;scroll-margin-top:16px}
+.ficha2 h3{margin:0 0 4px}.ficha2 h3.fh{margin-top:14px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
+.ctl{gap:12px 20px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,9em) minmax(30px,1fr) 9.5em;font-size:13px;gap:8px}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="hero"><h1>Detentores de debêntures</h1>
+  <p id="sub">Quem carrega cada debênture: fundos e gestores, pela carteira mensal que os fundos entregam à CVM.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="#" class="on" aria-current="page">Detentores</a></nav>
+  <div class="ctl">
+    <div class="seg" id="fvis"><span>Ver por</span></div>
+    <input type="search" id="q" placeholder="Emissor, código, gestor ou fundo" aria-label="Buscar emissor, código, gestor ou fundo">
+  </div>
+  <div class="ctl">
+    <div class="seg" id="fix"><span>Indexador</span></div>
+    <div class="seg" id="ftp"><span>Fundos</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="mut sm" id="kref"></p>
+  <div class="scroll"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <button class="more" id="more" hidden>Mostrar mais</button>
+  <div id="ficha"></div>
+  <p class="note" id="note"></p>
+</div>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const curto=s=>s.replace(/FUNDO INCENTIVADO DE INVESTIMENTO (FINANCEIRO )?EM (INFRAESTRUTURA|INFRA)/g,'FI-Infra').replace(/FUNDO DE INVESTIMENTO FINANCEIRO/g,'FIF').replace(/FUNDO DE INVESTIMENTO/g,'FI').replace(/CLASSE DE INVESTIMENTO/g,'CI').replace(/RENDA FIXA/g,'RF').replace(/CRÉDITO PRIVADO/g,'CP').replace(/LONGO PRAZO/g,'LP').replace(/\s+/g,' ');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),ni=new Intl.NumberFormat('pt-BR');
+const f2=v=>nf.format(v),sg=v=>(v>0?'+':'')+nf.format(v),cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesBR=m=>m?MES[+String(m).slice(4)-1]+'/'+String(m).slice(2,4):'';
+let H,K;
+try{[H,K]=window.__HOLD__||await Promise.all(['dados/holders.json','dados/deb_cadastro.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())))}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados.</p>';return}
+const CAD=K.d;
+const cnpjF=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+// papel -> info
+const PAP=H.C.map(c=>{const k=CAD[c];if(k)return{c,em:k[0]||'Sem nome',ecn:k[1],set:k[2],ix:k[3]||'Outro',rem:k[4],venc:k[5],est:k[6],lei:k[7]};
+  if(c.startsWith('CNPJ:')){const cn=c.slice(5);return{c:'Sem código',em:'CNPJ '+cnpjF(cn),ecn:cn,ix:'Sem cadastro',est:0}}
+  return{c,em:'Sem cadastro ('+c.replace(/\d+$/,'').slice(0,4)+')',ix:'Sem cadastro',est:0}});
+const IXS=['IPCA+','DI+','% DI','Pré','Sem cadastro','Outro'];const ixOf=p=>IXS.includes(p.ix)?p.ix:'Outro';
+const st={vis:'em',ix:new Set(IXS),tp:new Set(['inc','nor']),q:'',n:50,sort:['v',-1],sel:null};
+try{const o=JSON.parse(localStorage.getItem('holders-v1')||'null');if(o&&['em','pa','ge'].includes(o.vis))st.vis=o.vis}catch(e){}
+const chip=(el,txt,on,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=()=>fn(b);el.append(b);return b};
+const VIS=[['em','Emissor'],['pa','Papel'],['ge','Gestor']];
+const vb=VIS.map(([v,t])=>chip($('#fvis'),t,st.vis===v,()=>{st.vis=v;st.sel=null;st.n=50;st.sort=['v',-1];vb.forEach((b,i)=>b.setAttribute('aria-pressed',VIS[i][0]===v));try{localStorage.setItem('holders-v1',JSON.stringify({vis:v}))}catch(e){}tudo()}));
+for(const ix of IXS)chip($('#fix'),ix,true,b=>{if(st.ix.has(ix)){if(st.ix.size===1)return;st.ix.delete(ix)}else st.ix.add(ix);b.setAttribute('aria-pressed',st.ix.has(ix));tudo()});
+for(const [t,n] of [['inc','Incentivados (Lei 12.431)'],['nor','Normais']])chip($('#ftp'),n,true,b=>{if(st.tp.has(t)){if(st.tp.size===1)return;st.tp.delete(t)}else st.tp.add(t);b.setAttribute('aria-pressed',st.tp.has(t));tudo()});
+const fundo=i=>i<0?{n:'Posições menores que R$ 100 mil (somadas)',g:'Diversos',tp:null}:{n:H.F[i][0],g:H.G[H.F[i][1]],tp:H.F[i][4],cn:H.F[i][2],pl:H.F[i][3]};
+// posições filtradas
+function posicoes(){return H.P.filter(p=>st.ix.has(ixOf(PAP[p[0]]))&&(p[1]<0||st.tp.has(H.F[p[1]][4])))}
+function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),pp:new Set(),P:[]});g.v+=p[2];g.a+=p[3];if(p[1]>=0)g.f.add(p[1]);g.pp.add(p[0]);g.P.push(p)}return[...m.values()]}
+const kEm=p=>PAP[p[0]].em,kPa=p=>p[0],kGe=p=>p[1]<0?'Diversos':H.G[H.F[p[1]][1]];
+let PF;
+function kpis(){const v=PF.reduce((s,p)=>s+p[2],0),a=PF.reduce((s,p)=>s+p[3],0);
+  const ne=new Set(PF.map(kEm)).size,np=new Set(PF.map(p=>p[0])).size,ng=new Set(PF.filter(p=>p[1]>=0).map(kGe)).size;
+  $('#kpis').innerHTML=[[f2(v/1000),`Em fundos em ${mesBR(H.ref)}`,''],[sg((v-a)/1000),`Variação sobre ${mesBR(H.ant)}`,cl(v-a)],[ni.format(ne),'Emissores',''],[ni.format(np),'Papéis',''],[ni.format(ng),'Gestores','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  const sr=H.sigilo&&H.sigilo[H.recente];
+  $('#kref').innerHTML=`Valores em R$ bilhões. Carteira de ${mesBR(H.ref)}, a mais recente sem posições sob sigilo.`+(sr&&H.recente!==H.ref?` A de ${mesBR(H.recente)} ainda tem R$ ${f2(sr[1])} bi em sigilo, contra R$ ${f2(sr[0])} bi abertos.`:'')}
+function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
+function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
+  rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
+  t.tHead.rows[0].innerHTML=cols.map(c=>`<th class="${c.l?'l':''}" data-k="${c.k}" ${c.k===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}>${c.h}</th>`).join('');
+  t.tBodies[0].innerHTML=rows.slice(0,st.n).map((r,i)=>`<tr data-i="${i}" tabindex="0" class="${st.sel!=null&&String(r.k)===String(st.sel)?'sel':''}">`+cols.map(c=>`<td class="${c.l?'l':''} ${c.c?c.c(r):''}" data-l="${esc(c.h)}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="l mut">Nada com esses filtros.</td></tr>`;
+  t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
+  t.tBodies[0].querySelectorAll('tr[data-i]').forEach(tr=>{const r=rows[+tr.dataset.i];const go=()=>{st.sel=r.k;ficha(r);t.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel')};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
+const pctE=(v,e)=>e>0&&v/e<=1.5?f2(v/e*100)+'%':'–';
+const Vcol={k:'v',h:`Em fundos (R$ mi)`,f:r=>f2(r.v)},Dcol={k:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)};
+function tabelaVis(){
+  if(st.vis==='em'){const rows=filtraQ(agrupa(PF,kEm),r=>r.k+' '+[...r.pp].map(i=>PAP[i].c).join(' ')).map(r=>{const est=[...r.pp].reduce((s,i)=>s+(PAP[i].est||0),0);return{...r,np:r.pp.size,nf:r.f.size,d:r.v-r.a,est,pe:est>0&&r.v/est<=1.5?r.v/est*100:null}});
+    tabela([{k:'k',h:'Emissor',l:1},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,{k:'est',h:'Estoque (R$ mi)',f:r=>r.est?f2(r.est):'–'},{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':f2(r.pe)+'%'},NFcol],rows)}
+  else if(st.vis==='pa'){const rows=filtraQ(agrupa(PF,kPa),r=>PAP[r.k].c+' '+PAP[r.k].em).map(r=>{const p=PAP[r.k];return{...r,c:p.c,em:p.em,ix:p.ix,rem:p.rem||'',venc:p.venc||'',vs:(p.venc||'').split('/').reverse().join(''),nf:r.f.size,d:r.v-r.a,est:p.est||0,pe:p.est>0&&r.v/p.est<=1.5?r.v/p.est*100:null}});
+    tabela([{k:'c',h:'Papel',l:1,f:r=>`<span class="cod">${esc(r.c)}</span>${PAP[r.k].lei?' <span class="pill g">12.431</span>':''}<br><span class="mut sm">${esc(r.em)}</span>`},{k:'rem',h:'Remuneração',l:1},{k:'vs',h:'Vencimento',f:r=>esc(r.venc)},Vcol,Dcol,{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':f2(r.pe)+'%'},NFcol],rows)}
+  else{const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>H.F[i][0]).join(' ')).map(r=>({...r,nf:r.f.size,np:r.pp.size,ne:new Set(r.P.map(kEm)).size,d:r.v-r.a}));
+    tabela([{k:'k',h:'Gestor',l:1},{k:'ne',h:'Emissores',f:r=>ni.format(r.ne)},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,NFcol],rows)}}
+function barras(items,tot){const mx=Math.max(...items.map(x=>x.v),1e-9);return`<div class="bars">${items.map(x=>`<div class="bar"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="t"><i style="width:${Math.max(.5,x.v/mx*100)}%"></i></span><span class="v">${f2(x.v)}${tot?` · ${nf.format(x.v/tot*100)}%`:''}</span></div>`).join('')}</div>`}
+const top=(P,key,name,n=12)=>agrupa(P,key).sort((a,b)=>b.v-a.v).slice(0,n).map(g=>({n:name(g.k),v:g.v}));
+function ficha(r){const el=$('#ficha');const P=r.P,tot=r.v;let h='';
+  const tabF=P.slice().sort((a,b)=>b[2]-a[2]).slice(0,40).map(p=>{const f=fundo(p[1]);return`<tr><td class="l"><span title="${esc(f.n)}">${esc(curto(f.n))}</span><br><span class="mut sm">${esc(f.g)}${f.tp==='inc'?' · incentivado':''}</span></td>${st.vis!=='pa'?`<td class="l"><span class="cod">${esc(PAP[p[0]].c)}</span></td>`:''}<td>${f2(p[2])}</td><td class="${cl(p[2]-p[3])}">${sg(p[2]-p[3])}</td></tr>`}).join('');
+  const tf=`<h3 class="fh">Maiores posições</h3><div class="scroll"><table><thead><tr><th class="l">Fundo</th>${st.vis!=='pa'?'<th class="l">Papel</th>':''}<th>R$ mi</th><th>Variação</th></tr></thead><tbody>${tabF}</tbody></table></div>`;
+  if(st.vis==='em'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em fundos em ${mesBR(H.ref)}, em ${r.pp.size} papéis e ${r.f.size} fundos.</p><div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Por papel (R$ mi · % do total)</h3>${barras(top(P,kPa,k=>PAP[k].c+' · '+(PAP[k].rem||PAP[k].ix)),tot)}</div></div>${tf}`}
+  else if(st.vis==='pa'){const p=PAP[r.k];h=`<h3>${esc(p.c)} · ${esc(p.em)}</h3><p class="mut sm">${esc(p.rem||p.ix)}${p.venc?' · vence em '+esc(p.venc):''}${p.est?' · estoque R$ '+f2(p.est)+' mi':''}${p.lei?' · Lei 12.431':''}. Em fundos: R$ ${f2(tot)} mi (${pctE(tot,p.est)} do estoque).</p><div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Variação no mês por gestor (R$ mi)</h3>${barras(agrupa(P,kGe).map(g=>({n:g.k+(g.v-g.a>=0?' ▲':' ▼'),v:Math.abs(g.v-g.a)})).sort((a,b)=>b.v-a.v).slice(0,12))}</div></div>${tf}`}
+  else{h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em debêntures em ${mesBR(H.ref)}, em ${r.pp.size} papéis de ${new Set(P.map(kEm)).size} emissores, por ${r.f.size} fundos.</p><div class="cols"><div><h3 class="fh">Por emissor (R$ mi · % da carteira)</h3>${barras(top(P,kEm,k=>k),tot)}</div><div><h3 class="fh">Por indexador (R$ mi · % da carteira)</h3>${barras(top(P,p=>ixOf(PAP[p[0]]),k=>k,6),tot)}</div></div>${tf}`}
+  el.innerHTML=`<section class="ficha2" id="f2">${h}</section>`;$('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
+function tudo(){PF=posicoes();kpis();tabelaVis();$('#ficha').innerHTML=''}
+let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.n=50;tabelaVis()},150)};
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, valor de mercado no fim do mês. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(H.ref)} menos valor em ${mesBR(H.ant)}: inclui compras, vendas, marcação a mercado e amortizações. Estoque, emissor e remuneração vêm da base de debêntures (SND e ANBIMA, atualizada pelos arquivos que você sobe). Como o estoque é de hoje e a carteira é do fim do mês de referência, e o estoque é a valor nominal atualizado enquanto a carteira é a mercado (com juros corridos), o % do estoque é aproximado, pode passar um pouco de 100% e aparece como "–" acima de 150%. Posições abaixo de R$ 100 mil nos dois meses aparecem somadas por papel. Papéis sem código na carteira aparecem pelo CNPJ do emissor.`;
+tudo();
+})();
+</script>
+</body>
+</html>

@@ -10,3 +10,7 @@ Métricas: LTM = último exercício + acumulado do ano − mesmo acumulado do an
 ## Fundos de crédito (`fundos.html`)
 
 Captação líquida e patrimônio dos fundos de debêntures incentivadas (Lei 12.431), crédito livre e high grade, com ranking de gestores e de fundos. `coleta/fundos.py` roda no GitHub Actions (`.github/workflows/fundos.yml`, de segunda a sábado às 07h00) e grava `dados/fundos.json` a partir do informe diário e do cadastro de fundos da CVM. A página lê esse arquivo ao abrir.
+
+## Detentores de debêntures (`detentores.html`)
+
+Quem carrega cada debênture, por emissor, papel ou gestor, com a variação sobre o mês anterior. `coleta/holders.py` roda no GitHub Actions (`.github/workflows/holders.yml`, às segundas às 07h30) e grava `dados/holders.json` a partir da carteira mensal dos fundos (CDA) da CVM. A referência é o mês mais recente sem posições em sigilo (a CVM permite até 90 dias). Emissor, remuneração e estoque vêm de `dados/deb_cadastro.json`, gerado da base de debêntures (SND e ANBIMA).
