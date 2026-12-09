@@ -4,7 +4,7 @@ raw=open(src,'rb').read()
 if raw[:2]==b'\x1f\x8b': raw=gzip.decompress(raw)
 d=json.loads(raw)
 F=d['F'][1:]
-FLOW=set('rec cpv lb ebit da rf rfr rfd lair ir ll fco fci fcf vc capex jp div capt amort arrp'.split())
+FLOW=set('rec cpv lb ebit da rf rfr rfd lair ir ll fco fci fcf vc capex jp div capt amort arrp rsac'.split())
 BS=[f for f in F if f not in FLOW]
 MES='jan fev mar abr mai jun jul ago set out nov dez'.split()
 def lab(fim): return MES[int(fim[5:7])-1]+'/'+fim[2:4]

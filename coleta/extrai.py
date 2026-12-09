@@ -5,7 +5,7 @@ quando a companhia nao entregou consolidado naquele periodo.
 Uso: python extrai.py linhas.tsv.gz meta_antiga.json.gz saida.json.gz"""
 import csv, gzip, json, re, sys, collections, datetime
 F = ['rec','cpv','lb','ebit','da','rf','rfr','rfd','lair','ir','ll','at','ac','cx','apl','apllp','cr','est','imob','intg',
-     'pc','forn','ecp','pnc','elp','pl','arrcp','arrlp','arrdiv','pldiv','fco','fci','fcf','vc','capex','jp','div','capt','amort','arrp','arrdcp','arrdlp']
+     'pc','forn','ecp','pnc','elp','pl','arrcp','arrlp','arrdiv','pldiv','fco','fci','fcf','vc','capex','jp','div','capt','amort','arrp','arrdcp','arrdlp','rsac']
 src, meta_src, out = sys.argv[1:4]
 csv.field_size_limit(10**7)
 # docs[(cd, tipo, doc, ref)] -> {dem: {(ordem, ini, fim, conta): (ds, vl)}}
@@ -32,6 +32,7 @@ def leaves(items, root, pred):
         if any(o.startswith(c + '.') for o in items): continue  # so folhas
         if pred(norm(ds), v): tot += v; n += 1
     return tot if n else None
+RSAC = re.compile(r'risco sacado|fornecedor(es)? conveni|\bconvenio\b|confirming|forfait|financiamento de fornecedores|cessao de creditos? (por|de) fornecedores|alongamento de fornecedores|fornecedores - conveni')
 def period(dems, ordem, fim):
     """extrai os campos de um periodo (ordem U/P, data fim) de um documento"""
     def acc(dem, flow):
@@ -71,8 +72,9 @@ def period(dems, ordem, fim):
     v['capex'] = leaves(dfc, '6.02', lambda ds, x: x < 0 and bool(re.search(r'imobilizad|intangive|capex|investimentos? em ativo|ativo fixo|direito de concess|ativo de contrato|ativos? de concess|infraestrutura', ds)) and not re.search(r'venda|alienac|receb|baixa', ds))
     v['jp'] = leaves(dfc, '6', lambda ds, x: x < 0 and 'juros' in ds and bool(re.search(r'pag|liquid|amortiz', ds)) and not re.search(r'arrendament|direito de uso|capital proprio|sobre (o )?capital', ds))
     v['div'] = leaves(dfc, '6.03', lambda ds, x: x < 0 and bool(re.search(r'dividend|juros sobre (o )?capital|jcp', ds)))
-    v['capt'] = leaves(dfc, '6.03', lambda ds, x: x > 0 and bool(re.search(r'capta|emprestimo|financiamento|debenture|ingresso|emissao|notas|bonds|cri|cra', ds)) and not re.search(r'\ba[cç]oes\b|acoes|capital social|aumento de capital', ds))
-    v['amort'] = leaves(dfc, '6.03', lambda ds, x: x < 0 and bool(re.search(r'amortiza|pagamento|liquidac|quitac', ds)) and bool(re.search(r'emprestimo|financiamento|debenture|divida|principal|notas|bonds|cri|cra|amortiza', ds)) and not re.search(r'juros|arrendament|direito de uso|dividend', ds))
+    v['capt'] = leaves(dfc, '6.03', lambda ds, x: x > 0 and bool(re.search(r'capta|emprestimo|financiamento|debenture|ingresso|emissao|notas|bonds|cri|cra', ds)) and not re.search(r'\ba[cç]oes\b|acoes|capital social|aumento de capital', ds) and not RSAC.search(ds))
+    v['amort'] = leaves(dfc, '6.03', lambda ds, x: x < 0 and bool(re.search(r'amortiza|pagamento|liquidac|quitac', ds)) and bool(re.search(r'emprestimo|financiamento|debenture|divida|principal|notas|bonds|cri|cra|amortiza', ds)) and not re.search(r'juros|arrendament|direito de uso|dividend', ds) and not RSAC.search(ds))
+    v['rsac'] = leaves(dfc, '6.03', lambda ds, x: bool(RSAC.search(ds)) and not re.search(r'juros|\bempr|deben|\bdeb\.|arrend', ds))
     v['arrp'] = leaves(dfc, '6', lambda ds, x: x < 0 and bool(re.search(r'arrendament|direito de uso|lease', ds)))
     return v, ini or ini2
 def has_data(v): return any(v.get(k) not in (None, 0) for k in ('rec', 'at', 'll'))
