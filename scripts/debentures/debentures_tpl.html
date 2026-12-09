@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Debêntures: taxas e negócios</title>
+<meta name="claude:search" content="Visão de debêntures do painel Raio-X de crédito. Em cima, a base de todas as séries com cadastro do SND, estoque em mercado, taxa indicativa, duration, % do PU par e variação na semana, com busca e filtros por indexador; embaixo, o histórico de negócios de cada papel, só com negócios intermediados (passagens descartadas), comparados com a taxa indicativa. Visual em marinho e ouro, como uma tabela de cotações de jornal financeiro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: a página de cotações de renda fixa do caderno de economia, com a ficha do papel embaixo.
+   PICTURE: a própria tabela de séries na primeira tela; no papel, a taxa indicativa contra os negócios.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha no topo, base em cima, histórico de negócios do papel embaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<div class="band">
+  <div class="hero"><h1>Debêntures: taxas indicativas e negócios</h1>
+  <p id="sub">Base de séries com a taxa indicativa e o histórico de negócios na B3 de cada papel, só com negócios intermediados.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="#" class="on" aria-current="page">Debêntures</a></nav>
+  <div class="kpis" id="kpis"></div>
+
+  <h2>Base de séries</h2>
+  <p class="mut sm" id="bsub"></p>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Emissor, código ou razão social" aria-label="Buscar emissor ou código">
+    <div id="ix" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <button class="chip" id="fa" aria-pressed="true">Com taxa ANBIMA</button><button class="chip" id="fl" aria-pressed="false">Lei 12.431</button>
+    <button class="chip" id="fn" aria-pressed="false">Com negócios</button>
+  </div>
+  <div class="scroll"><table class="stack" id="tb"><thead><tr id="th"></tr></thead><tbody id="tbody"></tbody></table></div>
+  <button class="more" id="more" hidden>Mostrar mais</button>
+
+  <h2 id="hn">Histórico de negócios</h2>
+  <div id="neg"></div>
+
+  <p class="note" id="note"></p>
+</div>
+<script>
+(async()=>{
+const D=await (async()=>{const b=Uint8Array.from(atob(/*DATA*/''),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())})();
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=(v,d=2)=>v==null||isNaN(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=v=>v==null?'–':nf(v,2)+'%';
+const brl=v=>{if(v==null)return'–';const a=Math.abs(v);return a>=1e12?'R$ '+nf(v/1e12,2)+' tri':a>=1e9?'R$ '+nf(v/1e9,2)+' bi':a>=1e6?'R$ '+nf(v/1e6,2)+' mi':a>=1e3?'R$ '+nf(v/1e3,2)+' mil':'R$ '+nf(v,2)};
+const dk=s=>s?s.split('/').reverse().join(''):'';
+const IXN={'IPCA SPREAD':'IPCA +','DI SPREAD':'DI +','DI PERCENTUAL':'% DI','PREFIXADO':'Pré','IGP-M':'IGP-M','SEM-ÍNDICE':'Sem índice','DOLAR':'Dólar','TR':'TR'};
+const M=D.meta,B=D.B,T=D.T,BY={};B.forEach(b=>BY[b.c]=b);
+const TB={};T.forEach(t=>(TB[t.c]=TB[t.c]||[]).push(t));
+const d0=M.bdates[0];
+B.forEach(b=>{const m=(b.rem||'').match(/(?:\+\s*|^)(\d+(?:,\d+)?)\s*%/);b.te=m?parseFloat(m[1].replace(',','.')):null;if(!b.ix&&b.ixs)b.ix=b.ixs==='DI'?((b.rem||'').includes('% DI')?'DI PERCENTUAL':'DI SPREAD'):({'IPCA':'IPCA SPREAD','PRÉ':'PREFIXADO'}[b.ixs]||b.ixs);const h=b.h||[];const a=h.find(x=>x[0]===d0);b.var=(a&&b.ti!=null&&h.length>1)?Math.round((b.ti-a[1])*1e4)/100:null;b.nn=(TB[b.c]||[]).length;b.durA=b.dur!=null?b.dur/252:null;b.vk=dk(b.v)});
+// cabeçalho
+$('#sub').textContent=`Taxas indicativas de ${M.bdates[0]} a ${M.base} e negócios na B3 de ${M.ndates.join(', ')}. Só entram negócios intermediados, com corretagem de 1 bp em cada ponta; as passagens ficam de fora.`;
+const vv=T.reduce((s,t)=>s+t.vol,0);
+const est=B.reduce((a,b)=>a+(b.est||0),0);
+$('#kpis').innerHTML=[[B.filter(b=>b.s&&b.s.qm>0).length.toLocaleString('pt-BR'),'séries em circulação (SND)'],[brl(est),'estoque em mercado'],[B.filter(b=>!b.sa).length.toLocaleString('pt-BR'),'séries com taxa ANBIMA'],
+ [T.length.toLocaleString('pt-BR'),`negócios válidos (de ${M.ntot.toLocaleString('pt-BR')})`],[brl(vv),'volume dos negócios válidos']]
+ .map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
+$('#bsub').textContent=`Posição de ${M.base}. Variação da taxa desde ${d0}, em bps. Duration em anos (dias úteis ÷ 252). Clique num papel para ver os negócios.`;
+// filtros
+const S={q:'',ix:new Set(),anb:true,lei:false,neg:false,sort:'nn',dir:-1,lim:100,sel:null};
+const ixs=['IPCA SPREAD','DI SPREAD','DI PERCENTUAL'];
+$('#ix').innerHTML=ixs.map(x=>`<button class="chip" aria-pressed="false" data-ix="${esc(x)}">${esc(IXN[x]||x)}</button>`).join('');
+$('#ix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;const x=b.dataset.ix;S.ix.has(x)?S.ix.delete(x):S.ix.add(x);b.setAttribute('aria-pressed',S.ix.has(x));S.lim=100;render()});
+$('#fa').addEventListener('click',e=>{S.anb=!S.anb;e.currentTarget.setAttribute('aria-pressed',S.anb);S.lim=100;render()});
+$('#fl').addEventListener('click',e=>{S.lei=!S.lei;e.currentTarget.setAttribute('aria-pressed',S.lei);S.lim=100;render()});
+$('#fn').addEventListener('click',e=>{S.neg=!S.neg;e.currentTarget.setAttribute('aria-pressed',S.neg);S.lim=100;render()});
+$('#q').addEventListener('input',e=>{S.q=e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();S.lim=100;render()});
+$('#more').addEventListener('click',()=>{S.lim+=200;render()});
+const COLS=[['c','Código','l'],['n','Emissor','l'],['ix','Indexador'],['te','Taxa de emissão'],['vk','Vencimento'],['gar','Garantia'],['est','Estoque'],['ti','Taxa indic.'],['var','Var. (bps)'],['spi','Spread s/ NTN-B'],['durA','Duration'],['par','% PU par'],['lei','12.431'],['nn','Negócios']];
+$('#th').innerHTML=COLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col">${l}</th>`).join('');
+$('#th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(['c','n','ix','vk','gar'].includes(k)?1:-1);S.sort=k;render()});
+function rows(){const q=S.q;return B.filter(b=>(!S.anb||!b.sa||b.nn)&&(!S.ix.size||S.ix.has(b.ix))&&(!S.lei||b.lei)&&(!S.neg||b.nn)&&(!q||(b.c+' '+b.n+' '+(b.rs||'')+' '+(b.s?b.s.isin+' '+b.s.cnpj:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)))
+ .sort((a,b)=>{const x=a[S.sort],y=b[S.sort];if(x==null&&y==null)return a.c<b.c?-1:1;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*S.dir||(a.c<b.c?-1:1)})}
+const sg=v=>v==null?'–':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${nf(v,2)}</span>`;
+function render(){
+ const R=rows();
+ $('#th').querySelectorAll('th').forEach(th=>{if(th.dataset.k===S.sort)th.setAttribute('aria-sort',S.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort')});
+ $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}</td><td class="l">${esc(b.n)}${b.fora?' <span class="pill">fora do SND</span>':''}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${b.te!=null?b.te.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'–'}</td><td>${esc(b.v||'–')}</td><td>${esc(b.gar||'–')}</td><td>${brl(b.est)}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${b.spi!=null?pct(b.spi/100):'–'}</td><td>${nf(b.durA,2)}</td><td>${nf(b.par,2)}</td><td>${b.lei?'<span class="pill g">Sim</span>':''}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="14" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ $('#more').hidden=R.length<=S.lim;$('#more').textContent=`Mostrar mais (${(R.length-S.lim).toLocaleString('pt-BR')} restantes)`;
+}
+$('#tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)});
+$('#tbody').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)}});
+function pick(c,go){S.sel=BY[c]?c:null;if(location.hash.slice(1)!==(S.sel||'').toLowerCase())history.replaceState(null,'',S.sel?'#'+S.sel.toLowerCase():location.pathname);render();neg();if(go&&S.sel)$('#hn').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+// histórico de negócios
+const tcols='<tr><th class="l">Data</th><th>Hora</th><th>Quantidade</th><th>PU médio</th><th>Taxa (meio)</th><th>Ponta vendedora</th><th>Ponta compradora</th><th>Volume</th><th>vs. indicativa (bps)</th><th>NTN-B ref. (D-1)</th><th>Spread s/ NTN-B</th></tr>';
+function trow(t,b,withCode){const di=b&&b.ti!=null&&b.ix!=='DI PERCENTUAL'?Math.round((t.t-b.ti)*1e4)/100:null;
+ return `<tr data-c="${esc(t.c)}"><td class="l">${withCode?`<span class="cod">${esc(t.c)}</span> · `:''}${esc(t.d)}</td><td>${esc(t.h)}</td><td>${t.q.toLocaleString('pt-BR')}</td><td>${nf(t.pu,2)}</td><td><b>${pct(t.t)}</b></td><td>${pct(t.tvd)}</td><td>${pct(t.tcp)}</td><td>${brl(t.vol)}</td><td>${sg(di)}</td><td>${t.nb?esc(t.nb.v.slice(-4))+' · '+nf(t.nb.x,2)+'%':'–'}</td><td>${t.sp!=null?'<b>'+pct(t.sp/100)+'</b>':'–'}</td></tr>`}
+function neg(){
+ const el=$('#neg');const b=S.sel&&BY[S.sel];
+ if(!b){$('#hn').textContent='Histórico de negócios';
+  const L=Object.keys(TB).map(c=>({b:BY[c],t:TB[c],v:TB[c].reduce((s,t)=>s+t.vol,0)})).sort((x,y)=>y.v-x.v);
+  el.innerHTML=`<p class="mut sm">Todos os negócios válidos, do mais recente ao mais antigo. Clique num papel na base, ou numa linha abaixo, para ver só ele.</p>`+
+  (T.length?`<div class="scroll"><table class="stack" id="tall"><thead>${tcols.replace('<th class="l">Data</th>','<th class="l">Papel · data</th>')}</thead><tbody>${T.map(t=>trow(t,BY[t.c],true)).join('')}</tbody></table></div>`:'<div class="empty">Nenhum negócio válido no período.</div>');
+  const ta=$('#tall');if(ta)ta.addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,false)});return}
+ const ts=TB[b.c]||[];$('#hn').textContent=`Histórico de negócios: ${b.c}`;
+ const rx=b.cd?`<a href="index.html#c-${esc(b.cd)}">abrir no Raio-X</a>`:'';
+ const sd=b.s||{},sim=v=>v?'Sim':'Não',qn=v=>v==null?'–':v.toLocaleString('pt-BR');
+ const G=[['Emissão',[['CNPJ',sd.cnpj?sd.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):null,1],['ISIN',sd.isin],['Emissão / série',sd.em?sd.em+'ª / '+sd.se:null],['Data de emissão',sd.de],['Vencimento',b.v||sd.v],['Rito',sd.rito],['Registro',sd.reg,1],['Ato societário',sd.ato],['Coordenador líder',sd.coord,2],['Agente fiduciário',sd.af,2],['Banco mandatário',sd.mand,2]]],
+  ['Características',[['Indexador',IXN[b.ix]||b.ix],['Remuneração',(b.rem||sd.rem||'').replace(/(\d+),(\d{2})\d+/g,'$1,$2')||null],['Juros',sd.jur],['Amortização',sd.amort,2],['Garantia',sd.gar],['Classe',sd.cl],['Resgate antecipado',sd.res==null?null:sim(sd.res)],['Próxima repactuação',sd.rep],['Lei 12.431',sim(b.lei)],['Cálculo',sd.padr]]],
+  ['Estoque',[['Quantidade emitida',qn(sd.qe)],['Volume emitido',brl(sd.vem)],['Quantidade em mercado',qn(sd.qm)],['Em tesouraria',qn(sd.qt)],['Resgatada',qn(sd.qr)],['VNA'+(sd.dvna?' ('+sd.dvna+')':''),nf(sd.vna,2)],['Estoque em mercado',brl(sd.est)]]],
+  ['Preço ANBIMA'+(b.sa?'':' ('+M.base+')'),b.sa?[]:[['Taxa indicativa',b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)],['Intervalo indicativo',b.imin!=null?nf(b.imin,2)+' – '+nf(b.imax,2):'–'],['Taxa compra / venda',b.tc!=null?nf(b.tc,2)+' / '+nf(b.tv,2):'–'],['PU indicativo',nf(b.pu,2)],['PU par',nf(b.pp,2)],['% PU par',nf(b.par,2)],['Duration',b.durA!=null?nf(b.durA,2)+' anos':'–'],['NTN-B de referência',b.ntnb?b.ntnb+(b.nbx!=null?' · '+nf(b.nbx,2)+'%':''):'–'],['Spread s/ NTN-B (indicativa)',b.spi!=null?pct(b.spi/100):'–'],['% Reúne',b.re||'–']]]];
+ el.innerHTML=`<p style="margin:6px 0 0"><b>${esc(b.n)}</b> <span class="mut sm">${esc(b.rs||'')}${b.st?' · '+esc(b.st):''}</span> ${rx} · <button class="chip" id="clr" style="min-height:32px;padding:2px 12px">Ver todos os papéis</button></p>
+ ${G.map(([t,F])=>{F=F.filter(f=>f[1]!=null&&f[1]!=='');return F.length?`<h3 class="fh">${esc(t)}</h3><div class="ficha">${F.map(([k,v,w])=>`<div class="${w?'w'+w:''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`:(t.startsWith('Preço')?`<h3 class="fh">${esc(t)}</h3><p class="mut sm">Sem taxa indicativa ANBIMA para este papel.</p>`:'')}).join('')}
+ ${b.ix==='IPCA SPREAD'?`<p class="mut sm" style="margin:14px 0 4px">Spread sobre a NTN-B de referência, em %.</p>`:''}${(b.h&&b.h.length)||ts.length?`<div class="lgd"><span><i style="background:var(--acc)"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B da taxa indicativa':'Taxa indicativa'}</span><span><i style="background:var(--sky);height:10px;opacity:.5"></i>Intervalo indicativo (${esc(M.base)})</span><span><i class="dot"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B (D-1) do negócio':'Negócio válido'} (tamanho = volume)</span></div>
+ <div class="fig" id="fig" role="img" aria-label="Taxa indicativa e negócios de ${esc(b.c)}"><svg id="svg"></svg></div>`:''}
+ ${ts.length?`<div class="scroll"><table class="stack"><thead>${tcols}</thead><tbody>${ts.map(t=>trow(t,b,false)).join('')}</tbody></table></div>`:`<div class="empty">Nenhum negócio válido deste papel em ${esc(M.ndates.join(', '))}.${M.desc[b.c]?` ${M.desc[b.c]} ponta(s) descartada(s) como passagem.`:''}</div>`}`;
+ $('#clr').addEventListener('click',()=>pick(null,false));
+ drawRef=()=>chart(b,ts);ro.disconnect();if($('#fig'))ro.observe($('#fig'));
+}
+let drawRef=()=>{};const ro=new ResizeObserver(()=>drawRef());
+function chart(b,ts){
+ const s=$('#svg');if(!s)return;const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ if(b.ix==='IPCA SPREAD'){b={...b,h:b.hs||[],imin:b.smin,imax:b.smax};ts=ts.filter(t=>t.sp!=null).map(t=>({...t,t:t.sp/100}))}
+ const days=[...new Set([...(b.h||[]).map(x=>x[0]),...ts.map(t=>t.d)])].sort((a,c)=>dk(a)<dk(c)?-1:1);
+ if(!days.length){s.innerHTML='';return}
+ const ys=[...(b.h||[]).map(x=>x[1]),...ts.map(t=>t.t),b.imin,b.imax].filter(v=>v!=null);let y0=Math.min(...ys),y1=Math.max(...ys);const pad=Math.max((y1-y0)*.15,.05);y0-=pad;y1+=pad;
+ const L=W<520?40:54,R=30,Tp=12,Bt=28,iw=W-L-R,ih=H-Tp-Bt;
+ const X=d=>L+(days.length===1?iw/2:days.indexOf(d)/(days.length-1)*iw),Y=v=>Tp+(1-(v-y0)/(y1-y0))*ih;
+ let g='';const nt=W<520?3:5;
+ for(let i=0;i<=nt;i++){const v=y0+(y1-y0)*i/nt;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf(v,2)}</text>`}
+ const step=Math.ceil(days.length/(W<520?3:7));days.forEach((d,i)=>{if(i%step===0||i===days.length-1)g+=`<text x="${X(d)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${esc(d.slice(0,5))}</text>`});
+ if(b.imin!=null&&b.imax!=null){const x=X(M.base);g+=`<rect x="${x-9}" width="18" y="${Y(b.imax)}" height="${Math.max(2,Y(b.imin)-Y(b.imax))}" fill="var(--sky)" opacity=".45" rx="3"/>`}
+ const h=(b.h||[]).slice().sort((a,c)=>dk(a[0])<dk(c[0])?-1:1);
+ if(h.length)g+=`<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${h.map(x=>X(x[0])+','+Y(x[1])).join(' ')}"/>`+h.map(x=>`<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="3" fill="var(--acc)"/>`).join('');
+ const vm=Math.max(...ts.map(t=>t.vol),1);
+ const by={};ts.forEach(t=>(by[t.d]=by[t.d]||[]).push(t));
+ Object.entries(by).forEach(([d,l])=>l.forEach((t,i)=>{const r=4+8*Math.sqrt(t.vol/vm);const off=(i-(l.length-1)/2)*Math.min(14,iw/Math.max(days.length,1)/(l.length+1));g+=`<circle cx="${X(d)+off}" cy="${Y(t.t)}" r="${r}" fill="var(--gold)" stroke="#1F2F44" stroke-width="1.5"><title>${esc(t.d+' '+t.h)}: ${nf(t.t,2)}%${t.sp!=null&&b.ix==='IPCA SPREAD'?' (spread)':''} · ${esc(brl(t.vol))}</title></circle>`}));
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+}
+$('#note').textContent=`Fontes: planilha de preços de debêntures (formato ANBIMA), características do SND e tabela "Negócio a negócio" do Boletim Diário da B3, baixadas manualmente. Negócio válido = duas pontas do mesmo papel, mesma quantidade e mesmo dia, com taxas a 1 bp de cada lado (diferença de 2 bp); a taxa mostrada é a do meio. Todo o resto (pontas sem par, pares com a mesma taxa ou com outra diferença) é tratado como passagem e descartado. Cadastro e estoque vêm da planilha de características do SND (debentures.com.br); estoque = quantidade em mercado × VNA atual. Por padrão a base mostra só papéis com taxa ANBIMA ou com negócio; desligue o filtro para ver todas as séries em circulação. Spread sobre NTN-B (só papéis IPCA+): na base, taxa indicativa contra a NTN-B de referência do mesmo dia; nos negócios, ((1 + taxa do negócio) ÷ (1 + taxa indicativa ANBIMA da NTN-B de referência em D-1) − 1), em %; a NTN-B de referência é a da planilha ANBIMA ou, se não houver, o vencimento mais próximo da duration do papel. Var. positiva em vermelho = taxa subiu (preço caiu).`;
+render();
+const h0=location.hash.slice(1).toUpperCase();pick(BY[h0]?h0:null,false);
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(BY[h]&&h!==S.sel)pick(h,true)});
+})().catch(e=>{document.querySelector('#kpis').textContent='Não foi possível carregar os dados: '+e.message});
+</script>
+</body>
+</html>
