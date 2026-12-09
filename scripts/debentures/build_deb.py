@@ -104,6 +104,19 @@ for f in sorted(glob.glob(os.path.join(ent, 'ms*.txt')) + glob.glob(os.path.join
         if 'PRINCIPAL' in r[cT].upper(): continue
         d = pdate(r[cD]) if cD is not None else None; v = pdate(r[cV]); x = br(r[cX].strip())
         if d and v and x is not None: NB[d][v] = x
+MES = {'JAN': 1, 'FEV': 2, 'MAR': 3, 'ABR': 4, 'MAI': 5, 'JUN': 6, 'JUL': 7, 'AGO': 8, 'SET': 9, 'OUT': 10, 'NOV': 11, 'DEZ': 12}
+for f in sorted(glob.glob(os.path.join(ent, 'ntnb*.xlsx'))):  # histórico em colunas: "NTN-B AGO-26" ... ; datas numa coluna; taxa em decimal
+    rows = list(openpyxl.load_workbook(f, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True))
+    hi = next(k for k, r in enumerate(rows) if any(isinstance(x, str) and x.upper().startswith('NTN-B') for x in r))
+    cols = {}
+    for j, x in enumerate(rows[hi]):
+        m = isinstance(x, str) and re.match(r'NTN-B\s+([A-Z]{3})-(\d{2})', x.upper())
+        if m: cols[j] = dt.date(2000 + int(m.group(2)), MES[m.group(1)], 15)
+    for r in rows[hi + 1:]:
+        d = next((x.date() for x in r if isinstance(x, dt.datetime)), None)
+        if not d: continue
+        for j, v in cols.items():
+            if j < len(r) and isinstance(r[j], (int, float)): NB[d][v] = round(r[j] * 100 if r[j] < 1 else r[j], 6)
 def ntnb_ref(trade_d, ref_venc, dur_du):
     """Curva da NTN-B do último dia útil anterior ao negócio (D-1) e o vértice de referência."""
     td = pdate(trade_d); ds = sorted(d for d in NB if d < td)
@@ -119,6 +132,7 @@ def ntnb_ref(trade_d, ref_venc, dur_du):
 # ---- preços (base)
 P = {}
 for f in sorted(glob.glob(os.path.join(ent, '*.xlsx'))):
+    if os.path.basename(f).lower().startswith('ntnb'): continue
     ws = openpyxl.load_workbook(f, read_only=True)['Dados']; rows = list(ws.iter_rows(values_only=True)); H = rows[0]
     for r in rows[1:]:
         r = dict(zip(H, r)); P[(r['Código'], r['Data de referência'])] = r
@@ -170,7 +184,11 @@ for t in T:  # spread sobre NTN-B de D-1, subtração exponencial: ((1+taxa)/(1+
     if b and (b.get('ix') == 'IPCA SPREAD' or b.get('ixs') == 'IPCA'):
         r = ntnb_ref(t['d'], b.get('ntnb'), b.get('dur'))
         if r: t['nb'] = dict(d=r[0], v=r[1], x=r[2]); t['sp'] = round(((1 + t['t'] / 100) / (1 + r[2] / 100) - 1) * 1e4, 1)
-meta = dict(nbdates=sorted(d.strftime('%d/%m/%Y') for d in NB), snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
+for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência do mesmo dia
+    if b.get('ix') == 'IPCA SPREAD' and b.get('ti') is not None and b.get('ntnb'):
+        cur = NB.get(pdate(d1), {}); v = pdate(b['ntnb'])
+        if v in cur: b['spi'] = round(((1 + b['ti'] / 100) / (1 + cur[v] / 100) - 1) * 1e4, 1); b['nbx'] = cur[v]
+meta = dict(nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'papéis', len(T), 'negócios válidos de', len(N), '| ligados à CVM:', sum(1 for b in B.values() if b['cd']))
