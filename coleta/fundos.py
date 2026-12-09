@@ -41,6 +41,7 @@ R_INC = re.compile(r'INCENTIVAD|\bINFRA|12\.?431|\bDEB\w* INC')
 R_CP = re.compile(r'CRED(ITO)?\.? ?PRIV|\bCP\b|DEBENTURE|\bDEB\b|CREDITO CORPORATIVO|HIGH ?GRADE|HIGH ?YIELD')
 R_CIC = re.compile(r'\bFIC\b|\bCIC\b|\bFICFI|EM COTAS|\bCOTAS DE F')
 R_ETF = re.compile(r'FUNDO DE INDICE|\bETF\b')
+R_CAIXA = re.compile(r'\bCFIN\b|LIQUIDEZ|TITULOS PUBLICOS|TESOURARIA|\bSOBERANO\b|REFERENCIADO DI\b(?!.*CRED)')
 
 LIMPA = [r'\bLTDA\b\.?', r'\bS\.?\s?A\.?$', r'\bS/A\b', r'\bEIRELI\b', r'\bDISTRIBUIDORA DE TITULOS E VALORES MOBILIARIOS\b',
          r'\bDTVM\b', r'\bGESTAO DE RECURSOS\b', r'\bGESTAO DE INVESTIMENTOS\b', r'\bGESTORA DE RECURSOS\b', r'\bADMINISTRACAO DE RECURSOS\b',
@@ -77,6 +78,21 @@ def nome_fundo(n):
     return s.strip(' -')
 
 
+def classifica(nm, cl, anb):
+    """nm sem acento e em maiúsculas; cl = classe CVM; anb = classificação ANBIMA. Devolve inc/liv/hg ou None."""
+    if cl in ('Ações', 'Fundo de Ações') or anb.startswith('Ações') or nm.startswith('FUNDO DE INVESTIMENTO IMOBILIARIO'):
+        return None
+    if R_INC.search(nm):
+        return 'inc'
+    if 'Multimercado' in anb or 'Multimercado' in cl or R_CAIXA.search(nm):
+        return None
+    if 'Crédito Liv' in anb:
+        return 'liv'
+    if ('Renda Fixa' in cl or anb.startswith('Renda Fixa') or anb.startswith('Previdência RF') or R_ETF.search(nm)) and R_CP.search(nm):
+        return 'hg'
+    return None
+
+
 def cadastro(diag):
     z = zipfile.ZipFile(io.BytesIO(get(BASE + 'CAD/DADOS/registro_fundo_classe.zip')))
     rd = lambda n: list(csv.DictReader(io.StringIO(z.read(n).decode('latin-1')), delimiter=';'))
@@ -88,17 +104,9 @@ def cadastro(diag):
         if 'FIF' not in c['Tipo_Classe'] or 'FAPI' in c['Tipo_Classe']:
             continue
         nm = sem_acento(c['Denominacao_Social'])
-        cl = c['Classificacao']
         anb = c['Classificacao_Anbima']
-        if cl == 'Ações' or anb.startswith('Ações') or 'Multimercado' in anb and not R_INC.search(nm):
-            continue
-        if R_INC.search(nm) and not nm.startswith('FUNDO DE INVESTIMENTO IMOBILIARIO'):
-            cat = 'inc'
-        elif 'Crédito Liv' in anb:
-            cat = 'liv'
-        elif (cl == 'Renda Fixa' or anb.startswith('Renda Fixa') or anb.startswith('Previdência RF') or R_ETF.search(nm)) and R_CP.search(nm):
-            cat = 'hg'
-        else:
+        cat = classifica(nm, c['Classificacao'], anb)
+        if not cat:
             continue
         f = fundos.get(c['ID_Registro_Fundo'], {})
         cic = 1 if (c['Classe_Cotas'] == 'S' or R_CIC.search(nm)) else 0
@@ -107,6 +115,27 @@ def cadastro(diag):
         cad[dig(c['CNPJ_Classe'])] = dict(n=nome_fundo(c['Denominacao_Social']), cat=cat, cic=cic, exc=exc, prev=prev,
                                           g=gestor_curto(f.get('Gestor', '')), gc=dig(f.get('CPF_CNPJ_Gestor', '')),
                                           anb=anb, pub=c['Publico_Alvo'])
+    # fundos antigos (cadastro anterior à Res. 175, inclusive cancelados): mantêm o histórico de quem migrou de CNPJ
+    try:
+        rows = list(csv.DictReader(io.StringIO(get(BASE + 'CAD/DADOS/cad_fi.csv').decode('latin-1')), delimiter=';'))
+        diag.append('cad_fi cols: ' + str(list(rows[0].keys())))
+        n0 = 0
+        for r in rows:
+            cn = dig(r.get('CNPJ_FUNDO'))
+            if not cn or cn in cad:
+                continue
+            nm = sem_acento(r.get('DENOM_SOCIAL'))
+            cat = classifica(nm, r.get('CLASSE') or '', r.get('CLASSE_ANBIMA') or '')
+            if not cat:
+                continue
+            cic = 1 if (r.get('FUNDO_COTAS') == 'S' or R_CIC.search(nm)) else 0
+            cad[cn] = dict(n=nome_fundo(r.get('DENOM_SOCIAL')), cat=cat, cic=cic, exc=1 if r.get('FUNDO_EXCLUSIVO') == 'S' else 0,
+                           prev=1 if 'PREVID' in nm or 'Previd' in (r.get('CLASSE_ANBIMA') or '') else 0,
+                           g=gestor_curto(r.get('GESTOR', '')), gc=dig(r.get('CPF_CNPJ_GESTOR', '')), anb=r.get('CLASSE_ANBIMA') or '', pub='')
+            n0 += 1
+        diag.append(f'fundos antigos (cad_fi) acrescentados: {n0}')
+    except Exception as e:
+        diag.append(f'cad_fi falhou: {e}')
     diag.append('classes de crédito: ' + str(collections.Counter(v['cat'] for v in cad.values())))
     diag.append('cic: ' + str(collections.Counter((v['cat'], v['cic']) for v in cad.values())))
     return cad
@@ -160,7 +189,7 @@ def main():
     diag.append(f'datas só com subclasses somadas: {nsub}')
     datas = sorted({k[4] for k in serie})
     # descarta o último dia se poucas classes reportaram (arquivo do dia ainda incompleto)
-    cont = collections.Counter(k[4] for k in serie)
+    cont = collections.Counter(r[0] for rows in porfundo.values() for r in rows)
     ult = datas[-1]
     d_ult = datetime.date.fromisoformat(ult)
     chaves = sorted({k[:4] for k in serie})
@@ -196,6 +225,14 @@ def main():
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     diag.append(f'datas {datas[0]}..{ult} ({len(datas)}), fundos ativos {len(F)}, gestores {len(G)}, tamanho {os.path.getsize(OUT)}')
     diag.append('últimos dias (classes reportando): ' + str([(d, cont[d]) for d in datas[-8:]]))
+    for c in ('inc', 'liv', 'hg'):
+        ks = [k for k in S if k.startswith(c + '|0')]
+        lin = []
+        for i, d in enumerate(datas):
+            if i + 1 < len(datas) and datas[i + 1][:7] == d[:7]:
+                continue
+            lin.append((d, round(sum(S[k][i][2] for k in ks) / 1e3, 1), round(sum(S[k][j][0] - S[k][j][1] for k in ks for j, dd in enumerate(datas) if dd[:7] == d[:7]) / 1e3, 1)))
+        diag.append(f'{c} (sem cotas) fim do mês: PL bi, fluxo do mês bi: {lin}')
     open(DIAG, 'w').write('\n'.join(diag) + '\n')
     print('\n'.join(diag))
 

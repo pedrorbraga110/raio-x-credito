@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundos de crédito: captação e patrimônio</title>
+<meta name="claude:search" content="Visão de fundos de crédito privado do painel Raio-X de crédito: captação líquida diária, semanal e mensal dos fundos de debêntures incentivadas (Lei 12.431), crédito livre e high grade, patrimônio líquido por categoria, ranking de gestores e de fundos, a partir do informe diário e do cadastro de fundos da CVM. Paleta marinho e ouro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: o termômetro do dinheiro que entra e sai dos fundos de crédito, como a página de fluxos do caderno de investimentos.
+   PICTURE: barras de captação líquida acima e abaixo do zero, por categoria, logo na primeira tela.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha, filtros numa linha, KPIs, fluxo, patrimônio, gestores, fundos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+:root{--c-inc:#F9C113;--c-liv:light-dark(#1F2F44,#8EB3DF);--c-hg:#707971}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
+.ctl{gap:14px 22px}
+.fig{height:320px}
+.ax{font:12px Inter,sans-serif;fill:var(--mut)}.grid{stroke:var(--line);stroke-width:1}.zero{stroke:var(--mut);stroke-width:1}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.18);white-space:nowrap;z-index:3}
+.tip b{font-family:'Space Grotesk',Inter,sans-serif}.tip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tip td{padding:1px 0 1px 12px;border:0}.tip td:first-child{padding-left:0;text-align:left}
+.lgd i{height:10px;width:10px;border-radius:2px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.cat{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:0}
+.kpis b.pos{color:var(--grn)}.kpis b.neg{color:var(--red)}
+tbody tr{cursor:default}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="hero"><h1>Fundos de crédito: captação e patrimônio</h1>
+  <p id="sub">Quanto dinheiro entra e sai dos fundos de debêntures incentivadas e de crédito privado, pelo informe diário da CVM.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="#" class="on" aria-current="page">Fundos</a></nav>
+
+  <div class="ctl">
+    <div class="seg" id="fcat"><span>Categoria</span></div>
+    <div class="seg"><span>Incluir</span><button class="chip" id="fcic" aria-pressed="false" title="Fundos que só compram cotas de outros fundos. Fora por padrão para não contar o mesmo dinheiro duas vezes.">Fundos de cotas</button><button class="chip" id="fexc" aria-pressed="true">Exclusivos</button><button class="chip" id="fprev" aria-pressed="true">Previdência</button></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="mut sm" id="kref"></p>
+
+  <h2>Captação líquida</h2>
+  <div class="ctl"><div class="seg" id="fper"><span>Agrupar por</span></div><div class="lgd" id="lgd1"></div></div>
+  <div class="fig" id="g1" role="img" aria-label="Captação líquida por período e categoria"></div>
+
+  <h2>Patrimônio líquido</h2>
+  <p class="mut sm">Fim de cada mês e último dia disponível, em R$ bilhões.</p>
+  <div class="fig" id="g2" role="img" aria-label="Patrimônio líquido por categoria"></div>
+
+  <h2>Gestores</h2>
+  <div class="ctl"><div class="seg" id="fjan"><span>Captação em</span></div></div>
+  <div class="scroll"><table class="stack" id="tg"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <button class="more" id="mg" hidden>Mostrar mais</button>
+
+  <h2>Fundos</h2>
+  <div class="ctl"><input type="search" id="q" placeholder="Fundo, gestor ou CNPJ" aria-label="Buscar fundo, gestor ou CNPJ"></div>
+  <div class="scroll"><table class="stack" id="tf"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <button class="more" id="mf" hidden>Mostrar mais</button>
+
+  <p class="note" id="note"></p>
+</div>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const ni=new Intl.NumberFormat('pt-BR');
+const f2=v=>nf.format(v), sg=v=>(v>0?'+':'')+nf.format(v), cl=v=>v>0?'pos':v<0?'neg':'';
+const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+let D;
+try{D=window.__FUNDOS__||await (await fetch('dados/fundos.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados dos fundos.</p>';return}
+const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',liv:'var(--c-liv)',hg:'var(--c-hg)'};
+// descarta o último dia se ele tiver bem menos fundos reportando que a mediana recente (arquivo do dia ainda incompleto)
+let nd=D.datas.length;{const r=D.nreport.slice(-11,-1).slice().sort((a,b)=>a-b),m=r[r.length>>1]||0;while(nd>1&&D.nreport[nd-1]<.8*m)nd--}
+const datas=D.datas.slice(0,nd);
+const st={cats:new Set(CATS),cic:false,exc:true,prev:true,per:'s',jan:'mtd',ng:25,nf:50,q:'',sg:['f',-1],sf:['f',-1]};
+const keyOk=k=>{const [c,ci,ex,pv]=k.split('|');return st.cats.has(c)&&(st.cic||ci==='0')&&(st.exc||ex==='0')&&(st.prev||pv==='0')};
+const fOk=f=>st.cats.has(f[2])&&(st.cic||!f[3])&&(st.exc||!f[4])&&(st.prev||!f[5]);
+// séries agregadas por categoria: net[c][i], pl[c][i] em R$ mi
+function agrega(){const net={},pl={};for(const c of CATS){net[c]=new Float64Array(nd);pl[c]=new Float64Array(nd)}
+  for(const [k,arr] of Object.entries(D.S)){if(!keyOk(k))continue;const c=k.split('|')[0];for(let i=0;i<nd;i++){net[c][i]+=arr[i][0]-arr[i][1];pl[c][i]+=arr[i][2]}}
+  return{net,pl}}
+// chips
+const chip=(el,txt,on,fn,title)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);if(title)b.title=title;b.onclick=()=>fn(b);el.append(b);return b};
+for(const c of CATS)chip($('#fcat'),D.cats[c],true,b=>{if(st.cats.has(c)){if(st.cats.size===1)return;st.cats.delete(c)}else st.cats.add(c);b.setAttribute('aria-pressed',st.cats.has(c));tudo()}).insertAdjacentHTML('afterbegin',`<i class="cat" style="background:${CV[c]}"></i>`);
+for(const [id,k] of [['#fcic','cic'],['#fexc','exc'],['#fprev','prev']])$(id).onclick=e=>{st[k]=!st[k];e.currentTarget.setAttribute('aria-pressed',st[k]);tudo()};
+const radio=(el,opts,k,fn)=>{const bs=opts.map(([v,t])=>chip(el,t,st[k]===v,()=>{st[k]=v;bs.forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][0]===v));fn()}))};
+radio($('#fper'),[['d','Dia'],['s','Semana'],['m','Mês']],'per',()=>g1());
+const JN={mtd:'Mês atual',d30:'30 dias',d90:'90 dias',ytd:'Ano',d365:'12 meses'};
+radio($('#fjan'),Object.entries(JN),'jan',()=>{tg();tf()});
+$('#lgd1').innerHTML='';
+let A;
+function tudo(){A=agrega();kpis();g1();g2();tg();tf()}
+// KPIs
+function soma(i0,i1){let s=0;for(const c of st.cats)for(let i=i0;i<=i1;i++)s+=A.net[c][i];return s}
+function idxDesde(d){let i=datas.findIndex(x=>x>=d);return i<0?nd:i}
+function kpis(){const ult=datas[nd-1],du=new Date(ult+'T12:00');
+  let pl=0;for(const c of st.cats)pl+=A.pl[c][nd-1];
+  const mtd=soma(idxDesde(ult.slice(0,8)+'01'),nd-1),ytd=soma(idxDesde(ult.slice(0,5)+'01-01'),nd-1);
+  const d12=new Date(du);d12.setFullYear(d12.getFullYear()-1);const i12=idxDesde(d12.toISOString().slice(0,10));
+  const nF=D.F.filter(fOk).length;
+  const k=[[f2(pl/1000),'Patrimônio líquido (R$ bi)',''],[sg(mtd/1000),`Captação líquida em ${MES[du.getMonth()]} (R$ bi)`,cl(mtd)],[sg(ytd/1000),`Captação líquida em ${du.getFullYear()} (R$ bi)`,cl(ytd)]];
+  if(datas[0]<=d12.toISOString().slice(0,10)){const v=soma(i12+1,nd-1);k.push([sg(v/1000),'Captação líquida em 12 meses (R$ bi)',cl(v)])}
+  k.push([ni.format(nF),'Fundos ativos','']);
+  $('#kpis').innerHTML=k.map(([v,t,c])=>`<div><b class="${c}">${v}</b><span>${t}</span></div>`).join('');
+  $('#kref').textContent=`Dados até ${dBR(ult)}. Atualizado em ${dBR(D.gen.slice(0,10))}.`}
+// tooltip
+const tip=document.createElement('div');tip.className='tip';tip.hidden=true;
+function showTip(el,html,x,y){if(tip.parentNode!==el)el.append(tip);tip.innerHTML=html;tip.hidden=false;const W=el.clientWidth,w=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(W-w,x+14))+'px';tip.style.top=Math.max(0,y-10)+'px'}
+const hideTip=()=>tip.hidden=true;
+const ticks=(lo,hi,n=5)=>{const sp=hi-lo||1,st0=Math.pow(10,Math.floor(Math.log10(sp/n))),m=[1,2,2.5,5,10].find(m=>sp/(st0*m)<=n)*st0;const t=[];for(let v=Math.ceil(lo/m)*m;v<=hi+1e-9;v+=m)t.push(+v.toFixed(10));return t};
+// agrupamento de períodos
+function periodos(){const g=[];const key=d=>{if(st.per==='d')return d;if(st.per==='m')return d.slice(0,7);const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+  let i0=0;if(st.per==='d')i0=Math.max(0,nd-66);
+  for(let i=i0;i<nd;i++){const k=key(datas[i]);if(!g.length||g[g.length-1].k!==k)g.push({k,i0:i,i1:i});else g[g.length-1].i1=i}
+  if(st.per==='s'&&g.length>78)g.splice(0,g.length-78);return g}
+const rot=(p)=>st.per==='m'?MES[+p.k.slice(5,7)-1]+'/'+p.k.slice(2,4):dBR(datas[p.i0]).slice(0,5)+(st.per==='s'?' a '+dBR(datas[p.i1]).slice(0,5):'');
+function g1(){const el=$('#g1'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:8,t:10,b:26};
+  const cats=CATS.filter(c=>st.cats.has(c));
+  $('#lgd1').innerHTML=cats.map(c=>`<span><i style="background:${CV[c]}"></i>${D.cats[c]}</span>`).join('');
+  const P=periodos().map(p=>{const v={};let t=0;for(const c of cats){let s=0;for(let i=p.i0;i<=p.i1;i++)s+=A.net[c][i];v[c]=s/1000;t+=s/1000}return{...p,v,t}});
+  let lo=0,hi=0;for(const p of P){let a=0,b=0;for(const c of cats){if(p.v[c]>0)a+=p.v[c];else b+=p.v[c]}hi=Math.max(hi,a);lo=Math.min(lo,b)}
+  const T=ticks(lo,hi);lo=Math.min(lo,T[0]);hi=Math.max(hi,T[T.length-1]);
+  const y=v=>m.t+(hi-v)/(hi-lo||1)*(H-m.t-m.b),bw=(W-m.l-m.r)/P.length,gap=Math.min(2,bw*.2),x=i=>m.l+i*bw;
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(const t of T)s+=`<line class="${t===0?'zero':'grid'}" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t).replace(/,00$/,'')}</text>`;
+  s+=`<text class="ax" x="${m.l-6}" y="${m.t-0}" text-anchor="end" dy="-0"></text>`;
+  P.forEach((p,i)=>{let a=0,b=0;for(const c of cats){const v=p.v[c];if(!v)continue;const y0=v>0?a:b,y1=y0+v;if(v>0)a=y1;else b=y1;const top=y(Math.max(y0,y1)),h=Math.max(.5,Math.abs(y(y0)-y(y1))-(cats.length>1?1:0));s+=`<rect x="${x(i)+gap/2}" y="${top}" width="${Math.max(1,bw-gap)}" height="${h}" fill="${CV[c]}"/>`}
+    s+=`<rect class="hit" data-i="${i}" x="${x(i)}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent"/>`});
+  const every=Math.ceil(P.length/(W/70));P.forEach((p,i)=>{if((P.length-1-i)%every===0)s+=`<text class="ax" x="${x(i)+bw/2}" y="${H-8}" text-anchor="middle">${st.per==='m'?rot(p):dBR(datas[p.i0]).slice(0,5)}</text>`});
+  el.innerHTML=s+'</svg>';
+  el.querySelectorAll('.hit').forEach(r=>{const p=P[+r.dataset.i];r.onmousemove=e=>{const b=el.getBoundingClientRect();showTip(el,`<b>${rot(p)}</b><table>${cats.map(c=>`<tr><td><i style="background:${CV[c]}"></i>${D.cats[c]}</td><td class="${cl(p.v[c])}">${sg(p.v[c])}</td></tr>`).join('')}${cats.length>1?`<tr><td><b>Total</b></td><td class="${cl(p.t)}"><b>${sg(p.t)}</b></td></tr>`:''}</table><span class="mut">R$ bilhões</span>`,e.clientX-b.left,e.clientY-b.top)};r.onmouseleave=hideTip});
+}
+function g2(){const el=$('#g2'),W=el.clientWidth,H=el.clientHeight,m={l:54,r:150,t:12,b:26};if(W<520)m.r=12;
+  const cats=CATS.filter(c=>st.cats.has(c));
+  const idx=[];for(let i=0;i<nd;i++)if(i===nd-1||datas[i+1].slice(0,7)!==datas[i].slice(0,7))idx.push(i);
+  let hi=0;for(const c of cats)for(const i of idx)hi=Math.max(hi,A.pl[c][i]/1000);const T=ticks(0,hi);hi=T[T.length-1];
+  const y=v=>m.t+(hi-v)/(hi||1)*(H-m.t-m.b),x=k=>m.l+(idx.length<2?0:k/(idx.length-1))*(W-m.l-m.r);
+  let s=`<svg viewBox="0 0 ${W} ${H}">`;
+  for(const t of T)s+=`<line class="${t===0?'zero':'grid'}" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t).replace(/,00$/,'')}</text>`;
+  const ends=[];
+  for(const c of cats){const pts=idx.map((i,k)=>[x(k),y(A.pl[c][i]/1000)]);s+=`<path d="M${pts.map(p=>p.join(',')).join('L')}" fill="none" stroke="${CV[c]}" stroke-width="2" stroke-linejoin="round"/>`;const lp=pts[pts.length-1];s+=`<circle cx="${lp[0]}" cy="${lp[1]}" r="4" fill="${CV[c]}" stroke="var(--bg)" stroke-width="2"/>`;ends.push({c,y:lp[1],v:A.pl[c][nd-1]/1000})}
+  if(m.r>100){ends.sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)ends[i].y=Math.max(ends[i].y,ends[i-1].y+30);for(const e of ends)s+=`<text x="${W-m.r+10}" y="${e.y}" style="font:600 12px Inter;fill:var(--ink)">${esc(D.cats[e.c].replace(' (Lei 12.431)',''))}<tspan x="${W-m.r+10}" dy="15" style="font-weight:400;fill:var(--mut)">R$ ${f2(e.v)} bi</tspan></text>`}
+  const every=Math.ceil(idx.length/(W/60));idx.forEach((i,k)=>{if((idx.length-1-k)%every===0)s+=`<text class="ax" x="${x(k)}" y="${H-8}" text-anchor="middle">${MES[+datas[i].slice(5,7)-1]}/${datas[i].slice(2,4)}</text>`});
+  s+=`<line id="xh" class="grid" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--mut)" hidden/>`;
+  s+=`<rect id="hit2" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  el.innerHTML=s+'</svg>';
+  const xh=el.querySelector('#xh');el.querySelector('#hit2').onmousemove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left;const k=Math.max(0,Math.min(idx.length-1,Math.round((px-m.l)/((W-m.l-m.r)/Math.max(1,idx.length-1)))));const i=idx[k];xh.setAttribute('x1',x(k));xh.setAttribute('x2',x(k));xh.removeAttribute('hidden');
+    let t=0;showTip(el,`<b>${dBR(datas[i])}</b><table>${cats.map(c=>{const v=A.pl[c][i]/1000;t+=v;return`<tr><td><i style="background:${CV[c]}"></i>${D.cats[c]}</td><td>${f2(v)}</td></tr>`}).join('')}${cats.length>1?`<tr><td><b>Total</b></td><td><b>${f2(t)}</b></td></tr>`:''}</table><span class="mut">R$ bilhões</span>`,px,e.clientY-b.top)};
+  el.querySelector('#hit2').onmouseleave=()=>{hideTip();xh.setAttribute('hidden','')}}
+// tabelas
+const FI=Object.fromEntries(D.Fcols.map((c,i)=>[c,i]));
+function tabela(id,cols,rows,sk,n,more){const t=$(id);const [k,dir]=st[sk];
+  rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
+  t.tHead.rows[0].innerHTML=cols.map(c=>`<th class="${c.l?'l':''}" data-k="${c.k}" ${c.k===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''} title="${esc(c.t||'')}">${c.h}</th>`).join('');
+  t.tBodies[0].innerHTML=rows.slice(0,st[n]).map(r=>'<tr>'+cols.map(c=>`<td class="${c.l?'l':''} ${c.c?c.c(r):''}" data-l="${esc(c.h)}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="l mut">Nenhum fundo com esses filtros.</td></tr>`;
+  t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st[sk]=[kk,st[sk][0]===kk?-st[sk][1]:(cols.find(c=>c.k===kk).l?1:-1)];more()});
+  const b=$(id==='#tg'?'#mg':'#mf');b.hidden=rows.length<=st[n];b.onclick=()=>{st[n]+=id==='#tg'?25:50;more()}}
+const ji=()=>FI[st.jan];
+function tg(){const G=new Map();for(const f of D.F){if(!fOk(f))continue;let g=G.get(f[1]);if(!g)G.set(f[1],g={n:D.G[f[1]],pl:0,f:0,q:0,c:new Set()});g.pl+=f[6];g.f+=f[ji()];g.q++;g.c.add(f[2])}
+  const rows=[...G.values()].map(g=>({...g,p:g.pl-g.f>0?g.f/(g.pl-g.f)*100:null}));
+  tabela('#tg',[{k:'n',h:'Gestor',l:1,f:r=>`${[...r.c].map(c=>`<i class="cat" style="background:${CV[c]}"></i>`).join('')}${esc(r.n)}`},{k:'q',h:'Fundos',f:r=>ni.format(r.q)},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'p',h:'% do PL inicial',t:'Captação líquida sobre o PL no início do período',f:r=>r.p==null?'':sg(r.p)+'%',c:r=>cl(r.p)}],rows,'sg','ng',tg)}
+function tf(){const q=st.q;const rows=D.F.filter(f=>fOk(f)&&(!q||f[0].toLowerCase().includes(q)||D.G[f[1]].toLowerCase().includes(q)||f[8].includes(q.replace(/\D/g,'')||'#'))).map(f=>({n:f[0],g:D.G[f[1]],c:f[2],pl:f[6],q:f[7],f:f[ji()],cn:f[8],cic:f[3],exc:f[4]}));
+  const cnpj=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+  tabela('#tf',[{k:'n',h:'Fundo',l:1,f:r=>`<i class="cat" style="background:${CV[r.c]}" title="${esc(D.cats[r.c])}"></i>${esc(r.n)}<br><span class="mut sm">${cnpj(r.cn)}${r.cic?' · fundo de cotas':''}${r.exc?' · exclusivo':''}</span>`},{k:'g',h:'Gestor',l:1},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'q',h:'Cotistas',f:r=>ni.format(r.q)}],rows,'sf','nf',tf)}
+let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.nf=50;tf()},150)};
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a> e <a href="https://dados.cvm.gov.br/dataset/fi-cad">cadastro de fundos</a> da CVM, desde ${dBR(D.ini)}, coletados todo dia útil. Captação líquida = aplicações menos resgates do dia, somadas no período. Categorias próprias, por classe de cotas: <b>Incentivadas</b> = fundos de investimento em infraestrutura (Lei 12.431), pelo nome; <b>Crédito livre</b> = renda fixa com classificação ANBIMA "Crédito Livre"; <b>High grade</b> = demais fundos de renda fixa com crédito privado ou debêntures no nome. Fundos de cotas ficam fora por padrão para não contar duas vezes o mesmo dinheiro (a aplicação aparece no fundo investido). Classes encerradas antes da última atualização do cadastro não entram no histórico. Gestor conforme o cadastro da CVM, com nome comercial.`;
+tudo();
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{g1();g2()},120)});
+})();
+</script>
+</body>
+</html>
