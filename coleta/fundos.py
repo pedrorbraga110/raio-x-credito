@@ -11,12 +11,13 @@ Categorias (taxonomia própria, por classe):
   hg  = Crédito high grade: renda fixa "crédito privado" no nome ou deb. no nome, fora das anteriores
 Saída: dados/fundos.json (séries diárias por categoria e lista de fundos com janelas de fluxo).
 """
-import csv, io, json, os, re, sys, time, zipfile, datetime, unicodedata, collections
+import csv, gzip, io, json, os, re, sys, time, zipfile, datetime, unicodedata, collections
 import urllib.request
 
 INICIO = datetime.date(2025, 1, 1)
 OUT = 'dados/fundos.json'
 DIAG = 'dados/fundos_diag.txt'
+CDA = 'dados/cda_resumo.json.gz'
 UA = {'User-Agent': 'Mozilla/5.0 (raio-x-credito coleta)'}
 BASE = 'https://dados.cvm.gov.br/dados/FI/'
 
@@ -83,18 +84,37 @@ def nome_fundo(n):
 
 
 def classifica(nm, cl, anb):
-    """nm sem acento e em maiúsculas; cl = classe CVM; anb = classificação ANBIMA. Devolve inc/liv/hg ou None."""
-    if cl in ('Ações', 'Fundo de Ações') or anb.startswith('Ações') or nm.startswith('FUNDO DE INVESTIMENTO IMOBILIARIO'):
+    """Categoria de exibição. A entrada na base depende da carteira (ver aplica_cda)."""
+    if cl in ('Ações', 'Fundo de Ações') or anb.startswith('Ações') or 'Ações' in anb or nm.startswith('FUNDO DE INVESTIMENTO IMOBILIARIO'):
         return None
     if R_INC.search(nm):
         return 'inc'
-    if 'Multimercado' in anb or 'Multimercado' in cl or R_CAIXA.search(nm):
-        return None
     if 'Crédito Liv' in anb:
         return 'liv'
-    if ('Renda Fixa' in cl or anb.startswith('Renda Fixa') or anb.startswith('Previdência RF') or R_ETF.search(nm)) and R_CP.search(nm):
+    if 'Grau de Inv' in anb:
         return 'hg'
-    return None
+    return 'out'
+
+
+def aplica_cda(cad, diag):
+    """Só masters (até 25% do PL em cotas de fundos) com pelo menos 10% do PL em crédito privado."""
+    cda = json.load(gzip.open(CDA, 'rt'))['f']
+    fora = collections.Counter()
+    for cn in list(cad):
+        c = cda.get(cn)
+        if not c or c[1] <= 0:
+            fora['sem carteira'] += 1; del cad[cn]; continue
+        mes, pl, cred, cotas = c[0], c[1], c[2], c[3]
+        if cotas / pl > .25:
+            fora['mais de 25% em cotas'] += 1; del cad[cn]; continue
+        pc = cred / pl
+        if pc < .10:
+            fora['menos de 10% em crédito'] += 1; del cad[cn]; continue
+        cad[cn].update(pc=round(pc * 100, 2), pq=round(cotas / pl * 100, 2), mes=mes, b=min(10, int(pc * 10)),
+                       det=[round(x / pl * 100, 2) for x in c[4:10]])
+    diag.append(f'filtro da carteira: ficam {len(cad)}; saem {dict(fora)}')
+    diag.append('faixas de % em crédito: ' + str(sorted(collections.Counter(v['b'] for v in cad.values()).items())))
+    diag.append('mês da carteira: ' + str(sorted(collections.Counter(v['mes'] for v in cad.values()).items())))
 
 
 def cadastro(diag):
@@ -140,8 +160,8 @@ def cadastro(diag):
         diag.append(f'fundos antigos (cad_fi) acrescentados: {n0}')
     except Exception as e:
         diag.append(f'cad_fi falhou: {e}')
+    aplica_cda(cad, diag)
     diag.append('classes de crédito: ' + str(collections.Counter(v['cat'] for v in cad.values())))
-    diag.append('cic: ' + str(collections.Counter((v['cat'], v['cic']) for v in cad.values())))
     return cad
 
 
@@ -186,19 +206,19 @@ def main():
             else:
                 v = x['c']
             f = cad[cn]
-            s = serie[(f['cat'], f['cic'], f['exc'], f['prev'], d)]
+            s = serie[(f['cat'], f['exc'], f['b'], d)]
             s[0] += v[0]; s[1] += v[1]
             porfundo[cn].append((d,) + v)
         diag.append(f'{m:%Y-%m}: {len(dia)} linhas de crédito')
     diag.append(f'datas só com subclasses somadas: {nsub}')
-    datas = sorted({k[4] for k in serie})
+    datas = sorted({k[3] for k in serie})
     # PL: repete o último PL informado por até 7 dias corridos, para que fundos que entregam com atraso
     # (ou em dias alternados) não façam o patrimônio cair de um dia para o outro
     dd = [datetime.date.fromisoformat(d) for d in datas]
     for cn, rows in porfundo.items():
         rows.sort()
         f = cad[cn]
-        base = (f['cat'], f['cic'], f['exc'], f['prev'])
+        base = (f['cat'], f['exc'], f['b'])
         j = 0
         for i, d in enumerate(datas):
             while j + 1 < len(rows) and rows[j + 1][0] <= d:
@@ -213,8 +233,8 @@ def main():
     cont = collections.Counter(r[0] for rows in porfundo.values() for r in rows)
     ult = datas[-1]
     d_ult = datetime.date.fromisoformat(ult)
-    chaves = sorted({k[:4] for k in serie})
-    S = {'|'.join(map(str, c)): [[round(serie[c + (d,)][i] / 1e6, 2) if (c + (d,)) in serie else 0 for i in range(3)] for d in datas] for c in chaves}
+    chaves = sorted({k[:3] for k in serie})
+    S = {'|'.join(map(str, c)): [[round((serie[c + (d,)][0] - serie[c + (d,)][1]) / 1e6, 2), round(serie[c + (d,)][2] / 1e6, 2)] if (c + (d,)) in serie else [0, 0] for d in datas] for c in chaves}
     # janelas por fundo
     jan = {'mtd': d_ult.replace(day=1), 'd30': d_ult - datetime.timedelta(days=30), 'd90': d_ult - datetime.timedelta(days=90),
            'ytd': d_ult.replace(month=1, day=1), 'd365': d_ult - datetime.timedelta(days=365)}
@@ -233,28 +253,28 @@ def main():
         pl0 = next((r[3] for r in rows if r[0] >= jan['d365'].isoformat()), rows[0][3])
         gn = f['g'] or 'Gestor não informado'
         gi = gest.setdefault(gn, [len(gest), gn])[0]  # agrupa pelo nome comercial (uma casa pode ter vários CNPJs)
-        F.append([f['n'], gi, f['cat'], f['cic'], f['exc'], f['prev'], round(last[3] / 1e6, 2), last[4], cn] + w)
+        F.append([f['n'], gi, f['cat'], f['exc'], f['pc'], f['pq'], round(last[3] / 1e6, 2), last[4], cn, f['mes'], f['det']] + w)
     G = [None] * len(gest)
     for k, (i, n) in gest.items():
         G[i] = n
     out = {'gen': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'ini': datas[0], 'ult': ult,
            'jan': list(jan.keys()), 'janIni': {k: v.isoformat() for k, v in jan.items()},
-           'cats': {'inc': 'Incentivadas (Lei 12.431)', 'liv': 'Crédito livre', 'hg': 'Crédito high grade'},
+           'cats': {'inc': 'Incentivadas (Lei 12.431)', 'liv': 'Crédito livre', 'hg': 'Grau de investimento', 'out': 'Outros'},
            'datas': datas, 'S': S, 'G': G,
-           'Fcols': ['nome', 'gestor', 'cat', 'cic', 'exc', 'prev', 'pl', 'cotistas', 'cnpj'] + list(jan.keys()), 'F': F,
+           'Fcols': ['nome', 'gestor', 'cat', 'exc', 'pcred', 'pcotas', 'pl', 'cotistas', 'cnpj', 'mescda', 'det'] + list(jan.keys()), 'F': F,
            'nreport': [cont[d] for d in datas]}
     os.makedirs('dados', exist_ok=True)
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     diag.append(f'datas {datas[0]}..{ult} ({len(datas)}), fundos ativos {len(F)}, gestores {len(G)}, tamanho {os.path.getsize(OUT)}')
     diag.append('últimos dias (classes reportando): ' + str([(d, cont[d]) for d in datas[-8:]]))
-    for c in ('inc', 'liv', 'hg'):
-        ks = [k for k in S if k.startswith(c + '|0')]
+    for c in ('inc', 'liv', 'hg', 'out'):
+        ks = [k for k in S if k.startswith(c + '|')]
         lin = []
         for i, d in enumerate(datas):
             if i + 1 < len(datas) and datas[i + 1][:7] == d[:7]:
                 continue
-            lin.append((d, round(sum(S[k][i][2] for k in ks) / 1e3, 1), round(sum(S[k][j][0] - S[k][j][1] for k in ks for j, dd in enumerate(datas) if dd[:7] == d[:7]) / 1e3, 1)))
-        diag.append(f'{c} (sem cotas) fim do mês: PL bi, fluxo do mês bi: {lin}')
+            lin.append((d, round(sum(S[k][i][1] for k in ks) / 1e3, 1), round(sum(S[k][j][0] for k in ks for j, dd in enumerate(datas) if dd[:7] == d[:7]) / 1e3, 1)))
+        diag.append(f'{c} fim do mês: PL bi, fluxo do mês bi: {lin}')
     open(DIAG, 'w').write('\n'.join(diag) + '\n')
     print('\n'.join(diag))
 
