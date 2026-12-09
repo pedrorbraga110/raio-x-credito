@@ -1,0 +1,28 @@
+name: Detentores de debêntures CVM
+on:
+  schedule:
+    - cron: '30 10 * * 1'   # segunda, 07h30 em Brasília (a carteira é mensal)
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-njc85k]
+    paths: ['coleta/holders.py', 'dados/deb_cadastro.json', '.github/workflows/holders.yml']
+permissions:
+  contents: write
+concurrency: {group: holders, cancel-in-progress: false}
+jobs:
+  holders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python coleta/holders.py
+      - name: Grava no repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/holders.json dados/holders_diag.txt
+          git commit -m "Detentores de debêntures $(date -u +%F)" || exit 0
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
