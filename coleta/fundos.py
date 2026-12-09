@@ -166,6 +166,56 @@ def cadastro(diag):
     return cad
 
 
+def cdi_diario(diag):
+    """CDI diário (% ao dia) do Banco Central, série SGS 12: {data ISO: taxa}."""
+    ini = INICIO - datetime.timedelta(days=400)
+    url = (f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados?formato=json'
+           f'&dataInicial={ini:%d/%m/%Y}&dataFinal={datetime.date.today():%d/%m/%Y}')
+    try:
+        js = json.loads(get(url, timeout=120))
+        out = {f"{x['data'][6:]}-{x['data'][3:5]}-{x['data'][:2]}": float(x['valor']) for x in js}
+        diag.append(f'CDI: {len(out)} dias, último {max(out)}')
+        return out
+    except Exception as e:
+        diag.append(f'CDI falhou: {e}')
+        return {}
+
+
+def rentab(cn, cotas, plsub, jan, cdi):
+    """Rentabilidade (%) e % do CDI por janela, pela cota da classe (ou da maior subclasse).
+    Janela com salto diário de cota acima de 25% (cota quebrada, amortização, grupamento) fica vazia."""
+    sub = '' if '' in cotas[cn] else max(plsub[cn], key=plsub[cn].get, default=None)
+    if sub is None:
+        return [None] * (2 * len(jan))
+    q = sorted(cotas[cn][sub].items())
+    if len(q) < 2:
+        return [None] * (2 * len(jan))
+    ds = [d for d, _ in q]
+    quebra = [i for i in range(1, len(q)) if abs(q[i][1] / q[i - 1][1] - 1) > .25]
+    dl, ql = q[-1]
+    cd = sorted(d for d in cdi if d <= dl)
+    rs, cs = [], []
+    for k, d0 in jan.items():
+        d0s = d0.isoformat()
+        # base: última cota antes do início da janela (mês/ano) ou até o início (janelas corridas)
+        i = None
+        for j in range(len(ds) - 1, -1, -1):
+            if (ds[j] < d0s) if k in ('mtd', 'ytd') else (ds[j] <= d0s):
+                i = j
+                break
+        if i is None or any(i < b <= len(q) - 1 for b in quebra) or (datetime.date.fromisoformat(d0s) - datetime.date.fromisoformat(ds[i])).days > 10:
+            rs.append(None); cs.append(None); continue
+        r = (ql / q[i][1] - 1) * 100
+        fc = 1.0
+        for d in cd:
+            if ds[i] < d <= dl:
+                fc *= 1 + cdi[d] / 100
+        c = (fc - 1) * 100
+        rs.append(round(r, 2))
+        cs.append(round(r / c * 100, 2) if c > 0.05 else None)
+    return rs + cs
+
+
 def meses(ate):
     m = INICIO.replace(day=1)
     while m <= ate:
@@ -180,6 +230,8 @@ def main():
     # por (cnpj, data): linha da classe; se só houver subclasses, soma as subclasses
     serie = collections.defaultdict(lambda: [0.0, 0.0, 0.0])  # (cat,cic,exc,prev,data) -> capt, resg, pl
     porfundo = collections.defaultdict(list)  # cnpj -> [(data, capt, resg, pl, cot)]
+    cotas = collections.defaultdict(lambda: collections.defaultdict(dict))  # cnpj -> subclasse ('' = classe) -> data -> cota
+    plsub = collections.defaultdict(dict)  # cnpj -> subclasse -> último PL
     nsub = 0
     for m in meses(hoje):
         url = f'{BASE}DOC/INF_DIARIO/DADOS/inf_diario_fi_{m:%Y%m}.zip'
@@ -196,6 +248,11 @@ def main():
                     continue
                 v = (float(r['CAPTC_DIA'] or 0), float(r['RESG_DIA'] or 0), float(r['VL_PATRIM_LIQ'] or 0), int(float(r['NR_COTST'] or 0)))
                 k = (cn, r['DT_COMPTC'])
+                q = float(r['VL_QUOTA'] or 0)
+                if q > 0:
+                    sb = r.get('ID_SUBCLASSE') or ''
+                    cotas[cn][sb][r['DT_COMPTC']] = q
+                    plsub[cn][sb] = v[2]
                 if r.get('ID_SUBCLASSE'):
                     dia[k]['s'].append(v)
                 else:
@@ -245,6 +302,7 @@ def main():
     # janelas por fundo
     jan = {'mtd': d_ult.replace(day=1), 'd30': d_ult - datetime.timedelta(days=30), 'd90': d_ult - datetime.timedelta(days=90),
            'ytd': d_ult.replace(month=1, day=1), 'd365': d_ult - datetime.timedelta(days=365)}
+    cdi = cdi_diario(diag)
     gest = {}
     F = []
     for cn, rows in porfundo.items():
@@ -258,9 +316,10 @@ def main():
             d0s = d0.isoformat()
             w.append(round(sum(r[1] - r[2] for r in rows if r[0] > d0s or (k in ('mtd', 'ytd') and r[0] >= d0s)) / 1e6, 2))
         pl0 = next((r[3] for r in rows if r[0] >= jan['d365'].isoformat()), rows[0][3])
+        rt = rentab(cn, cotas, plsub, jan, cdi)
         gn = f['g'] or 'Gestor não informado'
         gi = gest.setdefault(gn, [len(gest), gn])[0]  # agrupa pelo nome comercial (uma casa pode ter vários CNPJs)
-        F.append([f['n'], gi, f['cat'], f['exc'], f['pc'], f['pq'], round(last[3] / 1e6, 2), last[4], cn, f['mes'], f['det']] + w)
+        F.append([f['n'], gi, f['cat'], f['exc'], f['pc'], f['pq'], round(last[3] / 1e6, 2), last[4], cn, f['mes'], f['det']] + w + rt)
     G = [None] * len(gest)
     for k, (i, n) in gest.items():
         G[i] = n
@@ -268,7 +327,8 @@ def main():
            'jan': list(jan.keys()), 'janIni': {k: v.isoformat() for k, v in jan.items()},
            'cats': {'inc': 'Incentivados (Lei 12.431)', 'nor': 'Normais'},
            'datas': datas, 'S': S, 'G': G,
-           'Fcols': ['nome', 'gestor', 'cat', 'exc', 'pcred', 'pcotas', 'pl', 'cotistas', 'cnpj', 'mescda', 'det'] + list(jan.keys()), 'F': F,
+           'Fcols': ['nome', 'gestor', 'cat', 'exc', 'pcred', 'pcotas', 'pl', 'cotistas', 'cnpj', 'mescda', 'det'] + list(jan.keys())
+           + ['r_' + k for k in jan] + ['c_' + k for k in jan], 'F': F,
            'nreport': [cont[d] for d in datas]}
     os.makedirs('dados', exist_ok=True)
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
