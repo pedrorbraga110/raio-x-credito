@@ -1,0 +1,204 @@
+"""Fluxo dos fundos de crédito privado, a partir dos dados abertos da CVM.
+
+Fontes (dados.cvm.gov.br):
+  - FI/CAD/DADOS/registro_fundo_classe.zip: cadastro de fundos e classes (Res. 175), com
+    classificação ANBIMA, gestor, público, exclusivo e se é classe de cotas (CIC/FIC).
+  - FI/DOC/INF_DIARIO/DADOS/inf_diario_fi_AAAAMM.zip: informe diário (PL, captação, resgate).
+
+Categorias (taxonomia própria, por classe):
+  inc = Incentivadas (Lei 12.431): nome com INCENTIVAD / INFRA / 12.431
+  liv = Crédito livre: renda fixa com classificação ANBIMA "Crédito Livre"
+  hg  = Crédito high grade: renda fixa "crédito privado" no nome ou deb. no nome, fora das anteriores
+Saída: dados/fundos.json (séries diárias por categoria e lista de fundos com janelas de fluxo).
+"""
+import csv, io, json, os, re, sys, time, zipfile, datetime, unicodedata, collections
+import urllib.request
+
+INICIO = datetime.date(2025, 1, 1)
+OUT = 'dados/fundos.json'
+DIAG = 'dados/fundos_diag.txt'
+UA = {'User-Agent': 'Mozilla/5.0 (raio-x-credito coleta)'}
+BASE = 'https://dados.cvm.gov.br/dados/FI/'
+
+
+def get(url, tries=4, timeout=300):
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r:
+                return r.read()
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(5 * (i + 1))
+
+
+def sem_acento(s):
+    return ''.join(c for c in unicodedata.normalize('NFD', s or '') if unicodedata.category(c) != 'Mn').upper()
+
+
+dig = lambda s: re.sub(r'\D', '', s or '')
+R_INC = re.compile(r'INCENTIVAD|\bINFRA|12\.?431|\bDEB\w* INC')
+R_CP = re.compile(r'CRED(ITO)?\.? ?PRIV|\bCP\b|DEBENTURE|\bDEB\b|CREDITO CORPORATIVO|HIGH ?GRADE|HIGH ?YIELD')
+R_CIC = re.compile(r'\bFIC\b|\bCIC\b|\bFICFI|EM COTAS|\bCOTAS DE F')
+R_ETF = re.compile(r'FUNDO DE INDICE|\bETF\b')
+
+LIMPA = [r'\bLTDA\b\.?', r'\bS\.?\s?A\.?$', r'\bS/A\b', r'\bEIRELI\b', r'\bDISTRIBUIDORA DE TITULOS E VALORES MOBILIARIOS\b',
+         r'\bDTVM\b', r'\bGESTAO DE RECURSOS\b', r'\bGESTAO DE INVESTIMENTOS\b', r'\bGESTORA DE RECURSOS\b', r'\bADMINISTRACAO DE RECURSOS\b',
+         r'\bGESTAO DE ATIVOS\b', r'\bADMINISTRADORA DE RECURSOS\b', r'\bINVESTIMENTOS\b', r'\bGESTAO\b', r'\bGESTORA\b', r'\bCAPITAL\b(?= *$)',
+         r'\bBRASIL\b(?= *$)', r'\bDO BRASIL\b(?= *$)', r'[-,.]+\s*$']
+MARCAS = [('ITAU UNIBANCO ASSET', 'Itaú Asset'), ('ITAU DTVM', 'Itaú Asset'), ('BB GESTAO DE RECURSOS', 'BB Asset'), ('BB ASSET', 'BB Asset'),
+          ('BANCO BRADESCO', 'Bradesco Asset'), ('BRAM', 'Bradesco Asset'), ('BRADESCO ASSET', 'Bradesco Asset'),
+          ('SANTANDER', 'Santander Asset'), ('CAIXA ECONOMICA', 'Caixa Asset'), ('CAIXA DTVM', 'Caixa Asset'), ('CAIXA ASSET', 'Caixa Asset'),
+          ('BTG PACTUAL', 'BTG Pactual'), ('XP ALLOCATION', 'XP Allocation'), ('XP GESTAO', 'XP Asset'), ('XP VISTA', 'XP Asset'),
+          ('KINEA', 'Kinea'), ('SPARTA', 'Sparta'), ('ARX', 'ARX'), ('CAPITANIA', 'Capitânia'), ('AZ QUEST', 'AZ Quest'),
+          ('IBIUNA', 'Ibiuna'), ('SPX', 'SPX'), ('VINCI', 'Vinci'), ('JGP', 'JGP'), ('RIO BRAVO', 'Rio Bravo'), ('AUGME', 'Augme'),
+          ('ICATU', 'Icatu Vanguarda'), ('SICREDI', 'Sicredi'), ('SICOOB', 'Sicoob'), ('SAFRA', 'Safra'), ('BNP PARIBAS', 'BNP Paribas'),
+          ('PLURAL', 'Plural'), ('GENIAL', 'Genial'), ('OPPORTUNITY', 'Opportunity'), ('ABSOLUTE', 'Absolute'), ('LEGACY', 'Legacy'),
+          ('ITAU', 'Itaú Asset'), ('BANCO DO BRASIL', 'BB Asset'), ('UBS', 'UBS'), ('JP MORGAN', 'J.P. Morgan'), ('MAG ', 'MAG'),
+          ('SULAMERICA', 'SulAmérica'), ('PORTO', 'Porto Asset'), ('BANRISUL', 'Banrisul'), ('DAYCOVAL', 'Daycoval'), ('VALORA', 'Valora'),
+          ('POLO', 'Polo'), ('QUASAR', 'Quasar'), ('CANVAS', 'Canvas'), ('TAG ', 'TAG'), ('WESTERN ASSET', 'Western Asset'), ('ITAU', 'Itaú Asset')]
+
+
+def gestor_curto(n):
+    s = sem_acento(n).strip()
+    for k, v in MARCAS:
+        if s.startswith(k) or f' {k}' in f' {s}'[:len(k) + 25]:
+            return v
+    for p in LIMPA:
+        s = re.sub(p, '', s).strip()
+    s = re.sub(r'\s+', ' ', s).strip(' -.,')
+    keep = {'BB', 'XP', 'BTG', 'JGP', 'SPX', 'ARX', 'AZ', 'BNP', 'UBS', 'TAG', 'MAG', 'RBR', 'VBI', 'CSHG', 'BV', 'ASA', 'GTI', 'QR', 'ACE'}
+    return ' '.join(w if w in keep else w.capitalize() for w in s.split()) or (n or '').title()
+
+
+def nome_fundo(n):
+    s = re.sub(r'\s+', ' ', n or '').strip()
+    s = re.sub(r'\s*[-–]?\s*(RESPONSABILIDADE LIMITADA|RESP\.? LIMITADA|RESP\.? LTDA\.?|RESP LIM|RL)\s*$', '', s, flags=re.I)
+    return s.strip(' -')
+
+
+def cadastro(diag):
+    z = zipfile.ZipFile(io.BytesIO(get(BASE + 'CAD/DADOS/registro_fundo_classe.zip')))
+    rd = lambda n: list(csv.DictReader(io.StringIO(z.read(n).decode('latin-1')), delimiter=';'))
+    fundos = {r['ID_Registro_Fundo']: r for r in rd('registro_fundo.csv')}
+    classes = rd('registro_classe.csv')
+    diag.append('Classe_Cotas: ' + str(collections.Counter(r['Classe_Cotas'] for r in classes).most_common()))
+    cad = {}
+    for c in classes:
+        if 'FIF' not in c['Tipo_Classe'] or 'FAPI' in c['Tipo_Classe']:
+            continue
+        nm = sem_acento(c['Denominacao_Social'])
+        cl = c['Classificacao']
+        anb = c['Classificacao_Anbima']
+        if cl == 'Ações' or anb.startswith('Ações') or 'Multimercado' in anb and not R_INC.search(nm):
+            continue
+        if R_INC.search(nm) and not nm.startswith('FUNDO DE INVESTIMENTO IMOBILIARIO'):
+            cat = 'inc'
+        elif 'Crédito Liv' in anb:
+            cat = 'liv'
+        elif (cl == 'Renda Fixa' or anb.startswith('Renda Fixa') or anb.startswith('Previdência RF') or R_ETF.search(nm)) and R_CP.search(nm):
+            cat = 'hg'
+        else:
+            continue
+        f = fundos.get(c['ID_Registro_Fundo'], {})
+        cic = 1 if (c['Classe_Cotas'] == 'S' or R_CIC.search(nm)) else 0
+        exc = 1 if c['Exclusivo'] == 'S' else 0
+        prev = 1 if 'Previd' in anb or 'PREVID' in nm else 0
+        cad[dig(c['CNPJ_Classe'])] = dict(n=nome_fundo(c['Denominacao_Social']), cat=cat, cic=cic, exc=exc, prev=prev,
+                                          g=gestor_curto(f.get('Gestor', '')), gc=dig(f.get('CPF_CNPJ_Gestor', '')),
+                                          anb=anb, pub=c['Publico_Alvo'])
+    diag.append('classes de crédito: ' + str(collections.Counter(v['cat'] for v in cad.values())))
+    diag.append('cic: ' + str(collections.Counter((v['cat'], v['cic']) for v in cad.values())))
+    return cad
+
+
+def meses(ate):
+    m = INICIO.replace(day=1)
+    while m <= ate:
+        yield m
+        m = (m + datetime.timedelta(days=32)).replace(day=1)
+
+
+def main():
+    diag = []
+    cad = cadastro(diag)
+    hoje = datetime.date.today()
+    # por (cnpj, data): linha da classe; se só houver subclasses, soma as subclasses
+    serie = collections.defaultdict(lambda: [0.0, 0.0, 0.0])  # (cat,cic,exc,prev,data) -> capt, resg, pl
+    porfundo = collections.defaultdict(list)  # cnpj -> [(data, capt, resg, pl, cot)]
+    nsub = 0
+    for m in meses(hoje):
+        url = f'{BASE}DOC/INF_DIARIO/DADOS/inf_diario_fi_{m:%Y%m}.zip'
+        try:
+            z = zipfile.ZipFile(io.BytesIO(get(url)))
+        except Exception as e:
+            diag.append(f'falhou {url}: {e}')
+            continue
+        dia = collections.defaultdict(lambda: {'c': None, 's': []})
+        for n in z.namelist():
+            for r in csv.DictReader(io.StringIO(z.read(n).decode('latin-1')), delimiter=';'):
+                cn = dig(r['CNPJ_FUNDO_CLASSE'])
+                if cn not in cad:
+                    continue
+                v = (float(r['CAPTC_DIA'] or 0), float(r['RESG_DIA'] or 0), float(r['VL_PATRIM_LIQ'] or 0), int(float(r['NR_COTST'] or 0)))
+                k = (cn, r['DT_COMPTC'])
+                if r.get('ID_SUBCLASSE'):
+                    dia[k]['s'].append(v)
+                else:
+                    dia[k]['c'] = v
+        for (cn, d), x in dia.items():
+            if x['c'] is None:
+                nsub += 1
+                v = tuple(sum(t[i] for t in x['s']) for i in range(4))
+            else:
+                v = x['c']
+            f = cad[cn]
+            s = serie[(f['cat'], f['cic'], f['exc'], f['prev'], d)]
+            s[0] += v[0]; s[1] += v[1]; s[2] += v[2]
+            porfundo[cn].append((d,) + v)
+        diag.append(f'{m:%Y-%m}: {len(dia)} linhas de crédito')
+    diag.append(f'datas só com subclasses somadas: {nsub}')
+    datas = sorted({k[4] for k in serie})
+    # descarta o último dia se poucas classes reportaram (arquivo do dia ainda incompleto)
+    cont = collections.Counter(k[4] for k in serie)
+    ult = datas[-1]
+    d_ult = datetime.date.fromisoformat(ult)
+    chaves = sorted({k[:4] for k in serie})
+    S = {'|'.join(map(str, c)): [[round(serie[c + (d,)][i] / 1e6, 2) if (c + (d,)) in serie else 0 for i in range(3)] for d in datas] for c in chaves}
+    # janelas por fundo
+    jan = {'mtd': d_ult.replace(day=1), 'd30': d_ult - datetime.timedelta(days=30), 'd90': d_ult - datetime.timedelta(days=90),
+           'ytd': d_ult.replace(month=1, day=1), 'd365': d_ult - datetime.timedelta(days=365)}
+    gest = {}
+    F = []
+    for cn, rows in porfundo.items():
+        rows.sort()
+        f = cad[cn]
+        last = rows[-1]
+        if last[0] < (d_ult - datetime.timedelta(days=20)).isoformat():
+            continue  # parou de reportar
+        w = []
+        for k, d0 in jan.items():
+            d0s = d0.isoformat()
+            w.append(round(sum(r[1] - r[2] for r in rows if r[0] > d0s or (k in ('mtd', 'ytd') and r[0] >= d0s)) / 1e6, 2))
+        pl0 = next((r[3] for r in rows if r[0] >= jan['d365'].isoformat()), rows[0][3])
+        gi = gest.setdefault(f['gc'] or f['g'], [len(gest), f['g']])[0]
+        F.append([f['n'], gi, f['cat'], f['cic'], f['exc'], f['prev'], round(last[3] / 1e6, 2), last[4], cn] + w)
+    G = [None] * len(gest)
+    for k, (i, n) in gest.items():
+        G[i] = n
+    out = {'gen': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'ini': datas[0], 'ult': ult,
+           'jan': list(jan.keys()), 'janIni': {k: v.isoformat() for k, v in jan.items()},
+           'cats': {'inc': 'Incentivadas (Lei 12.431)', 'liv': 'Crédito livre', 'hg': 'Crédito high grade'},
+           'datas': datas, 'S': S, 'G': G,
+           'Fcols': ['nome', 'gestor', 'cat', 'cic', 'exc', 'prev', 'pl', 'cotistas', 'cnpj'] + list(jan.keys()), 'F': F,
+           'nreport': [cont[d] for d in datas]}
+    os.makedirs('dados', exist_ok=True)
+    json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
+    diag.append(f'datas {datas[0]}..{ult} ({len(datas)}), fundos ativos {len(F)}, gestores {len(G)}, tamanho {os.path.getsize(OUT)}')
+    diag.append('últimos dias (classes reportando): ' + str([(d, cont[d]) for d in datas[-8:]]))
+    open(DIAG, 'w').write('\n'.join(diag) + '\n')
+    print('\n'.join(diag))
+
+
+if __name__ == '__main__':
+    main()

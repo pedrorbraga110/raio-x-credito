@@ -1,0 +1,28 @@
+name: Fundos de crédito CVM
+on:
+  schedule:
+    - cron: '0 10 * * 1-6'   # 07h00 em Brasília, de segunda a sábado
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-njc85k]
+    paths: ['coleta/fundos.py', '.github/workflows/fundos.yml']
+permissions:
+  contents: write
+concurrency: {group: fundos, cancel-in-progress: false}
+jobs:
+  fundos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python coleta/fundos.py
+      - name: Grava no repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/fundos.json dados/fundos_diag.txt
+          git commit -m "Fundos de crédito $(date -u +%F)" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
