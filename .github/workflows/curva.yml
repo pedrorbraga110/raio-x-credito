@@ -5,7 +5,7 @@ on:
     - cron: '30 21 * * 1-5'   # 18h30
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-njc85k]
+    branches: [main]
     paths: ['coleta/curva.py', '.github/workflows/curva.yml']
 permissions:
   contents: write
