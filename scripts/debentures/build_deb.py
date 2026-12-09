@@ -75,6 +75,47 @@ def snd_rec(c):
         rep=r['Data da Proxima Repactuacao'] if r['Data da Proxima Repactuacao'] not in ('', '-') else None,
         res=r['Resgate Antecipado'] == 'S', lei=r['Deb. Incent. (Lei 12.431)'] == 'S', rito=rito, reg=reg, ato=r['Ato Societario (1)'],
         coord=r['Coordenador Lider'] or None, af=r['Agente Fiduciario'] or None, mand=r['Banco Mandatario'] or None, padr=r['Criterio de Calculo'])
+
+# ---- NTN-B (taxas indicativas ANBIMA de títulos públicos, arquivo diário msAAMMDD.txt, ou CSV do Tesouro)
+import datetime as dt
+def pdate(s):
+    s = s.strip()
+    for f in ('%d/%m/%Y', '%Y%m%d', '%Y-%m-%d'):
+        try: return dt.datetime.strptime(s, f).date()
+        except ValueError: pass
+    return None
+NB = collections.defaultdict(dict)   # data -> {vencimento: taxa}
+for f in sorted(glob.glob(os.path.join(ent, 'ms*.txt')) + glob.glob(os.path.join(ent, 'ntnb*.csv')) + glob.glob(os.path.join(ent, 'ntnb*.txt'))):
+    raw = open(f, 'rb').read()
+    try: txt = raw.decode('utf-8-sig')
+    except UnicodeDecodeError: txt = raw.decode('latin1')
+    lines = [l for l in txt.splitlines() if l.strip()]
+    sep = '@' if any('@' in l for l in lines[:5]) else ';' if any(';' in l for l in lines[:5]) else '\t'
+    hi = next(k for k, l in enumerate(lines) if re.search(r'(?i)t[ií]tulo', l) and sep in l)
+    H = [h.strip().lower() for h in lines[hi].split(sep)]
+    def col(*ks):
+        for k in ks:
+            for j, h in enumerate(H):
+                if k in h: return j
+    cT, cD, cV, cX = col('título', 'titulo', 'tipo'), col('data referencia', 'data referência', 'data base'), col('vencimento'), col('indicativ', 'taxa venda manha', 'taxa compra manha')
+    for l in lines[hi + 1:]:
+        r = l.split(sep)
+        if len(r) <= max(cT, cV, cX) or 'NTN-B' not in r[cT].upper().replace('TESOURO IPCA+ COM JUROS SEMESTRAIS', 'NTN-B').replace('TESOURO IPCA+', 'NTN-B PRINCIPAL'): continue
+        if 'PRINCIPAL' in r[cT].upper(): continue
+        d = pdate(r[cD]) if cD is not None else None; v = pdate(r[cV]); x = br(r[cX].strip())
+        if d and v and x is not None: NB[d][v] = x
+def ntnb_ref(trade_d, ref_venc, dur_du):
+    """Curva da NTN-B do último dia útil anterior ao negócio (D-1) e o vértice de referência."""
+    td = pdate(trade_d); ds = sorted(d for d in NB if d < td)
+    if not ds: return None
+    d = ds[-1]; curve = NB[d]
+    v = pdate(ref_venc) if ref_venc else None
+    if v not in curve:
+        if dur_du:  # vencimento mais próximo do prazo médio do papel
+            alvo = td + dt.timedelta(days=dur_du * 365.25 / 252)
+            v = min(curve, key=lambda x: abs((x - alvo).days))
+        else: return None
+    return d.strftime('%d/%m/%Y'), v.strftime('%d/%m/%Y'), curve[v]
 # ---- preços (base)
 P = {}
 for f in sorted(glob.glob(os.path.join(ent, '*.xlsx'))):
@@ -124,7 +165,12 @@ for c in sorted(set(extra) | {c for c, r in SND.items() if iq(r['Quantidade em M
     rs = sd['rs'] if sd else next(n['Emissor'] for n in N if n['Código IF'] == c); nm, cd, st = nome(rs, sd and sd['cnpj'])
     B[c] = dict(c=c, n=nm, rs=rs, cd=cd, st=st, ix=None, rem=sd and sd['rem'], v=sd and sd['v'], lei=bool(sd and sd['lei']), fora=not sd, sa=True,
                 h=[], s=sd, est=sd and sd['est'], gar=sd and sd['gar'], ixs=sd and sd['ix'])
-meta = dict(snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
+for t in T:  # spread sobre NTN-B de D-1, subtração exponencial: ((1+taxa)/(1+NTN-B) - 1)
+    b = B.get(t['c'])
+    if b and (b.get('ix') == 'IPCA SPREAD' or b.get('ixs') == 'IPCA'):
+        r = ntnb_ref(t['d'], b.get('ntnb'), b.get('dur'))
+        if r: t['nb'] = dict(d=r[0], v=r[1], x=r[2]); t['sp'] = round(((1 + t['t'] / 100) / (1 + r[2] / 100) - 1) * 1e4, 1)
+meta = dict(nbdates=sorted(d.strftime('%d/%m/%Y') for d in NB), snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'papéis', len(T), 'negócios válidos de', len(N), '| ligados à CVM:', sum(1 for b in B.values() if b['cd']))
