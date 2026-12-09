@@ -1,0 +1,7 @@
+202609: 25634 fundos com PL, 128004 posições em debêntures
+202610: 25535 fundos com PL, 134445 posições em debêntures
+202611: 11832 fundos com PL, 54061 posições em debêntures
+referência 202610, anterior 202609
+fundos 2510, gestores 180, papéis 2167 (sem cadastro SND: 114), posições 143506
+total em debêntures (identificado) R$ 329.01 bi; sigiloso R$ 484.10 bi
+tamanho 4335681
