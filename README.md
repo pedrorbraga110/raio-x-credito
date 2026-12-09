@@ -6,3 +6,7 @@ Painel de crédito das companhias abertas brasileiras: DFP 2021–2026 e ITR 202
 - `scripts/`: rotinas que montam a base (padronização das contas, LTM, correção de escala, setores, nomes comerciais, currículos resumidos) e geram o `index.html`.
 
 Métricas: LTM = último exercício + acumulado do ano − mesmo acumulado do ano anterior. EBITDA = EBIT + D&A da DVA. Dívida = empréstimos, financiamentos e debêntures, sem arrendamento. Números não ajustados por itens não recorrentes.
+
+## Fundos de crédito (`fundos.html`)
+
+Captação líquida e patrimônio dos fundos de debêntures incentivadas (Lei 12.431), crédito livre e high grade, com ranking de gestores e de fundos. `coleta/fundos.py` roda no GitHub Actions (`.github/workflows/fundos.yml`, de segunda a sábado às 07h00) e grava `dados/fundos.json` a partir do informe diário e do cadastro de fundos da CVM. A página lê esse arquivo ao abrir.
