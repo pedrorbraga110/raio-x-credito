@@ -8,6 +8,7 @@ Saída incremental: dados/cda_resumo.json.gz {"meses": [...], "f": {cnpj: [aaaam
 """
 import csv, io, json, gzip, os, re, sys, time, zipfile, datetime, urllib.request, collections
 
+csv.field_size_limit(sys.maxsize)
 OUT = 'dados/cda_resumo.json.gz'
 UA = {'User-Agent': 'Mozilla/5.0 (raio-x-credito coleta)'}
 BASE = 'https://dados.cvm.gov.br/dados/FI/DOC/CDA/'
@@ -58,7 +59,7 @@ def processa(z, diag):
             continue
         R = res[mes]
         with z.open(n) as fh:
-            for r in csv.DictReader(io.TextIOWrapper(fh, encoding='latin-1', newline=''), delimiter=';'):
+            for r in csv.DictReader(io.TextIOWrapper(fh, encoding='latin-1', newline=''), delimiter=';', quoting=csv.QUOTE_NONE):
                 cn = dig(r.get('CNPJ_FUNDO_CLASSE'))
                 if '_PL_' in n:
                     R[cn][0] = float(r.get('VL_PATRIM_LIQ') or 0) / 1e6

@@ -57,7 +57,8 @@ a{color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
 @media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
 
-:root{--c-inc:#F9C113;--c-liv:light-dark(#1F2F44,#8EB3DF);--c-hg:#707971}
+:root{--c-inc:#F9C113;--c-liv:light-dark(#1F2F44,#8EB3DF);--c-hg:light-dark(#8EB3DF,#E8ECF2);--c-out:#707971}
+input[type=range]{accent-color:var(--gold);width:180px;min-height:40px}.seg output{font:600 15px 'Space Grotesk',Inter,sans-serif;min-width:3.2em}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
 .ctl{gap:14px 22px}
 .fig{height:320px}
@@ -75,12 +76,13 @@ tbody tr{cursor:default}
 <body>
 <div class="band">
   <div class="hero"><h1>Fundos de crédito: captação e patrimônio</h1>
-  <p id="sub">Quanto dinheiro entra e sai dos fundos de debêntures incentivadas e de crédito privado, pelo informe diário da CVM.</p></div>
+  <p id="sub">Quanto dinheiro entra e sai dos fundos master de crédito privado, pelo informe diário e pela carteira mensal entregues à CVM.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="#" class="on" aria-current="page">Fundos</a></nav>
 
   <div class="ctl">
     <div class="seg" id="fcat"><span>Categoria</span></div>
-    <div class="seg"><span>Incluir</span><button class="chip" id="fcic" aria-pressed="false" title="Fundos que só compram cotas de outros fundos. Fora por padrão para não contar o mesmo dinheiro duas vezes.">Fundos de cotas</button><button class="chip" id="fexc" aria-pressed="true">Exclusivos</button><button class="chip" id="fprev" aria-pressed="true">Previdência</button></div>
+    <div class="seg"><label for="fmin" style="font-size:13px;color:var(--mut)">Mínimo em crédito privado</label><input type="range" id="fmin" min="10" max="100" step="10" value="50"><output id="omin">50%</output></div>
+    <div class="seg"><span>Incluir</span><button class="chip" id="fexc" aria-pressed="true">Exclusivos</button></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <p class="mut sm" id="kref"></p>
@@ -116,21 +118,22 @@ const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 let D;
 try{D=window.__FUNDOS__||await (await fetch('dados/fundos.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados dos fundos.</p>';return}
-const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',liv:'var(--c-liv)',hg:'var(--c-hg)'};
+const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',liv:'var(--c-liv)',hg:'var(--c-hg)',out:'var(--c-out)'};
 // descarta o último dia se ele tiver bem menos fundos reportando que a mediana recente (arquivo do dia ainda incompleto)
 let nd=D.datas.length;{const r=D.nreport.slice(-11,-1).slice().sort((a,b)=>a-b),m=r[r.length>>1]||0;while(nd>1&&D.nreport[nd-1]<.9*m)nd--}
 const datas=D.datas.slice(0,nd);
-const st={cats:new Set(CATS),cic:false,exc:true,prev:true,per:'s',jan:'mtd',ng:25,nf:50,q:'',sg:['f',-1],sf:['f',-1]};
-const keyOk=k=>{const [c,ci,ex,pv]=k.split('|');return st.cats.has(c)&&(st.cic||ci==='0')&&(st.exc||ex==='0')&&(st.prev||pv==='0')};
-const fOk=f=>st.cats.has(f[2])&&(st.cic||!f[3])&&(st.exc||!f[4])&&(st.prev||!f[5]);
+const st={cats:new Set(CATS),exc:true,min:50,per:'s',jan:'mtd',ng:25,nf:50,q:'',sg:['f',-1],sf:['f',-1]};
+const keyOk=k=>{const [c,ex,b]=k.split('|');return st.cats.has(c)&&(st.exc||ex==='0')&&+b*10>=st.min};
+const fOk=f=>st.cats.has(f[2])&&(st.exc||!f[3])&&Math.min(100,Math.floor(f[4]/10)*10)>=st.min;
 // séries agregadas por categoria: net[c][i], pl[c][i] em R$ mi
 function agrega(){const net={},pl={};for(const c of CATS){net[c]=new Float64Array(nd);pl[c]=new Float64Array(nd)}
-  for(const [k,arr] of Object.entries(D.S)){if(!keyOk(k))continue;const c=k.split('|')[0];for(let i=0;i<nd;i++){net[c][i]+=arr[i][0]-arr[i][1];pl[c][i]+=arr[i][2]}}
+  for(const [k,arr] of Object.entries(D.S)){if(!keyOk(k))continue;const c=k.split('|')[0];for(let i=0;i<nd;i++){net[c][i]+=arr[i][0];pl[c][i]+=arr[i][1]}}
   return{net,pl}}
 // chips
 const chip=(el,txt,on,fn,title)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);if(title)b.title=title;b.onclick=()=>fn(b);el.append(b);return b};
 for(const c of CATS)chip($('#fcat'),D.cats[c],true,b=>{if(st.cats.has(c)){if(st.cats.size===1)return;st.cats.delete(c)}else st.cats.add(c);b.setAttribute('aria-pressed',st.cats.has(c));tudo()}).insertAdjacentHTML('afterbegin',`<i class="cat" style="background:${CV[c]}"></i>`);
-for(const [id,k] of [['#fcic','cic'],['#fexc','exc'],['#fprev','prev']])$(id).onclick=e=>{st[k]=!st[k];e.currentTarget.setAttribute('aria-pressed',st[k]);tudo()};
+$('#fexc').onclick=e=>{st.exc=!st.exc;e.currentTarget.setAttribute('aria-pressed',st.exc);tudo()};
+let tm;$('#fmin').oninput=e=>{st.min=+e.target.value;$('#omin').textContent=st.min+'%';clearTimeout(tm);tm=setTimeout(tudo,60)};
 const radio=(el,opts,k,fn)=>{const bs=opts.map(([v,t])=>chip(el,t,st[k]===v,()=>{st[k]=v;bs.forEach((b,i)=>b.setAttribute('aria-pressed',opts[i][0]===v));fn()}))};
 radio($('#fper'),[['d','Dia'],['s','Semana'],['m','Mês']],'per',()=>g1());
 const JN={mtd:'Mês atual',d30:'30 dias',d90:'90 dias',ytd:'Ano',d365:'12 meses'};
@@ -208,11 +211,12 @@ const ji=()=>FI[st.jan];
 function tg(){const G=new Map();for(const f of D.F){if(!fOk(f))continue;let g=G.get(f[1]);if(!g)G.set(f[1],g={n:D.G[f[1]],pl:0,f:0,q:0,c:new Set()});g.pl+=f[6];g.f+=f[ji()];g.q++;g.c.add(f[2])}
   const rows=[...G.values()].map(g=>({...g,p:g.pl-g.f>0?g.f/(g.pl-g.f)*100:null}));
   tabela('#tg',[{k:'n',h:'Gestor',l:1,f:r=>`${[...r.c].map(c=>`<i class="cat" style="background:${CV[c]}"></i>`).join('')}${esc(r.n)}`},{k:'q',h:'Fundos',f:r=>ni.format(r.q)},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'p',h:'% do PL inicial',t:'Captação líquida sobre o PL no início do período',f:r=>r.p==null?'':sg(r.p)+'%',c:r=>cl(r.p)}],rows,'sg','ng',tg)}
-function tf(){const q=st.q;const rows=D.F.filter(f=>fOk(f)&&(!q||f[0].toLowerCase().includes(q)||D.G[f[1]].toLowerCase().includes(q)||f[8].includes(q.replace(/\D/g,'')||'#'))).map(f=>({n:f[0],g:D.G[f[1]],c:f[2],pl:f[6],q:f[7],f:f[ji()],cn:f[8],cic:f[3],exc:f[4]}));
+function tf(){const q=st.q;const rows=D.F.filter(f=>fOk(f)&&(!q||f[0].toLowerCase().includes(q)||D.G[f[1]].toLowerCase().includes(q)||f[8].includes(q.replace(/\D/g,'')||'#'))).map(f=>({n:f[0],g:D.G[f[1]],c:f[2],pl:f[6],q:f[7],f:f[ji()],cn:f[8],exc:f[3],pc:f[4],pq:f[5],mes:f[9],det:f[10]}));
+  const DN=['Deb.','LF','CDB','CRA','CRI','NC/NP'];
   const cnpj=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
-  tabela('#tf',[{k:'n',h:'Fundo',l:1,f:r=>`<i class="cat" style="background:${CV[r.c]}" title="${esc(D.cats[r.c])}"></i>${esc(r.n)}<br><span class="mut sm">${cnpj(r.cn)}${r.cic?' · fundo de cotas':''}${r.exc?' · exclusivo':''}</span>`},{k:'g',h:'Gestor',l:1},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'q',h:'Cotistas',f:r=>ni.format(r.q)}],rows,'sf','nf',tf)}
+  tabela('#tf',[{k:'n',h:'Fundo',l:1,f:r=>`<i class="cat" style="background:${CV[r.c]}" title="${esc(D.cats[r.c])}"></i>${esc(r.n)}<br><span class="mut sm">${cnpj(r.cn)}${r.exc?' · exclusivo':''} · carteira ${String(r.mes).slice(4)}/${String(r.mes).slice(2,4)}: ${r.det.map((v,i)=>v>=1?DN[i]+' '+nf.format(v)+'%':'').filter(Boolean).join(', ')}</span>`},{k:'g',h:'Gestor',l:1},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'pc',h:'% em crédito',f:r=>f2(r.pc)+'%'},{k:'pq',h:'% em cotas',f:r=>f2(r.pq)+'%'},{k:'q',h:'Cotistas',f:r=>ni.format(r.q)}],rows,'sf','nf',tf)}
 let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.nf=50;tf()},150)};
-$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a> e <a href="https://dados.cvm.gov.br/dataset/fi-cad">cadastro de fundos</a> da CVM, desde ${dBR(D.ini)}, coletados todo dia útil. Captação líquida = aplicações menos resgates do dia, somadas no período. Categorias próprias, por classe de cotas: <b>Incentivadas</b> = fundos de investimento em infraestrutura (Lei 12.431), pelo nome; <b>Crédito livre</b> = renda fixa com classificação ANBIMA "Crédito Livre"; <b>High grade</b> = demais fundos de renda fixa com crédito privado ou debêntures no nome. Fundos de cotas ficam fora por padrão para não contar duas vezes o mesmo dinheiro (a aplicação aparece no fundo investido). Classes encerradas antes da última atualização do cadastro não entram no histórico. Gestor conforme o cadastro da CVM, com nome comercial.`;
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a>, <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal (CDA)</a> e <a href="https://dados.cvm.gov.br/dataset/fi-cad">cadastro de fundos</a> da CVM. O fluxo começa em ${dBR(D.ini)} e é atualizado todo dia útil. Captação líquida = aplicações menos resgates do dia, somadas no período. <b>Entram só fundos master</b>, ou seja, com até 25% do PL em cotas de outros fundos. Também é preciso ter pelo menos o mínimo escolhido do PL em <b>crédito privado</b>: debêntures, LF, CDB/RDB/DPGE, CRA, CRI e notas comerciais e promissórias. As posições sigilosas entram pelo tipo de aplicação. A classificação usa a carteira mais recente que cada fundo entregou e vale para todo o histórico dele. Categorias: <b>Incentivadas</b> = fundos de infraestrutura (Lei 12.431), identificados pelo nome; <b>Crédito livre</b> e <b>Grau de investimento</b> = classificação ANBIMA do cadastro; <b>Outros</b> = o restante (multimercados, ETFs, sem classificação). Gestor conforme o cadastro da CVM, com nome comercial.`;
 tudo();
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{g1();g2()},120)});
 })();
