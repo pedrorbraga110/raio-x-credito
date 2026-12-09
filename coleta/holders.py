@@ -13,6 +13,7 @@ import fundos as fx  # nomes comerciais de gestores e fundos, cadastro
 csv.field_size_limit(sys.maxsize)
 BASE = 'https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/'
 OUT = 'dados/holders.json'
+MIN = 0.1  # posições abaixo de R$ 100 mil nos dois meses entram somadas por papel
 dig = fx.dig
 
 
@@ -77,9 +78,14 @@ def main():
         dados[m] = le_mes(z)
         diag.append(f'{m}: {len(dados[m][2])} fundos com PL, {len(dados[m][0])} posições em debêntures, identificado R$ {sum(v[0] for v in dados[m][0].values())/1e3:.1f} bi, sigiloso R$ {sum(dados[m][3].values())/1e3:.1f} bi')
     # referência: mês mais recente com pelo menos 90% dos fundos do mês anterior
-    ref = meses[-1]
-    if len(meses) > 1 and len(dados[ref][2]) < .9 * len(dados[meses[-2]][2]):
-        ref = meses[-2]
+    # referência: mês mais recente com menos de 5% das debêntures sob sigilo (a CVM abre as posições sigilosas
+    # depois de ~90 dias; meses recentes chegam a ter 60% em sigilo) e entrega completa
+    ref = meses[0]
+    for m in meses:
+        idt = sum(v[0] for v in dados[m][0].values()); sg = sum(dados[m][3].values())
+        if sg < .05 * (idt + sg) and len(dados[m][2]) >= .9 * max(len(dados[x][2]) for x in meses):
+            ref = m
+    recente = meses[-1]
     ant = meses[meses.index(ref) - 1] if meses.index(ref) > 0 else None
     diag.append(f'referência {ref}, anterior {ant}')
     G = gestores(diag)
@@ -90,10 +96,14 @@ def main():
     chaves = set(pr) | set(pa)
     fundos, fidx, cods, cidx, gidx, gl = [], {}, [], {}, {}, []
     P = []
+    peq = collections.defaultdict(lambda: [0.0, 0.0, 0])  # papel -> soma das posições pequenas
     for (cn, cod) in sorted(chaves):
         a = pr.get((cn, cod), [0, 0])
         b = pa.get((cn, cod), [0, 0])
         if a[0] < 0.0005 and b[0] < 0.0005:
+            continue
+        if a[0] < MIN and b[0] < MIN:
+            pq = peq[cod]; pq[0] += a[0]; pq[1] += b[0]; pq[2] += 1
             continue
         if cn not in fidx:
             gn = G.get(cn) or 'Gestor não informado'
@@ -105,13 +115,18 @@ def main():
         if cod not in cidx:
             cidx[cod] = len(cods); cods.append(cod)
         P.append([cidx[cod], fidx[cn], round(a[0], 4), round(b[0], 4), round(a[1])])
-    semcad = sum(1 for c in cods if not c.startswith('CNPJ:') and c not in cad)
+    for cod, (x, y, n) in peq.items():
+        if cod not in cidx:
+            cidx[cod] = len(cods); cods.append(cod)
+        P.append([cidx[cod], -1, round(x, 4), round(y, 4), n])
+    semcad =  sum(1 for c in cods if not c.startswith('CNPJ:') and c not in cad)
     diag.append(f'fundos {len(fundos)}, gestores {len(gl)}, papéis {len(cods)} (sem cadastro SND: {semcad}), posições {len(P)}')
     tot = sum(p[2] for p in P)
     diag.append(f'total em debêntures (identificado) R$ {tot/1e3:.2f} bi; sigiloso R$ {sum(sr.values())/1e3:.2f} bi')
     out = {'gen': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'ref': ref, 'ant': ant,
            'Fcols': ['nome', 'gestor', 'cnpj', 'pl', 'tipo', 'sigiloso'], 'F': fundos, 'G': gl, 'C': cods,
-           'Pcols': ['papel', 'fundo', 'valor', 'valor_ant', 'qtd'], 'P': P}
+           'Pcols': ['papel', 'fundo (-1 = posições pequenas somadas)', 'valor', 'valor_ant', 'qtd (ou nº de posições somadas)'], 'P': P,
+           'recente': recente, 'sigilo': {m: [round(sum(v[0] for v in dados[m][0].values()) / 1e3, 2), round(sum(dados[m][3].values()) / 1e3, 2)] for m in meses}}
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     diag.append(f'tamanho {os.path.getsize(OUT)}')
     open('dados/holders_diag.txt', 'w').write('\n'.join(diag) + '\n')
