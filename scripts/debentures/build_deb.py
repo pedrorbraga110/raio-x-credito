@@ -58,7 +58,7 @@ def snd_rec(c):
     ix = r['indice']; jt = fnum(r['Juros Criterio Novo - Taxa']); pm = fnum(r['Percentual Multiplicador/Rentabilidade'])
     if ix == 'DI': rem = (f'{pm:g}% DI'.replace('.', ',') if pm and pm != 100 else '') + (f'DI + {jt:.4f}%'.replace('.', ',') if jt and (not pm or pm == 100) else (f' + {jt:.4f}%'.replace('.', ',') if jt else '')) or 'DI'
     elif ix == 'IPCA': rem = f'IPCA + {jt:.4f}%'.replace('.', ',') if jt else 'IPCA'
-    elif ix in ('PRÉ', 'SEM-ÍNDICE'): rem = f'{jt:.4f}% a.a.'.replace('.', ',') if jt else ix
+    elif ix in ('PRÉ', 'SEM-ÍNDICE'): rem = f'{jt:.4f}'.replace('.', ',') + '% a.a.' if jt else ix
     else: rem = ix + (f' + {jt:.4f}%'.replace('.', ',') if jt else '')
     ja = r['Juros Criterio Antigo do SND']
     if not jt and ja not in ('', '-'): rem = (rem.split(' + ')[0] if ix not in ('PRÉ', 'SEM-ÍNDICE') else '') + (' + ' if ix not in ('PRÉ', 'SEM-ÍNDICE') else '') + re.sub(r'(?<=\d)\.(?=\d)', ',', ja)

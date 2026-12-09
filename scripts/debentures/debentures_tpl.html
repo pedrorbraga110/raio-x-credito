@@ -93,7 +93,7 @@ const IXN={'IPCA SPREAD':'IPCA +','DI SPREAD':'DI +','DI PERCENTUAL':'% DI','PRE
 const M=D.meta,B=D.B,T=D.T,BY={};B.forEach(b=>BY[b.c]=b);
 const TB={};T.forEach(t=>(TB[t.c]=TB[t.c]||[]).push(t));
 const d0=M.bdates[0];
-B.forEach(b=>{if(!b.ix&&b.ixs)b.ix=b.ixs==='DI'?((b.rem||'').includes('% DI')?'DI PERCENTUAL':'DI SPREAD'):({'IPCA':'IPCA SPREAD','PRÉ':'PREFIXADO'}[b.ixs]||b.ixs);const h=b.h||[];const a=h.find(x=>x[0]===d0);b.var=(a&&b.ti!=null&&h.length>1)?Math.round((b.ti-a[1])*1e4)/100:null;b.nn=(TB[b.c]||[]).length;b.durA=b.dur!=null?b.dur/252:null;b.vk=dk(b.v)});
+B.forEach(b=>{const m=(b.rem||'').match(/(?:\+\s*|^)(\d+(?:,\d+)?)\s*%/);b.te=m?parseFloat(m[1].replace(',','.')):null;if(!b.ix&&b.ixs)b.ix=b.ixs==='DI'?((b.rem||'').includes('% DI')?'DI PERCENTUAL':'DI SPREAD'):({'IPCA':'IPCA SPREAD','PRÉ':'PREFIXADO'}[b.ixs]||b.ixs);const h=b.h||[];const a=h.find(x=>x[0]===d0);b.var=(a&&b.ti!=null&&h.length>1)?Math.round((b.ti-a[1])*1e4)/100:null;b.nn=(TB[b.c]||[]).length;b.durA=b.dur!=null?b.dur/252:null;b.vk=dk(b.v)});
 // cabeçalho
 $('#sub').textContent=`Taxas indicativas de ${M.bdates[0]} a ${M.base} e negócios na B3 de ${M.ndates.join(', ')}. Só entram negócios intermediados, com corretagem de 1 bp em cada ponta; as passagens ficam de fora.`;
 const vv=T.reduce((s,t)=>s+t.vol,0);
@@ -104,7 +104,7 @@ $('#kpis').innerHTML=[[B.filter(b=>b.s&&b.s.qm>0).length.toLocaleString('pt-BR')
 $('#bsub').textContent=`Posição de ${M.base}. Variação da taxa desde ${d0}, em bps. Duration em anos (dias úteis ÷ 252). Clique num papel para ver os negócios.`;
 // filtros
 const S={q:'',ix:new Set(),anb:true,lei:false,neg:false,sort:'nn',dir:-1,lim:100,sel:null};
-const ixs=[...new Set(B.map(b=>b.ix).filter(Boolean))];
+const ixs=['IPCA SPREAD','DI SPREAD','DI PERCENTUAL'];
 $('#ix').innerHTML=ixs.map(x=>`<button class="chip" aria-pressed="false" data-ix="${esc(x)}">${esc(IXN[x]||x)}</button>`).join('');
 $('#ix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;const x=b.dataset.ix;S.ix.has(x)?S.ix.delete(x):S.ix.add(x);b.setAttribute('aria-pressed',S.ix.has(x));S.lim=100;render()});
 $('#fa').addEventListener('click',e=>{S.anb=!S.anb;e.currentTarget.setAttribute('aria-pressed',S.anb);S.lim=100;render()});
@@ -112,16 +112,16 @@ $('#fl').addEventListener('click',e=>{S.lei=!S.lei;e.currentTarget.setAttribute(
 $('#fn').addEventListener('click',e=>{S.neg=!S.neg;e.currentTarget.setAttribute('aria-pressed',S.neg);S.lim=100;render()});
 $('#q').addEventListener('input',e=>{S.q=e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();S.lim=100;render()});
 $('#more').addEventListener('click',()=>{S.lim+=200;render()});
-const COLS=[['c','Código','l'],['n','Emissor','l'],['ix','Indexador'],['rem','Remuneração'],['vk','Vencimento'],['gar','Garantia'],['est','Estoque'],['ti','Taxa indic.'],['var','Var. (bps)'],['spi','Spread s/ NTN-B'],['durA','Duration'],['par','% PU par'],['lei','12.431'],['nn','Negócios']];
+const COLS=[['c','Código','l'],['n','Emissor','l'],['ix','Indexador'],['te','Taxa de emissão'],['vk','Vencimento'],['gar','Garantia'],['est','Estoque'],['ti','Taxa indic.'],['var','Var. (bps)'],['spi','Spread s/ NTN-B'],['durA','Duration'],['par','% PU par'],['lei','12.431'],['nn','Negócios']];
 $('#th').innerHTML=COLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col">${l}</th>`).join('');
-$('#th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(['c','n','ix','rem','vk','gar'].includes(k)?1:-1);S.sort=k;render()});
+$('#th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(['c','n','ix','vk','gar'].includes(k)?1:-1);S.sort=k;render()});
 function rows(){const q=S.q;return B.filter(b=>(!S.anb||!b.sa||b.nn)&&(!S.ix.size||S.ix.has(b.ix))&&(!S.lei||b.lei)&&(!S.neg||b.nn)&&(!q||(b.c+' '+b.n+' '+(b.rs||'')+' '+(b.s?b.s.isin+' '+b.s.cnpj:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)))
  .sort((a,b)=>{const x=a[S.sort],y=b[S.sort];if(x==null&&y==null)return a.c<b.c?-1:1;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*S.dir||(a.c<b.c?-1:1)})}
 const sg=v=>v==null?'–':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${nf(v,1)}</span>`;
 function render(){
  const R=rows();
  $('#th').querySelectorAll('th').forEach(th=>{if(th.dataset.k===S.sort)th.setAttribute('aria-sort',S.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort')});
- $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}</td><td class="l">${esc(b.n)}${b.fora?' <span class="pill">fora do SND</span>':''}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${esc(b.rem||'–')}</td><td>${esc(b.v||'–')}</td><td>${esc(b.gar||'–')}</td><td>${brl(b.est)}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${b.spi!=null?nf(b.spi,0):'–'}</td><td>${nf(b.durA,1)}</td><td>${nf(b.par,1)}</td><td>${b.lei?'<span class="pill g">Sim</span>':''}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="14" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}</td><td class="l">${esc(b.n)}${b.fora?' <span class="pill">fora do SND</span>':''}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${b.te!=null?b.te.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:4})+'%':'–'}</td><td>${esc(b.v||'–')}</td><td>${esc(b.gar||'–')}</td><td>${brl(b.est)}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${b.spi!=null?nf(b.spi,0):'–'}</td><td>${nf(b.durA,1)}</td><td>${nf(b.par,1)}</td><td>${b.lei?'<span class="pill g">Sim</span>':''}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="14" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
  $('#more').hidden=R.length<=S.lim;$('#more').textContent=`Mostrar mais (${(R.length-S.lim).toLocaleString('pt-BR')} restantes)`;
 }
 $('#tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)});
