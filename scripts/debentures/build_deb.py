@@ -183,11 +183,11 @@ for t in T:  # spread sobre NTN-B de D-1, subtração exponencial: ((1+taxa)/(1+
     b = B.get(t['c'])
     if b and (b.get('ix') == 'IPCA SPREAD' or b.get('ixs') == 'IPCA'):
         r = ntnb_ref(t['d'], b.get('ntnb'), b.get('dur'))
-        if r: t['nb'] = dict(d=r[0], v=r[1], x=r[2]); t['sp'] = round(((1 + t['t'] / 100) / (1 + r[2] / 100) - 1) * 1e4, 1)
+        if r: t['nb'] = dict(d=r[0], v=r[1], x=r[2]); t['sp'] = round(((1 + t['t'] / 100) / (1 + r[2] / 100) - 1) * 1e4, 2)
 for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência do mesmo dia
     if b.get('ix') == 'IPCA SPREAD' and b.get('ti') is not None and b.get('ntnb'):
         cur = NB.get(pdate(d1), {}); v = pdate(b['ntnb'])
-        if v in cur: b['spi'] = round(((1 + b['ti'] / 100) / (1 + cur[v] / 100) - 1) * 1e4, 1); b['nbx'] = cur[v]
+        if v in cur: b['spi'] = round(((1 + b['ti'] / 100) / (1 + cur[v] / 100) - 1) * 1e4, 2); b['nbx'] = cur[v]
 meta = dict(nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
