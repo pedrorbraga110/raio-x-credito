@@ -5,7 +5,7 @@ quando a companhia nao entregou consolidado naquele periodo.
 Uso: python extrai.py linhas.tsv.gz meta_antiga.json.gz saida.json.gz"""
 import csv, gzip, json, re, sys, collections, datetime
 F = ['rec','cpv','lb','ebit','da','rf','rfr','rfd','lair','ir','ll','at','ac','cx','apl','apllp','cr','est','imob','intg',
-     'pc','forn','ecp','pnc','elp','pl','arrcp','arrlp','arrdiv','pldiv','fco','fci','fcf','vc','capex','jp','div','capt','amort','arrp']
+     'pc','forn','ecp','pnc','elp','pl','arrcp','arrlp','arrdiv','pldiv','fco','fci','fcf','vc','capex','jp','div','capt','amort','arrp','arrdcp','arrdlp']
 src, meta_src, out = sys.argv[1:4]
 csv.field_size_limit(10**7)
 # docs[(cd, tipo, doc, ref)] -> {dem: {(ordem, ini, fim, conta): (ds, vl)}}
@@ -61,6 +61,8 @@ def period(dems, ordem, fim):
     v['pl'] = g(bpp, '2.03') if '2.03' in bpp else g(bpp, '2.07')
     arr = lambda c, ds: bool(re.search(r'arrendament|direito de uso|lease', ds))
     v['arrdiv'] = tops({c: x for c, x in bpp.items() if c.startswith('2.01.04.') or c.startswith('2.02.01.')}, arr)
+    v['arrdcp'] = tops({c: x for c, x in bpp.items() if c.startswith('2.01.04.')}, arr)
+    v['arrdlp'] = tops({c: x for c, x in bpp.items() if c.startswith('2.02.01.')}, arr)
     v['arrcp'] = tops({c: x for c, x in bpp.items() if c.startswith('2.01.') and not c.startswith('2.01.04')}, arr)
     v['arrlp'] = tops({c: x for c, x in bpp.items() if c.startswith('2.02.') and not c.startswith('2.02.01')}, arr)
     v['pldiv'] = tops({c: x for c, x in bpp.items() if c.startswith('2.01.')}, lambda c, ds: bool(re.search(r'dividend|juros sobre (o )?capital', ds)) and 'receb' not in ds)
