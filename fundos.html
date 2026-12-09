@@ -57,7 +57,7 @@ a{color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
 @media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
 
-:root{--c-inc:#F9C113;--c-liv:light-dark(#1F2F44,#8EB3DF);--c-hg:light-dark(#8EB3DF,#E8ECF2);--c-out:#707971}
+:root{--c-inc:#F9C113;--c-nor:light-dark(#1F2F44,#8EB3DF)}
 input[type=range]{accent-color:var(--gold);width:180px;min-height:40px}.seg output{font:600 15px 'Space Grotesk',Inter,sans-serif;min-width:3.2em}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
 .ctl{gap:14px 22px}
@@ -80,7 +80,7 @@ tbody tr{cursor:default}
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="#" class="on" aria-current="page">Fundos</a></nav>
 
   <div class="ctl">
-    <div class="seg" id="fcat"><span>Categoria</span></div>
+    <div class="seg" id="fcat"><span>Tipo</span></div>
     <div class="seg"><label for="fmin" style="font-size:13px;color:var(--mut)">Mínimo em crédito privado</label><input type="range" id="fmin" min="10" max="100" step="10" value="50"><output id="omin">50%</output></div>
     <div class="seg"><span>Incluir</span><button class="chip" id="fexc" aria-pressed="true">Exclusivos</button></div>
   </div>
@@ -118,7 +118,7 @@ const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 let D;
 try{D=window.__FUNDOS__||await (await fetch('dados/fundos.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados dos fundos.</p>';return}
-const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',liv:'var(--c-liv)',hg:'var(--c-hg)',out:'var(--c-out)'};
+const CATS=Object.keys(D.cats), CV={inc:'var(--c-inc)',nor:'var(--c-nor)'};
 // descarta o último dia se ele tiver bem menos fundos reportando que a mediana recente (arquivo do dia ainda incompleto)
 let nd=D.datas.length;{const r=D.nreport.slice(-11,-1).slice().sort((a,b)=>a-b),m=r[r.length>>1]||0;while(nd>1&&D.nreport[nd-1]<.9*m)nd--}
 const datas=D.datas.slice(0,nd);
@@ -216,7 +216,7 @@ function tf(){const q=st.q;const rows=D.F.filter(f=>fOk(f)&&(!q||f[0].toLowerCas
   const cnpj=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
   tabela('#tf',[{k:'n',h:'Fundo',l:1,f:r=>`<i class="cat" style="background:${CV[r.c]}" title="${esc(D.cats[r.c])}"></i>${esc(r.n)}<br><span class="mut sm">${cnpj(r.cn)}${r.exc?' · exclusivo':''} · carteira ${String(r.mes).slice(4)}/${String(r.mes).slice(2,4)}: ${r.det.map((v,i)=>v>=1?DN[i]+' '+nf.format(v)+'%':'').filter(Boolean).join(', ')}</span>`},{k:'g',h:'Gestor',l:1},{k:'pl',h:'PL (R$ mi)',f:r=>f2(r.pl)},{k:'f',h:`Captação líquida, ${JN[st.jan].toLowerCase()} (R$ mi)`,f:r=>sg(r.f),c:r=>cl(r.f)},{k:'pc',h:'% em crédito',f:r=>f2(r.pc)+'%'},{k:'pq',h:'% em cotas',f:r=>f2(r.pq)+'%'},{k:'q',h:'Cotistas',f:r=>ni.format(r.q)}],rows,'sf','nf',tf)}
 let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.nf=50;tf()},150)};
-$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a>, <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal (CDA)</a> e <a href="https://dados.cvm.gov.br/dataset/fi-cad">cadastro de fundos</a> da CVM. O fluxo começa em ${dBR(D.ini)} e é atualizado todo dia útil. Captação líquida = aplicações menos resgates do dia, somadas no período. <b>Entram só fundos master</b>, ou seja, com até 25% do PL em cotas de outros fundos. Também é preciso ter pelo menos o mínimo escolhido do PL em <b>crédito privado</b>: debêntures, LF, CDB/RDB/DPGE, CRA, CRI e notas comerciais e promissórias. As posições sigilosas entram pelo tipo de aplicação. A classificação usa a carteira mais recente que cada fundo entregou e vale para todo o histórico dele. Categorias: <b>Incentivadas</b> = fundos de infraestrutura (Lei 12.431), identificados pelo nome; <b>Crédito livre</b> e <b>Grau de investimento</b> = classificação ANBIMA do cadastro; <b>Outros</b> = o restante (multimercados, ETFs, sem classificação). Gestor conforme o cadastro da CVM, com nome comercial.`;
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-inf_diario">informe diário</a>, <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal (CDA)</a> e <a href="https://dados.cvm.gov.br/dataset/fi-cad">cadastro de fundos</a> da CVM. O fluxo começa em ${dBR(D.ini)} e é atualizado todo dia útil. Captação líquida = aplicações menos resgates do dia, somadas no período. <b>Entram só fundos master</b>, ou seja, com até 25% do PL em cotas de outros fundos. Também é preciso ter pelo menos o mínimo escolhido do PL em <b>crédito privado</b>: debêntures, LF, CDB/RDB/DPGE, CRA, CRI e notas comerciais e promissórias. As posições sigilosas entram pelo tipo de aplicação. A classificação usa a carteira mais recente que cada fundo entregou e vale para todo o histórico dele. <b>Incentivados</b> = fundos de investimento em infraestrutura (Lei 12.431), identificados pelo nome; <b>Normais</b> = os demais. Gestor conforme o cadastro da CVM, com nome comercial.`;
 tudo();
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{g1();g2()},120)});
 })();

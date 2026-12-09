@@ -89,11 +89,7 @@ def classifica(nm, cl, anb):
         return None
     if R_INC.search(nm):
         return 'inc'
-    if 'Crédito Liv' in anb:
-        return 'liv'
-    if 'Grau de Inv' in anb:
-        return 'hg'
-    return 'out'
+    return 'nor'
 
 
 def aplica_cda(cad, diag):
@@ -259,7 +255,7 @@ def main():
         G[i] = n
     out = {'gen': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'ini': datas[0], 'ult': ult,
            'jan': list(jan.keys()), 'janIni': {k: v.isoformat() for k, v in jan.items()},
-           'cats': {'inc': 'Incentivadas (Lei 12.431)', 'liv': 'Crédito livre', 'hg': 'Grau de investimento', 'out': 'Outros'},
+           'cats': {'inc': 'Incentivados (Lei 12.431)', 'nor': 'Normais'},
            'datas': datas, 'S': S, 'G': G,
            'Fcols': ['nome', 'gestor', 'cat', 'exc', 'pcred', 'pcotas', 'pl', 'cotistas', 'cnpj', 'mescda', 'det'] + list(jan.keys()), 'F': F,
            'nreport': [cont[d] for d in datas]}
@@ -267,7 +263,7 @@ def main():
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     diag.append(f'datas {datas[0]}..{ult} ({len(datas)}), fundos ativos {len(F)}, gestores {len(G)}, tamanho {os.path.getsize(OUT)}')
     diag.append('últimos dias (classes reportando): ' + str([(d, cont[d]) for d in datas[-8:]]))
-    for c in ('inc', 'liv', 'hg', 'out'):
+    for c in ('inc', 'nor'):
         ks = [k for k in S if k.startswith(c + '|')]
         lin = []
         for i, d in enumerate(datas):
