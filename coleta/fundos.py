@@ -42,6 +42,7 @@ R_INC = re.compile(r'INCENTIVAD|\bINFRA|12\.?431|\bDEB\w* INC')
 R_CP = re.compile(r'CRED(ITO)?\.? ?PRIV|\bCP\b|DEBENTURE|\bDEB\b|CREDITO CORPORATIVO|HIGH ?GRADE|HIGH ?YIELD')
 R_CIC = re.compile(r'\bFIC\b|\bCIC\b|\bFICFI|EM COTAS|\bCOTAS DE F')
 R_ETF = re.compile(r'FUNDO DE INDICE|\bETF\b')
+R_ZERA = re.compile(r'ZERAGEM|\bCFIN\b')
 R_CAIXA = re.compile(r'\bCFIN\b|LIQUIDEZ|TITULOS PUBLICOS|TESOURARIA|\bSOBERANO\b|REFERENCIADO DI\b(?!.*CRED)')
 
 LIMPA = [r'\bLTDA\b\.?', r'\bS\.?\s?A\.?$', r'\bS/A\b', r'\bEIRELI\b', r'\bDISTRIBUIDORA DE TITULOS E VALORES MOBILIARIOS\b',
@@ -101,6 +102,10 @@ def aplica_cda(cad, diag):
         if not c or c[1] <= 0:
             fora['sem carteira'] += 1; del cad[cn]; continue
         mes, pl, cred, cotas = c[0], c[1], c[2], c[3]
+        if pl < 1 or cred / pl > 2:
+            fora['carteira inconsistente (PL < R$ 1 mi ou crédito > 200% do PL)'] += 1; del cad[cn]; continue
+        if R_ZERA.search(sem_acento(cad[cn]['n'])):
+            fora['tesouraria de cooperativa (zeragem/CFIN)'] += 1; del cad[cn]; continue
         if cotas / pl > .25:
             fora['mais de 25% em cotas'] += 1; del cad[cn]; continue
         pc = cred / pl
@@ -208,6 +213,12 @@ def main():
         diag.append(f'{m:%Y-%m}: {len(dia)} linhas de crédito')
     diag.append(f'datas só com subclasses somadas: {nsub}')
     datas = sorted({k[3] for k in serie})
+    # feriados: dias em que quase ninguém entregou informe saem da série
+    cont0 = collections.Counter(r[0] for rows in porfundo.values() for r in rows)
+    med = sorted(cont0.values())[len(cont0) // 2]
+    fer = {d for d in datas if cont0[d] < .1 * med}
+    diag.append(f'dias descartados (quase sem informe): {sorted(fer)}')
+    datas = [d for d in datas if d not in fer]
     # PL: repete o último PL informado por até 7 dias corridos, para que fundos que entregam com atraso
     # (ou em dias alternados) não façam o patrimônio cair de um dia para o outro
     dd = [datetime.date.fromisoformat(d) for d in datas]
