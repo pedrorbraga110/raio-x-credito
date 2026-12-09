@@ -70,12 +70,12 @@ def le_mes(z):
 def main():
     diag = []
     idx = fx.get(BASE).decode('latin-1')
-    meses = sorted(set(re.findall(r'cda_fi_(\d{6})\.zip', idx)))[-3:]
+    meses = sorted(set(re.findall(r'cda_fi_(\d{6})\.zip', idx)))[-7:]
     dados = {}
     for m in meses:
         z = zipfile.ZipFile(io.BytesIO(fx.get(BASE + f'cda_fi_{m}.zip')))
         dados[m] = le_mes(z)
-        diag.append(f'{m}: {len(dados[m][2])} fundos com PL, {len(dados[m][0])} posições em debêntures')
+        diag.append(f'{m}: {len(dados[m][2])} fundos com PL, {len(dados[m][0])} posições em debêntures, identificado R$ {sum(v[0] for v in dados[m][0].values())/1e3:.1f} bi, sigiloso R$ {sum(dados[m][3].values())/1e3:.1f} bi')
     # referência: mês mais recente com pelo menos 90% dos fundos do mês anterior
     ref = meses[-1]
     if len(meses) > 1 and len(dados[ref][2]) < .9 * len(dados[meses[-2]][2]):
