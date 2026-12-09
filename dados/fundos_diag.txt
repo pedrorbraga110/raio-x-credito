@@ -1,0 +1,30 @@
+Classe_Cotas: [('N', 16927), ('', 10440), ('S', 9812)]
+classes de crédito: Counter({'inc': 2886, 'liv': 1495, 'hg': 787})
+cic: Counter({('inc', 0): 2186, ('liv', 0): 928, ('inc', 1): 700, ('liv', 1): 567, ('hg', 0): 444, ('hg', 1): 343})
+2025-01: 64891 linhas de crédito
+2025-02: 60567 linhas de crédito
+2025-03: 58807 linhas de crédito
+2025-04: 62989 linhas de crédito
+2025-05: 67622 linhas de crédito
+2025-06: 66140 linhas de crédito
+2025-07: 78050 linhas de crédito
+2025-08: 72954 linhas de crédito
+2025-09: 78623 linhas de crédito
+2025-10: 84620 linhas de crédito
+2025-11: 72205 linhas de crédito
+2025-12: 86725 linhas de crédito
+2026-01: 85063 linhas de crédito
+2026-02: 74288 linhas de crédito
+2026-03: 92588 linhas de crédito
+2026-04: 85708 linhas de crédito
+2026-05: 87140 linhas de crédito
+2026-06: 92818 linhas de crédito
+2026-07: 103211 linhas de crédito
+2026-08: 95639 linhas de crédito
+2026-09: 97361 linhas de crédito
+2026-10: 98827 linhas de crédito
+2026-11: 90577 linhas de crédito
+2026-12: 22719 linhas de crédito
+datas só com subclasses somadas: 48638
+datas 2025-01-02..2026-12-08 (494), fundos ativos 4819, gestores 312, tamanho 998638
+últimos dias (classes reportando): [('2026-11-27', 24), ('2026-11-30', 24), ('2026-12-01', 24), ('2026-12-02', 24), ('2026-12-03', 24), ('2026-12-04', 24), ('2026-12-07', 24), ('2026-12-08', 2)]
