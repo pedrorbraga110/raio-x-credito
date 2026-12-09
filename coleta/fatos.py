@@ -73,8 +73,19 @@ def pdf_text(b):
     return ' '.join((p.extract_text() or '') for p in r.pages[:4])
 
 
-CUT = re.compile(r'(?:vem|vêm)?\s*(?:a\s+público\s+)?(?:informar|comunicar|divulgar)\s+(?:aos\s+seus\s+acionistas[^.]{0,80}?)?(?:e\s+)?(?:ao\s+)?mercado(?:\s+em\s+geral)?(?:\s*\([^)]*\))?\s*(?:,|:)?\s*(?:que\s*)?', re.I)
-TAIL = re.compile(r'\s(?:A\s+Companhia\s+manterá|A\s+Companhia\s+reitera|A\s+Companhia\s+informa\s+ainda\s+que\s+manterá|Permanecemos|Mais\s+informações|São\s+Paulo,\s+\d|Rio\s+de\s+Janeiro,\s+\d)', re.I)
+def _sp(w):
+    return ' ?'.join(w)
+
+
+ANC = re.compile(r'\b(?:(?:' + '|'.join(map(_sp, ['informa', 'comunica', 'divulga', 'esclarece', 'anuncia', 'notifica'])) + r'|vem\s+a\s+p[úu]blico|informs?|announces?|provides?|hereby\s+\w+|notifies)\w*\b[^.;]{0,160}?\b(?:' + _sp('mercado') + r'(?:\s+em\s+geral)?|market(?:\s+in\s+general)?|investidores)\b\s*(?:\([^)]{0,40}\))?\s*(?:,\s*)?(?:que\b|that\b|o\s+seguinte\b|the\s+following\b|acerca\b|sobre\b)?|(?:informa|comunica|anuncia)m?\s+que\b|(?:informs?|announces?)\s+that\b)\s*[:,]?\s*', re.I)
+DISC = re.compile(r'Este documento pode conter previs.{0,900}?aqui contidas\.?|This (?:document|release) may contain forward.{0,900}?(?:herein|contained)\.?', re.I)
+FR = re.compile(r'F ?A ?T ?O\s+R ?E ?L ?E ?V ?A ?N ?T ?E', re.I)
+MF = re.compile(r'M ?A ?T ?E ?R ?I ?A ?L\s+F ?A ?C ?T', re.I)
+ART = {'o','a','os','as','em','na','no','nas','nos','nesta','neste','na','com','após','apos','conforme','foi','foram','on','in','at','the','following','as','após'}
+FOOT = re.compile(r'\s(?:Para mais informações|Mais informações|Rio de Janeiro, \d{1,2} de \w+ de \d{4}\.?$|São Paulo, \d{1,2} de \w+ de \d{4}\.?\s|A Companhia manterá|A Companhia reitera|A Companhia informa ainda que manterá|A Companhia permanece|Permanecemos|Atenciosamente|Este documento pode conter|Este fato relevante tem caráter|Este Fato Relevante (?:é|tem) (?:de )?caráter)', re.I)
+DEF = re.compile(r'\s*\((?:[^()]{0,25}[“"][^”"]{1,80}[”"][^()]{0,25}|B3:[^)]{0,40}|“[^”]{0,80}”(?: ou “[^”]{0,60}”)*)\)')
+SENT = re.compile(r'(?<!\bNo)(?<!\bnº)(?<!\bMr)(?<!\bMs)(?<!\bSr)(?<!\bSra)(?<!\bart)(?<!\bS\.A)(?<!\bLtda)(?<!\bInc)[.;]\s(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ“"(])')
+LEAD = re.compile(r'^(?:(?:o\s+(?:que|quanto)\s+segue|o\s+seu|a\s+sua|it\s+that\s+it|e\s+ao\s+mercado(?:\s+em\s+geral)?|aos\s+seus\s+acionistas|its|their|seus?|suas?|que|that|as follows|o seguinte|conforme segue|os? seguintes?)\b[\s:,.]*)+', re.I)
 
 
 def assunto(a):
@@ -82,28 +93,46 @@ def assunto(a):
     return partes[0] if partes else ''
 
 
-def resumo(t, limite=520):
+def _corta(s, lim):
+    if len(s) <= lim:
+        return s
+    c = s[:lim]
+    ps = [m.start() for m in SENT.finditer(c)]
+    p = ps[-1] if ps else -1
+    return c[:p + 1] if p > lim * .45 else c.rsplit(' ', 1)[0] + '…'
+
+
+def resumo(t, lim=440):
     t = re.sub(r'\s+', ' ', t.replace('­', '')).strip()
     t = re.sub(r'(\w)- (\w)', r'\1\2', t)
-    m = CUT.search(t)
-    if m and m.end() < len(t) - 40:
-        s = t[m.end():].strip(' .,:;-–')
-    else:
-        i = t.upper().find('FATO RELEVANTE')
-        s = t[i + 14:] if i >= 0 else t
-        # pula cabeçalho com CNPJ/NIRE/código
-        m2 = re.search(r'(?:NIRE|CNPJ|Companhia Aberta|Código CVM)[^A-Z]{0,60}', s)
-        if m2 and m2.start() < 300:
-            s = s[m2.end():]
-    s = s.strip(' .,:;-–')
-    s = s[:1].upper() + s[1:]
-    mt = TAIL.search(s)
-    if mt and mt.start() > 120:
-        s = s[:mt.start()]
-    if len(s) > limite:
-        corte = s[:limite]
-        p = max(corte.rfind('. '), corte.rfind('; '))
-        s = corte[:p + 1] if p > limite * .5 else corte.rsplit(' ', 1)[0] + '…'
+    t = DISC.sub(' ', t)
+    mfr = FR.search(t) or MF.search(t)
+    i = mfr.start() if mfr else -1
+    base = t[i:] if i >= 0 else t
+
+    def depois_cabecalho():
+        s = t[mfr.end():] if mfr else base
+        m2 = re.search(r'Resolu[çc][ãa]o CVM[^,]{0,60},?[^,]{0,40}?,', s)
+        return s[m2.end():] if m2 and m2.end() < 700 else s
+
+    m = ANC.search(base[:2500])
+    cands = []
+    if m and m.end() < len(base) - 40:
+        cands.append(base[m.end():])
+    cands.append(depois_cabecalho())
+    for s in cands:
+        s = DEF.sub('', s)
+        s = LEAD.sub('', s.strip(' .,:;-–'))
+        w = s.split(' ', 1)[0]
+        if w[:1].islower() and w.lower() not in ART and re.search(r'[a-zç](?:ou|eu|iu|am|ará|á)$', w):
+            s = 'A companhia ' + s
+        s = s[:1].upper() + s[1:]
+        mt = FOOT.search(s)
+        if mt and mt.start() > 100:
+            s = s[:mt.start()]
+        s = _corta(s, lim).strip()
+        if len(s) >= 80:
+            return s
     return s
 
 
