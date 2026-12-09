@@ -231,7 +231,8 @@ def main():
             d0s = d0.isoformat()
             w.append(round(sum(r[1] - r[2] for r in rows if r[0] > d0s or (k in ('mtd', 'ytd') and r[0] >= d0s)) / 1e6, 2))
         pl0 = next((r[3] for r in rows if r[0] >= jan['d365'].isoformat()), rows[0][3])
-        gi = gest.setdefault(f['gc'] or f['g'], [len(gest), f['g']])[0]
+        gn = f['g'] or 'Gestor não informado'
+        gi = gest.setdefault(gn, [len(gest), gn])[0]  # agrupa pelo nome comercial (uma casa pode ter vários CNPJs)
         F.append([f['n'], gi, f['cat'], f['cic'], f['exc'], f['prev'], round(last[3] / 1e6, 2), last[4], cn] + w)
     G = [None] * len(gest)
     for k, (i, n) in gest.items():
