@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Debêntures: taxas e negócios</title>
 <meta name="claude:search" content="Visão de debêntures do painel Raio-X de crédito. Em cima, a base de todas as séries com cadastro do SND, estoque em mercado, taxa indicativa, duration, % do PU par e variação na semana, com busca e filtros por indexador; embaixo, o histórico de negócios de cada papel, só com negócios intermediados (passagens descartadas), comparados com a taxa indicativa. Visual em marinho e ouro, como uma tabela de cotações de jornal financeiro.">
@@ -180,5 +181,8 @@ const h0=location.hash.slice(1).toUpperCase();pick(BY[h0]?h0:null,false);
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(BY[h]&&h!==S.sel)pick(h,true)});
 })().catch(e=>{document.querySelector('#kpis').textContent='Não foi possível carregar os dados: '+e.message});
 </script>
+<button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+<style>button.tema{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;min-height:0;min-width:0;padding:0;margin:0;border-radius:50%;border:1.5px solid #F9C113;background:#1F2F44;color:#F9C113;display:grid;place-items:center;box-shadow:0 3px 12px rgba(10,20,35,.28);cursor:pointer;transition:transform .15s}button.tema:hover{transform:scale(1.06)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:3px}button.tema svg{width:21px;height:21px;grid-area:1/1}:root[data-theme=dark] button.tema{background:#F9C113;color:#1F2F44;border-color:#F9C113}:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}@media print{button.tema{display:none}}</style>
+<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t)}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
 </body>
 </html>
