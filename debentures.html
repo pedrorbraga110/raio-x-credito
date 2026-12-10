@@ -107,7 +107,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=2)=>v==null||isNaN(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=v=>v==null?'–':nf(v,2)+'%';
-const brl=v=>{if(v==null)return'–';const a=Math.abs(v);return a>=1e12?'R$ '+nf(v/1e12,2)+' tri':a>=1e9?'R$ '+nf(v/1e9,2)+' bi':a>=1e6?'R$ '+nf(v/1e6,2)+' mi':a>=1e3?'R$ '+nf(v/1e3,2)+' mil':'R$ '+nf(v,2)};
+const brl=v=>{if(v==null)return'–';const a=Math.abs(v);return a>=1e10?'R$ '+nf(v/1e9,0)+' bi':a>=1e7?'R$ '+nf(v/1e6,0)+' mi':a>=1e4?'R$ '+nf(v/1e3,0)+' mil':'R$ '+nf(v,0)};
 const dk=s=>s?s.split('/').reverse().join(''):'';
 const IXN={'IPCA SPREAD':'IPCA +','DI SPREAD':'DI +','DI PERCENTUAL':'% DI','PREFIXADO':'Pré','IGP-M':'IGP-M','SEM-ÍNDICE':'Sem índice','DOLAR':'Dólar','TR':'TR'};
 const M=D.meta,B=D.B,T=D.T,BY={};B.forEach(b=>BY[b.c]=b);

@@ -186,10 +186,10 @@ li.fat p,li.fat h3{overflow-wrap:anywhere}.wt{overflow:hidden}.about a,.about p{
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf1=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});const nf2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
-const num=v=>v==null||!isFinite(v)?'—':(v<0?'('+nf1.format(-v)+')':nf1.format(v));
-const pct=v=>v==null||!isFinite(v)?'—':nf1.format(v*100)+'%';
-const xx=v=>v==null||!isFinite(v)?'—':nf1.format(v)+'x';
-const bn=v=>v==null||!isFinite(v)?'—':(v<0?'−':'')+(Math.abs(v)>=1000?'R$'+nf1.format(Math.abs(v)/1000)+'bn':'R$'+Math.round(Math.abs(v)).toLocaleString('pt-BR')+'mn');
+const nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});const num=v=>v==null||!isFinite(v)?'—':(Math.round(v)<0?'('+nf0.format(-v)+')':nf0.format(Math.abs(v)<.5?0:v));
+const pct=v=>v==null||!isFinite(v)?'—':nf2.format(v*100)+'%';
+const xx=v=>v==null||!isFinite(v)?'—':nf2.format(v)+'x';
+const bn=v=>v==null||!isFinite(v)?'—':(v<0?'−':'')+(Math.abs(v)>=10000?'R$'+nf0.format(Math.abs(v)/1000)+'bn':'R$'+nf0.format(Math.abs(v))+'mn');
 const dd=v=>v==null||!isFinite(v)?'—':Math.round(v)+' d';const bs=c=>c.src==='ind'?'<span class="bs ct" title="Controladora: a companhia não entrega consolidado à CVM">CT</span>':`<span class="bs" title="Consolidado${c.src==='mix'?' (alguns períodos só existem na controladora)':''}">CS</span>`;const dv=(a,b)=>a==null||b==null||!b?null:a/b;
 let F=[],C=[],byId={},GEN='',SECT={},DESC={},NM={};const FINX=new Set(['080217','057886','027111','080209','020044']);
 function derive(p){const v={};F.forEach((f,i)=>v[f]=p[3+i]);const z=x=>x||0;
@@ -345,7 +345,7 @@ function orgTree(acs,c){if(!acs||!acs.length)return'<p class="mut">Sem posição
 let cur=null,tab='emp';let EQ={};const unb=async id=>{const s=atob(document.getElementById(id).textContent.trim());const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text());};let FREALL=null;const FRE={},FREP={};let NOTAS=null;
 function freOf(cd){return (FREALL?Promise.resolve(FREALL):unb('b-fre').then(j=>(FREALL=j))).then(j=>j[cd]||null).catch(()=>null);}
 function notas(){return NOTAS?Promise.resolve(NOTAS):unb('b-no').then(j=>(NOTAS=j)).catch(()=>(NOTAS={}));}
-const p2=v=>v==null?'—':nf1.format(v)+'%';
+const p2=v=>v==null?'—':nf2.format(v)+'%';
 const tcase=s=>(s||'').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,p,c)=>p+c.toUpperCase()).replace(/\b(De|Da|Do|Dos|Das|E)\b/g,w=>w.toLowerCase());
 function role(a){const g=/^outros/i.test(a[2])&&a[4]?a[4]:a[2];return g.replace(/\s*\((efetivo|titular)\)/ig,'').replace(/^Conselho de Adm\. Independente$/i,'Conselheiro independente').replace(/^Conselho de Administração$/i,'Conselheiro').replace(/Cons\. de Administração/,'do Conselho').replace(/Superintendente/,'CEO').trim();}
 function admT(adm){if(!adm||!adm.length)return'<p class="mut">Sem administradores no Formulário de Referência.</p>';
@@ -372,11 +372,11 @@ function equity(c){const e=EQ[c.cd];if(!e)return`<h2>Mercado de ações</h2><p c
   const k=[[mc!=null?bn(mc):'—','Market cap'],[ev!=null?bn(ev):'—','EV (market cap + dívida líquida)'],[xx(ev!=null&&o.ebitda>0?ev/o.ebitda:null),'EV / EBITDA'],[xx(mc!=null&&o.pl>0?mc/o.pl:null),'P / VP'],[xx(mc!=null&&o.ll>0?mc/o.ll:null),'P / L']];
   const segs={NM:'Novo Mercado',N1:'Nível 1',N2:'Nível 2',MA:'Bovespa Mais',M2:'Bovespa Mais Nível 2'};
   return`<h2>Mercado de ações</h2><div class="kpis">${k.map(([a,b])=>`<div class="kpi"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
-  <div class="scroll"><table><thead><tr><th>Ticker</th><th>Preço (R$)</th><th>Data</th><th>Var. 12m</th><th>Mín.–máx. 12m</th><th>Vol. 3m*</th><th>Vol. 12m*</th><th>Pregões</th><th>12 meses</th></tr></thead><tbody>${e.t.map(t=>`<tr><td><b>${esc(t[0])}</b><span class="st">${esc(t[1].replace(/\s+/g,' '))}</span></td><td>${nf2.format(t[3])}</td><td>${dfmt(t[2])}</td><td>${pct(t[4]?t[3]/t[4]-1:null)}</td><td>${nf2.format(t[6])}–${nf2.format(t[7])}</td><td>${nf1.format(t[8]/1e6)}</td><td>${nf1.format(t[9]/1e6)}</td><td>${t[10]}</td><td>${spark(t[11])}</td></tr>`).join('')}</tbody></table></div>
+  <div class="scroll"><table><thead><tr><th>Ticker</th><th>Preço (R$)</th><th>Data</th><th>Var. 12m</th><th>Mín.–máx. 12m</th><th>Vol. 3m*</th><th>Vol. 12m*</th><th>Pregões</th><th>12 meses</th></tr></thead><tbody>${e.t.map(t=>`<tr><td><b>${esc(t[0])}</b><span class="st">${esc(t[1].replace(/\s+/g,' '))}</span></td><td>${nf2.format(t[3])}</td><td>${dfmt(t[2])}</td><td>${pct(t[4]?t[3]/t[4]-1:null)}</td><td>${nf2.format(t[6])}–${nf2.format(t[7])}</td><td>${nf0.format(t[8]/1e6)}</td><td>${nf0.format(t[9]/1e6)}</td><td>${t[10]}</td><td>${spark(t[11])}</td></tr>`).join('')}</tbody></table></div>
   <p class="note">Segmento de listagem: ${esc(segs[e.mk]||e.mk||'—')}${e.seg?' · setor B3: '+esc(e.seg):''}. Market cap = preço de fechamento de cada classe × ações em circulação (total menos tesouraria) do último ITR/DFP${e.shd?' ('+esc(e.shd)+')':''}. Múltiplos usam EBITDA, PL e lucro do último período da aba Financeiro. *Volume médio diário em R$ mn. Pregões = dias com negócio em 12 meses. Fonte: COTAHIST da B3 (dez/25 a dez/26, lote padrão, mercado à vista) e composição do capital da CVM.</p>`;}
 function empresa(c,f,n){const doc=f&&f.doc;const ff=f&&f.ff;
   const neg=n&&n.negocio?`<ul class="rd">${n.negocio.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:`<p class="mut">A CVM não publica a descrição do negócio em dados abertos (fica no texto do Formulário de Referência, itens 1.1 a 1.9). Peça ao Claude no projeto para preencher esta empresa a partir do FRE e do release; as atividades das controladas abaixo dão uma primeira ideia.</p>`;
-  const rec=n&&n.receita?`<div class="bars">${n.receita.map(([t,v])=>`<div class="brow"><span>${esc(t)}</span><div class="bt"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${nf1.format(v)}%</b></div>`).join('')}</div>${n.receita_nota?`<p class="note">${esc(n.receita_nota)}</p>`:''}`:`<p class="mut">Receita por segmento, produto e geografia não vem estruturada na CVM (está nas notas de informação por segmento e no FRE, item 1.3). A preencher sob demanda.</p>`;
+  const rec=n&&n.receita?`<div class="bars">${n.receita.map(([t,v])=>`<div class="brow"><span>${esc(t)}</span><div class="bt"><i style="width:${Math.max(0,Math.min(100,v))}%"></i></div><b>${nf2.format(v)}%</b></div>`).join('')}</div>${n.receita_nota?`<p class="note">${esc(n.receita_nota)}</p>`:''}`:`<p class="mut">Receita por segmento, produto e geografia não vem estruturada na CVM (está nas notas de informação por segmento e no FRE, item 1.3). A preencher sob demanda.</p>`;
   return`<h2>Ficha do crédito</h2>${ficha(c)}
   <h2>Sobre a empresa</h2>${about(c,n,f)}
   ${equity(c)}
@@ -394,8 +394,8 @@ function resumoFin(c){const ps=c.ps.filter(p=>p.t!=='Q'),o=c.last,A=ps.filter(p=
   const sl=p=>esc(p.l.replace(/\s*\(.*\)/,'')),yrs=A.length-1,cagr=yrs>0&&f.rec>0&&A[yrs].rec>0?(A[yrs].rec/f.rec)**(1/yrs)-1:null;
   // kind: r = relativa (%), p = pontos percentuais, x = múltiplo; dir: 1 maior é melhor, -1 menor é melhor
   const D=(k,kind,dir)=>{const a=f[k],b=o[k];if(a==null||b==null||!isFinite(a)||!isFinite(b))return'';let d,t;
-    if(kind==='r'){if(!(Math.abs(a)>0))return'';d=(b-a)/Math.abs(a);t=(d>=0?'+':'−')+nf1.format(Math.abs(d)*100).replace(/,0$/,'')+'%';}
-    else if(kind==='p'){d=b-a;t=(d>=0?'+':'−')+nf1.format(Math.abs(d)*100)+' p.p.';}else{d=b-a;t=(d>=0?'+':'−')+nf1.format(Math.abs(d))+'x';}
+    if(kind==='r'){if(!(Math.abs(a)>0))return'';d=(b-a)/Math.abs(a);t=(d>=0?'+':'−')+nf2.format(Math.abs(d)*100)+'%';}
+    else if(kind==='p'){d=b-a;t=(d>=0?'+':'−')+nf2.format(Math.abs(d)*100)+' p.p.';}else{d=b-a;t=(d>=0?'+':'−')+nf2.format(Math.abs(d))+'x';}
     const cl=Math.abs(d)<1e-9?'':(d*dir>0?'up':'dn');return`<span class="dl ${cl}">${d>=0?'▲':'▼'} ${t}</span><span class="vs">vs ${sl(f)}</span>`;};
   const card=(lab,val,k,fmt,kind,dir,sub)=>`<div class="tc"><div class="tl">${lab}</div><div class="tv">${val}</div><div class="td">${D(k,kind,dir)}</div>${tspark(ps.map(p=>p[k]),dir)}<div class="tx"><span>${sl(f)}: ${fmt(f[k])}</span>${sub?`<span>${sub}</span>`:''}</div></div>`;
   const cards=[

@@ -118,7 +118,7 @@ const $=s=>document.querySelector(s);
 const curto=s=>s.replace(/FUNDO INCENTIVADO DE INVESTIMENTO (FINANCEIRO )?EM (INFRAESTRUTURA|INFRA)/g,'FI-Infra').replace(/FUNDO DE INVESTIMENTO FINANCEIRO/g,'FIF').replace(/FUNDO DE INVESTIMENTO/g,'FI').replace(/CLASSE DE INVESTIMENTO/g,'CI').replace(/RENDA FIXA/g,'RF').replace(/CRÉDITO PRIVADO/g,'CP').replace(/LONGO PRAZO/g,'LP').replace(/\s+/g,' ');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),ni=new Intl.NumberFormat('pt-BR');
-const f2=v=>nf.format(v),sg=v=>(v>0?'+':'')+nf.format(v),cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
+const f2=v=>ni.format(Math.round(v)||0),sg=v=>{const r=Math.round(v)||0;return(r>0?'+':'')+ni.format(r)},cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesBR=m=>m?MES[+String(m).slice(4)-1]+'/'+String(m).slice(2,4):'';
 let H,K;
 try{[H,K]=window.__HOLD__||await Promise.all(['dados/holders.json','dados/deb_cadastro.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json())))}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados.</p>';return}
@@ -144,9 +144,9 @@ const kEm=p=>PAP[p[0]].em,kPa=p=>p[0],kGe=p=>p[1]<0?'Diversos':H.G[H.F[p[1]][1]]
 let PF;
 function kpis(){const v=PF.reduce((s,p)=>s+p[2],0),a=PF.reduce((s,p)=>s+p[3],0);
   const ne=new Set(PF.map(kEm)).size,np=new Set(PF.map(p=>p[0])).size,ng=new Set(PF.filter(p=>p[1]>=0).map(kGe)).size;
-  $('#kpis').innerHTML=[[f2(v/1000),`Em fundos em ${mesBR(H.ref)}`,''],[sg((v-a)/1000),`Variação sobre ${mesBR(H.ant)}`,cl(v-a)],[ni.format(ne),'Emissores',''],[ni.format(np),'Papéis',''],[ni.format(ng),'Gestores','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  $('#kpis').innerHTML=[[f2(v/1000)+' bi',`Em fundos em ${mesBR(H.ref)}`,''],[sg(v-a)+' mi',`Variação sobre ${mesBR(H.ant)}`,cl(v-a)],[ni.format(ne),'Emissores',''],[ni.format(np),'Papéis',''],[ni.format(ng),'Gestores','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
   const sr=H.sigilo&&H.sigilo[H.recente];
-  $('#kref').innerHTML=`Valores em R$ bilhões. Carteira de ${mesBR(H.ref)}, a mais recente sem posições sob sigilo.`+(sr&&H.recente!==H.ref?` A de ${mesBR(H.recente)} ainda tem R$ ${f2(sr[1])} bi em sigilo, contra R$ ${f2(sr[0])} bi abertos.`:'')}
+  $('#kref').innerHTML=`Valores em R$. Carteira de ${mesBR(H.ref)}, a mais recente sem posições sob sigilo.`+(sr&&H.recente!==H.ref?` A de ${mesBR(H.recente)} ainda tem R$ ${f2(sr[1]*1000)} mi em sigilo, contra R$ ${f2(sr[0]*1000)} mi abertos.`:'')}
 function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
 function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
   rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
@@ -155,13 +155,13 @@ function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
   t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
   t.tBodies[0].querySelectorAll('tr[data-i]').forEach(tr=>{const r=rows[+tr.dataset.i];const go=()=>{st.sel=r.k;ficha(r);t.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel')};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
-const pctE=(v,e)=>e>0&&v/e<=1.5?f2(v/e*100)+'%':'–';
+const pctE=(v,e)=>e>0&&v/e<=1.5?nf.format(v/e*100)+'%':'–';
 const Vcol={k:'v',h:`Em fundos (R$ mi)`,f:r=>f2(r.v)},Dcol={k:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)};
 function tabelaVis(){
   if(st.vis==='em'){const rows=filtraQ(agrupa(PF,kEm),r=>r.k+' '+[...r.pp].map(i=>PAP[i].c).join(' ')).map(r=>{const est=[...r.pp].reduce((s,i)=>s+(PAP[i].est||0),0);return{...r,np:r.pp.size,nf:r.f.size,d:r.v-r.a,est,pe:est>0&&r.v/est<=1.5?r.v/est*100:null}});
-    tabela([{k:'k',h:'Emissor',l:1},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,{k:'est',h:'Estoque (R$ mi)',f:r=>r.est?f2(r.est):'–'},{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':f2(r.pe)+'%'},NFcol],rows)}
+    tabela([{k:'k',h:'Emissor',l:1},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,{k:'est',h:'Estoque (R$ mi)',f:r=>r.est?f2(r.est):'–'},{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
   else if(st.vis==='pa'){const rows=filtraQ(agrupa(PF,kPa),r=>PAP[r.k].c+' '+PAP[r.k].em).map(r=>{const p=PAP[r.k];return{...r,c:p.c,em:p.em,ix:p.ix,rem:p.rem||'',venc:p.venc||'',vs:(p.venc||'').split('/').reverse().join(''),nf:r.f.size,d:r.v-r.a,est:p.est||0,pe:p.est>0&&r.v/p.est<=1.5?r.v/p.est*100:null}});
-    tabela([{k:'c',h:'Papel',l:1,f:r=>`<span class="cod">${esc(r.c)}</span>${PAP[r.k].lei?' <span class="pill g">12.431</span>':''}<br><span class="mut sm">${esc(r.em)}</span>`},{k:'rem',h:'Remuneração',l:1},{k:'vs',h:'Vencimento',f:r=>esc(r.venc)},Vcol,Dcol,{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':f2(r.pe)+'%'},NFcol],rows)}
+    tabela([{k:'c',h:'Papel',l:1,f:r=>`<span class="cod">${esc(r.c)}</span>${PAP[r.k].lei?' <span class="pill g">12.431</span>':''}<br><span class="mut sm">${esc(r.em)}</span>`},{k:'rem',h:'Remuneração',l:1},{k:'vs',h:'Vencimento',f:r=>esc(r.venc)},Vcol,Dcol,{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
   else{const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>H.F[i][0]).join(' ')).map(r=>({...r,nf:r.f.size,np:r.pp.size,ne:new Set(r.P.map(kEm)).size,d:r.v-r.a}));
     tabela([{k:'k',h:'Gestor',l:1},{k:'ne',h:'Emissores',f:r=>ni.format(r.ne)},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,NFcol],rows)}}
 function barras(items,tot){const mx=Math.max(...items.map(x=>x.v),1e-9);return`<div class="bars">${items.map(x=>`<div class="bar"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="t"><i style="width:${Math.max(.5,x.v/mx*100)}%"></i></span><span class="v">${f2(x.v)}${tot?` · ${nf.format(x.v/tot*100)}%`:''}</span></div>`).join('')}</div>`}
