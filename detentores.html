@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Detentores de debêntures</title>
-<meta name="claude:search" content="Visão de detentores de debêntures do painel Raio-X de crédito: quanto cada fundo e cada gestor carrega de cada debênture e de cada emissor, com variação no mês e participação no estoque, a partir da carteira mensal (CDA) entregue à CVM. Tabelas por emissor, por papel e por gestor com ficha de detalhe. Paleta marinho e ouro.">
+<title>CreditDash · Detentores de debêntures</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Visão de detentores de debêntures do CreditDash: quanto cada fundo e cada gestor carrega de cada debênture e de cada emissor, com variação no mês e participação no estoque, a partir da carteira mensal (CDA) entregue à CVM. Tabelas por emissor, por papel e por gestor com ficha de detalhe. Paleta marinho e ouro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -73,9 +73,25 @@ tbody tr{cursor:pointer}
 .ctl{gap:12px 20px}
 @media(max-width:600px){.bar{grid-template-columns:minmax(0,9em) minmax(30px,1fr) 9.5em;font-size:13px;gap:8px}}
 </style>
-</head>
+<style>/* CreditDash: barra de marca comum a todas as visões */
+.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:12px max(5vw,16px);border-bottom:1px solid rgba(255,255,255,.12)}
+.brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+.brand .logo svg{width:30px;height:30px;flex:none}.brand .logo b{color:#F9C113;font-weight:700}
+.brand .tag{color:#8EB3DF;font-size:13px;letter-spacing:.02em;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+.brand~.hero,.brand~section>.hero:first-child{margin-top:0}
+.brand~.hero{padding-top:clamp(20px,3vw,34px)}
+button.tema{margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:1px solid rgba(249,193,19,.55);background:transparent;color:#F9C113;font:600 13px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+button.tema:hover{background:rgba(249,193,19,.12)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:2px}
+button.tema svg{width:17px;height:17px}button.tema .tema-l{color:#fff}
+:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}
+.foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.foot b{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+@media(max-width:600px){.brand .tag{display:none}button.tema .tema-l{display:none}button.tema{width:40px;padding:0;justify-content:center}}
+@media print{button.tema{display:none}}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+</style></head>
 <body>
 <div class="band">
+  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Detentores de debêntures</h1>
   <p id="sub">Quem carrega cada debênture: fundos e gestores, pela carteira mensal que os fundos entregam à CVM.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="#" class="on" aria-current="page">Detentores</a><a href="curva.html">Curva</a></nav>
@@ -93,6 +109,7 @@ tbody tr{cursor:pointer}
   <button class="more" id="more" hidden>Mostrar mais</button>
   <div id="ficha"></div>
   <p class="note" id="note"></p>
+<footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
 </div>
 <script>
 (async()=>{
@@ -161,8 +178,6 @@ $('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cd
 tudo();
 })();
 </script>
-<button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
-<style>button.tema{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;min-height:0;min-width:0;padding:0;margin:0;border-radius:50%;border:1.5px solid #F9C113;background:#1F2F44;color:#F9C113;display:grid;place-items:center;box-shadow:0 3px 12px rgba(10,20,35,.28);cursor:pointer;transition:transform .15s}button.tema:hover{transform:scale(1.06)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:3px}button.tema svg{width:21px;height:21px;grid-area:1/1}:root[data-theme=dark] button.tema{background:#F9C113;color:#1F2F44;border-color:#F9C113}:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}@media print{button.tema{display:none}}</style>
-<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t)}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
+<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
 </body>
 </html>
