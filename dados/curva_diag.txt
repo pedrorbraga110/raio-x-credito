@@ -1,7 +1,7 @@
-bytes 14764797, linhas 179523
+bytes 14769410, linhas 179581
 cabeçalho: Tipo Titulo;Data Vencimento;Data Base;Taxa Compra Manha;Taxa Venda Manha;PU Compra Manha;PU Venda Manha;PU Base Manha
-exemplo: Tesouro Selic;01/03/2031;08/12/2026;0,12;0,13;20366,01;20346,97;20346,97
-tipos no arquivo: {"tesouro selic": 21609, "tesouro prefixado": 28395, "tesouro ipca+ com juros semestrais": 44451, "tesouro ipca+": 19158, "tesouro igpm+ com juros semestrais": 15849, "tesouro prefixado com juros semestrais": 27589, "tesouro renda+ aposentadoria extra": 7696, "tesouro educa+": 14775}
-títulos 40, datas 1728 (2020-01-02 a 2026-12-08), máximo por dia 28
-último dia: {"LTN 2027-01-01": 13.65, "LTN 2028-01-01": 13.96, "LTN 2029-01-01": 14.24, "LTN 2031-01-01": 14.62, "LTN 2032-01-01": 14.73, "NTN-B 2030-08-15": 7.58, "NTN-B 2032-08-15": 7.71, "NTN-B 2035-05-15": 7.71, "NTN-B 2037-05-15": 7.54, "NTN-B 2040-08-15": 7.47, "NTN-B 2045-05-15": 7.42, "NTN-B 2050-08-15": 7.43, "NTN-B 2055-05-15": 7.41, "NTN-B 2060-08-15": 7.43, "NTN-B Principal 2029-05-15": 7.47, "NTN-B Principal 2032-08-15": 7.75, "NTN-B Principal 2035-05-15": 7.74, "NTN-B Principal 2040-08-15": 7.42, "NTN-B Principal 2045-05-15": 7.35, "NTN-B Principal 2050-08-15": 7.38, "NTN-F 2027-01-01": 13.7, "NTN-F 2029-01-01": 14.11, "NTN-F 2031-01-01": 14.6, "NTN-F 2033-01-01": 14.78, "NTN-F 2035-01-01": 14.84, "NTN-F 2037-01-01": 14.8}
-tamanho 382399
+exemplo: Tesouro Selic;01/03/2031;09/12/2026;0,12;0,13;20378,08;20359,04;20359,04
+tipos no arquivo: {"tesouro selic": 21613, "tesouro prefixado": 28400, "tesouro ipca+ com juros semestrais": 44460, "tesouro ipca+": 19164, "tesouro igpm+ com juros semestrais": 15850, "tesouro prefixado com juros semestrais": 27595, "tesouro renda+ aposentadoria extra": 7704, "tesouro educa+": 14794}
+títulos 40, datas 1729 (2020-01-02 a 2026-12-09), máximo por dia 28
+último dia: {"LTN 2027-01-01": 13.65, "LTN 2028-01-01": 13.82, "LTN 2029-01-01": 14.09, "LTN 2031-01-01": 14.45, "LTN 2032-01-01": 14.57, "NTN-B 2030-08-15": 7.43, "NTN-B 2032-08-15": 7.56, "NTN-B 2035-05-15": 7.57, "NTN-B 2037-05-15": 7.43, "NTN-B 2040-08-15": 7.35, "NTN-B 2045-05-15": 7.31, "NTN-B 2050-08-15": 7.33, "NTN-B 2055-05-15": 7.31, "NTN-B 2060-08-15": 7.33, "NTN-B Principal 2029-05-15": 7.31, "NTN-B Principal 2032-08-15": 7.6, "NTN-B Principal 2035-05-15": 7.6, "NTN-B Principal 2040-08-15": 7.3, "NTN-B Principal 2045-05-15": 7.25, "NTN-B Principal 2050-08-15": 7.3, "NTN-F 2027-01-01": 13.72, "NTN-F 2029-01-01": 13.96, "NTN-F 2031-01-01": 14.44, "NTN-F 2033-01-01": 14.63, "NTN-F 2035-01-01": 14.68, "NTN-F 2037-01-01": 14.62}
+tamanho 382621
