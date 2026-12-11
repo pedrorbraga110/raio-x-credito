@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
 <title>CreditDash · Curva de juros</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
-<meta name="claude:search" content="Curva de juros do CreditDash: juro pré (LTN, NTN-F), juro real (NTN-B) e inflação implícita por duration, com comparação entre datas e histórico por prazo, a partir das taxas do Tesouro Direto (Tesouro Transparente). Paleta marinho e ouro.">
+<meta name="claude:search" content="Curva de juros do CreditDash: juro pré (LTN, NTN-F), juro real (NTN-B) e inflação implícita por duration, com comparação entre datas e histórico por prazo, a partir das taxas do Tesouro Direto (Tesouro Transparente), mais a curva dos Treasuries americanos (nominal e TIPS) e a SOFR. Paleta marinho e ouro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -77,6 +77,8 @@ input[type=range]{accent-color:var(--gold);width:180px;min-height:40px}.seg outp
 tbody tr{cursor:default}
 
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}@media(max-width:1100px){.tri{grid-template-columns:1fr 1fr}.tri section:last-child{grid-column:1/-1}}@media(max-width:640px){.tri{grid-template-columns:1fr}}.tri h2{margin-bottom:0}.tri p{margin:0 0 6px}
+.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:8px}@media(max-width:1300px){.quad{grid-template-columns:1fr 1fr}}@media(max-width:640px){.quad{grid-template-columns:1fr}}.quad h3{margin:18px 0 0}.quad p{margin:0 0 6px}
+#kpis-eua{grid-template-columns:repeat(5,minmax(0,1fr))}#kpis-eua>div>span{display:block}@media(max-width:720px){#kpis-eua{grid-template-columns:1fr 1fr}#kpis-eua>div:last-child{grid-column:1/-1}}
 .fig.sm{height:250px}.lgd i.tr{background:none!important;border-top:2px dashed;height:0;width:16px;border-radius:0}
 :root{--gray:light-dark(#707971,#a6a5a6)}.kpis em{font-style:normal;color:var(--ink);white-space:nowrap}
 #kpis{grid-template-columns:repeat(5,minmax(0,1fr))}#kpis>div>span{display:block}
@@ -112,7 +114,7 @@ button.tema.fmt+button.tema{margin-left:8px}
 <div class="band">
   <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Curva de juros</h1>
-  <p id="sub">Juro pré, juro real e inflação implícita pelos títulos públicos, por prazo (duration), com comparação no tempo.</p></div>
+  <p id="sub">Juro pré, juro real e inflação implícita pelos títulos públicos, por prazo (duration), e os juros nos EUA (Treasuries, TIPS e SOFR), com comparação no tempo.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="#" class="on" aria-current="page">Curva</a><a href="morning.html">Morning</a></nav>
 
   <div class="ctl">
@@ -128,6 +130,16 @@ button.tema.fmt+button.tema{margin-left:8px}
     <section><h2>Inflação implícita</h2><p class="mut sm">Pré na mesma duration de cada NTN-B, % ao ano</p><div class="lgd" id="lgd-imp"></div><div class="fig sm" id="g-imp" role="img" aria-label="Inflação implícita por duration"></div></section>
   </div>
 
+  <div id="eua"><h2 style="margin-top:48px">Juros nos EUA</h2>
+  <p class="mut sm" id="eref"></p>
+  <div class="kpis" id="kpis-eua"></div>
+  <div class="quad">
+    <section><h3>Treasuries</h3><p class="mut sm">Par yield nominal, % ao ano</p><div class="lgd" id="lgd-ust"></div><div class="fig sm" id="g-ust" role="img" aria-label="Curva dos Treasuries por prazo"></div></section>
+    <section><h3>Juro real (TIPS)</h3><p class="mut sm">Par yield real, % ao ano</p><div class="lgd" id="lgd-tips"></div><div class="fig sm" id="g-tips" role="img" aria-label="Curva de juro real dos TIPS por prazo"></div></section>
+    <section><h3>Inflação implícita EUA</h3><p class="mut sm">Treasury contra TIPS no mesmo prazo, % ao ano</p><div class="lgd" id="lgd-bei"></div><div class="fig sm" id="g-bei" role="img" aria-label="Inflação implícita nos EUA por prazo"></div></section>
+    <section><h3>SOFR</h3><p class="mut sm">Overnight e médias de 30, 90 e 180 dias, % ao ano</p><div class="lgd" id="lgd-sofr"></div><div class="fig sm" id="g-sofr" role="img" aria-label="SOFR overnight e médias"></div></section>
+  </div></div>
+
   <h2>Histórico por prazo</h2>
   <div class="ctl"><div class="seg" id="fcur"><span>Curva</span></div><div class="seg" id="fver"><span>Prazo</span></div><div class="seg" id="fjan"><span>Período</span></div></div>
   <p class="hcap" id="hcap"></p><div class="fig" id="g-hist" role="img" aria-label="Histórico da taxa no prazo escolhido"></div>
@@ -136,7 +148,7 @@ button.tema.fmt+button.tema{margin-left:8px}
   <div class="scroll"><table id="tt"><thead><tr></tr></thead><tbody></tbody></table></div>
 
   <p class="note" id="note"></p>
-<footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
+<footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA, Tesouro Nacional, US Treasury e NY Fed</span><span>Não é recomendação de investimento</span></footer>
 </div>
 <script>
 (async()=>{
@@ -148,6 +160,8 @@ const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 let D;
 try{D=(window.__CURVAP__&&await window.__CURVAP__)||await (await fetch('dados/curva.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar a curva.</p>';return}
+let E=null;try{E=(window.__CURVAEP__&&await window.__CURVAEP__)||await (await fetch('dados/curva_eua.json',{cache:'no-cache'})).json();if(!E||!E.datas||!E.datas.length)E=null}catch(e){E=null}
+if(!E)$('#eua').hidden=true;
 const T=D.T.map(([t,v])=>({t,v,pre:t==='LTN'||t==='NTN-F',cup:t==='NTN-F'?Math.sqrt(1.1)-1:t==='NTN-B'?Math.sqrt(1.06)-1:0}));
 const N=D.datas.length, ult=D.datas[N-1];
 const tD=s=>Date.parse(s+'T00:00:00Z')/864e5;
@@ -164,10 +178,12 @@ function curva(i){if(cache.has(i))return cache.get(i);const d=D.datas[i],R=D.R[i
   const imp=[];for(const r of real){const p=interp(pre,r.du);if(p!=null)imp.push({k:r.k,b:r.b,du:r.du,tx:((1+p/100)/(1+r.tx/100)-1)*100,pre:p,real:r.tx})}
   const o={d,pre,real,imp};cache.set(i,o);return o}
 function interp(P,x){if(P.length<2||x<P[0].du-1e-9||x>P[P.length-1].du+1e-9)return null;for(let j=1;j<P.length;j++)if(x<=P[j].du+1e-9){const a=P[j-1],b=P[j],w=(b.du-a.du)?(x-a.du)/(b.du-a.du):0;return a.tx+w*(b.tx-a.tx)}return null}
-const idxDe=s=>{let lo=0,hi=N-1;if(s<=D.datas[0])return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(D.datas[m]<=s)lo=m;else hi=m-1}return lo};
+const idxIn=(A,s)=>{let lo=0,hi=A.length-1;if(s<=A[0])return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(A[m]<=s)lo=m;else hi=m-1}return lo};
+const idxDe=s=>idxIn(D.datas,s);
 const menos=(s,dias,meses)=>{const x=new Date(s+'T12:00:00Z');if(meses)x.setUTCMonth(x.getUTCMonth()-meses);if(dias)x.setUTCDate(x.getUTCDate()-dias);return x.toISOString().slice(0,10)};
 const CMP=[['0','Nenhuma'],['7','1 semana'],['m1','1 mês'],['m3','3 meses'],['m12','1 ano']];
-const CUR=[['pre','Pré'],['real','Real'],['imp','Implícita']];
+const CUR=[['pre','Pré'],['real','Real'],['imp','Implícita'],...(E?[['ust','Treasury'],['tips','TIPS'],['bei','Implícita EUA'],['sofr','SOFR']]:[])];
+const EUA=new Set(['ust','tips','bei','sofr']);
 const VER=[1,2,3,5,10];
 const JAN=[['m12','1 ano'],['m36','3 anos'],['tudo','Tudo']];
 let st={dia:ult,cmp:'m1',cur:'pre',ver:5,jan:'m36'};
@@ -186,7 +202,7 @@ const ticks=(lo,hi,n=5)=>{const sp=hi-lo||1,st0=Math.pow(10,Math.floor(Math.log1
 const vr=v=>v==null||!isFinite(v)?'–':`<span class="vr"><i>${v>0?'▲':v<0?'▼':''}</i>${sg(v)}</span>`;
 const nome=b=>`${b.t} ${MES[+b.v.slice(5,7)-1]}/${b.v.slice(2,4)}`;
 const C0='var(--acc)',C1='var(--gray)';
-function grafCurva(id,lg,A,B,dA,dB){const el=$(id),W=el.clientWidth,H=el.clientHeight,m={l:44,r:10,t:10,b:30};
+function grafCurva(id,lg,A,B,dA,dB,o={}){const el=$(id),W=el.clientWidth,H=el.clientHeight,m={l:44,r:10,t:10,b:30};
   $(lg).innerHTML=`<span><i style="background:${C0}"></i>${dBR(dA)}</span>`+(B?`<span><i class="tr" style="border-color:${C1}"></i>${dBR(dB)}</span>`:'');
   if(!A.length){el.innerHTML='<p class="empty">Sem títulos nesta data.</p>';return}
   const all=[...A,...(B||[])];let lo=Math.min(...all.map(p=>p.tx)),hi=Math.max(...all.map(p=>p.tx));const pad=Math.max(.1,(hi-lo)*.08);const Ty=ticks(lo-pad,hi+pad,4);lo=Ty[0];hi=Ty[Ty.length-1];
@@ -195,7 +211,7 @@ function grafCurva(id,lg,A,B,dA,dB){const el=$(id),W=el.clientWidth,H=el.clientH
   let s=`<svg viewBox="0 0 ${W} ${H}">`;
   for(const t of Ty)s+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t)}</text>`;
   for(const t of Tx)s+=`<text class="ax" x="${x(t)}" y="${H-12}" text-anchor="middle">${t}</text>`;
-  s+=`<text class="ax" x="${W-m.r}" y="${H}" text-anchor="end">duration (anos)</text>`;
+  s+=`<text class="ax" x="${W-m.r}" y="${H}" text-anchor="end">${o.xl||'duration (anos)'}</text>`;
   const lin=P=>{const c=P.filter(p=>p.b.cup);return c.length>=2?c:P};
   const dia=(p,r,f,st,w)=>`<path d="M${x(p.du)},${y(p.tx)-r}l${r},${r}l${-r},${r}l${-r},${-r}z" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
   const path=(P,c,dash)=>`<path d="M${P.map(p=>x(p.du).toFixed(1)+','+y(p.tx).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"${dash?' stroke-dasharray="5 4"':''}/>`;
@@ -205,7 +221,7 @@ function grafCurva(id,lg,A,B,dA,dB){const el=$(id),W=el.clientWidth,H=el.clientH
   if(mix)$(lg).insertAdjacentHTML('beforeend','<span><i class="dot" style="background:none;border:0;width:auto;height:auto">◆</i>Principal</span>');
   el.innerHTML=s+'</svg>';
   const svg=el.querySelector('svg');const mv=e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left;let best=null,bd=1e9;for(const p of A){const dd=Math.abs(x(p.du)-px);if(dd<bd){bd=dd;best=p}}if(!best||bd>40){hideTip();return}
-    const q=B&&B.find(p=>p.k===best.k);showTip(el,`<b>${esc(nome(best.b))}</b><table><tr><td>Duration</td><td>${f2(best.du)} anos</td></tr><tr><td>${dBR(dA)}</td><td>${f2(best.tx)}%</td></tr>${q?`<tr><td>${dBR(dB)}</td><td>${f2(q.tx)}%</td></tr><tr><td>Variação</td><td>${vr(best.tx-q.tx)} p.p.</td></tr>`:''}${best.pre!=null?`<tr><td>Pré interpolado</td><td>${f2(best.pre)}%</td></tr><tr><td>Juro real</td><td>${f2(best.real)}%</td></tr>`:''}</table>`,x(best.du),y(best.tx))};
+    const q=B&&B.find(p=>p.k===best.k);showTip(el,`<b>${esc(o.nome?o.nome(best):nome(best.b))}</b><table>${o.nome?'':`<tr><td>Duration</td><td>${f2(best.du)} anos</td></tr>`}<tr><td>${dBR(dA)}</td><td>${f2(best.tx)}%</td></tr>${q?`<tr><td>${dBR(dB)}</td><td>${f2(q.tx)}%</td></tr><tr><td>Variação</td><td>${vr(best.tx-q.tx)} p.p.</td></tr>`:''}${o.extra?o.extra(best):''}${best.pre!=null?`<tr><td>Pré interpolado</td><td>${f2(best.pre)}%</td></tr><tr><td>Juro real</td><td>${f2(best.real)}%</td></tr>`:''}</table>`,x(best.du),y(best.tx))};
   svg.onpointermove=svg.onpointerdown=mv;svg.onpointerleave=e=>{if(e.pointerType==='mouse')hideTip()}}
 function kpis(c,b){const v=(cur,x)=>{const p=interp(c[cur],x);const q=b?interp(b[cur],x):null;return[p,p!=null&&q!=null?p-q:null]};
   const k=[['pre',2,'Pré 2 anos'],['pre',5,'Pré 5 anos'],['real',5,'Real 5 anos'],['real',10,'Real 10 anos'],['imp',5,'Implícita 5 anos']];
@@ -219,32 +235,66 @@ function tabela(c,b){const rows=[...c.pre,...c.real].sort((p,q)=>(p.b.pre===q.b.
     return`<tr>${cells.join('')}</tr>`}).join('')}
 function tudo(){const i=D.datas.indexOf(st.dia);const j=iCmp(i);const c=curva(i),b=j!=null?curva(j):null;
   grafCurva('#g-pre','#lgd-pre',c.pre,b&&b.pre,c.d,b&&b.d);grafCurva('#g-real','#lgd-real',c.real,b&&b.real,c.d,b&&b.d);grafCurva('#g-imp','#lgd-imp',c.imp,b&&b.imp,c.d,b&&b.d);
-  kpis(c,b);tabela(c,b);hist()}
+  kpis(c,b);tabela(c,b);if(E)eua(c.d,b&&b.d);hist()}
+
+// ---- Juros nos EUA (Treasuries, TIPS, SOFR) ----
+const EN=E?E.datas.length:0;
+const pz=m=>m<12?(m===1?'1 mês':String(m).replace('.',',')+' meses'):(m/12)+(m===12?' ano':' anos');
+function iE(d,campo){if(!E)return null;let i=idxIn(E.datas,d);if(E.datas[i]>d)return null;while(i>=0&&!(campo==='sofr'?E.sofr.R[i]&&E.sofr.R[i][0]!=null:E[campo].R[i]))i--;return i>=0?i:null}
+const ecache=new Map();
+function curvaE(i){if(i==null)return null;if(ecache.has(i))return ecache.get(i);
+  const pts=bl=>{const r=bl.R[i];if(!r)return[];return bl.P.map((m,k)=>r[k]==null?null:{k:m,du:m/12,tx:r[k],b:{cup:1},m}).filter(Boolean)};
+  const ust=pts(E.ust),tips=pts(E.tips),bei=[];
+  for(const r of tips){const n=ust.find(p=>p.m===r.m);if(n)bei.push({k:r.m,du:r.du,m:r.m,b:{cup:1},tx:((1+n.tx/100)/(1+r.tx/100)-1)*100,nom:n.tx,rea:r.tx})}
+  const o={d:E.datas[i],ust,tips,bei};ecache.set(i,o);return o}
+function sofrE(i){if(i==null)return null;const r=E.sofr.R[i];return{d:E.datas[i],pts:[0,1,3,6].map((m,k)=>r[k]==null?null:{k:m,du:m,tx:r[k],b:{cup:1},m}).filter(Boolean)}}
+const ptsIn=(P,x)=>interp(P,x);
+function eua(dA,dB){
+  const iu=iE(dA,'ust'),it=iE(dA,'tips'),is=iE(dA,'sofr');
+  const ju=dB?iE(dB,'ust'):null,jt=dB?iE(dB,'tips'):null,js=dB?iE(dB,'sofr'):null;
+  const cu=curvaE(iu),ct=curvaE(it),bu=curvaE(ju),bt=curvaE(jt);
+  // implícita só onde os dois estão no mesmo dia
+  const ci=iu!=null&&iu===it?cu:null,bi=ju!=null&&ju===jt?bu:null;
+  const so=sofrE(is),sb=sofrE(js);
+  const nU=p=>pz(p.m),nS=p=>['SOFR overnight','Média 30 dias','Média 90 dias','Média 180 dias'][[0,1,3,6].indexOf(p.m)];
+  const ox={xl:'prazo (anos)',nome:p=>'Prazo '+nU(p)};
+  if(cu)grafCurva('#g-ust','#lgd-ust',cu.ust,bu&&bu.ust,cu.d,bu&&bu.d,{...ox,nome:p=>'Treasury '+nU(p)});
+  if(ct)grafCurva('#g-tips','#lgd-tips',ct.tips,bt&&bt.tips,ct.d,bt&&bt.d,{...ox,nome:p=>'TIPS '+nU(p)});
+  if(ci)grafCurva('#g-bei','#lgd-bei',ci.bei,bi&&bi.bei,ci.d,bi&&bi.d,{...ox,nome:p=>'Implícita '+nU(p),extra:p=>`<tr><td>Treasury</td><td>${f2(p.nom)}%</td></tr><tr><td>TIPS</td><td>${f2(p.rea)}%</td></tr>`});else $('#g-bei').innerHTML='<p class="empty">Sem dados nesta data.</p>';
+  if(so)grafCurva('#g-sofr','#lgd-sofr',so.pts,sb&&sb.pts,so.d,sb&&sb.d,{xl:'janela (meses)',nome:nS});
+  const kv=(c,b,cur,x)=>{if(!c)return[null,null];const p=interp(c[cur],x),q=b?interp(b[cur],x):null;return[p,p!=null&&q!=null?p-q:null]};
+  const sv=so&&so.pts.find(p=>p.m===0),sq=sb&&sb.pts.find(p=>p.m===0);
+  const K=[[sv?sv.tx:null,sv&&sq?sv.tx-sq.tx:null,'SOFR overnight'],[...kv(cu,bu,'ust',2),'Treasury 2 anos'],[...kv(cu,bu,'ust',10),'Treasury 10 anos'],[...kv(ct,bt,'tips',10),'TIPS 10 anos'],[...kv(ci,bi,'bei',10),'Implícita EUA 10 anos']];
+  $('#kpis-eua').innerHTML=K.map(([p,dv,t])=>`<div><b>${p==null?'–':f2(p)+'%'}</b><span>${t}</span>${dv!=null?`<span><em>${vr(dv)} p.p.</em></span>`:''}</div>`).join('');
+  $('#eref').textContent=cu?`Treasuries de ${dBR(cu.d)}${so?', SOFR de '+dBR(so.d):''}${bu?', variação desde '+dBR(bu.d):''}. Prazos fixos interpolados linearmente. Datas de dia útil nos EUA, a última disponível até a data escolhida.`:'Sem dados dos EUA até esta data.'}
 const hcache=new Map();
-function serie(cur,x){const k=cur+'|'+x;if(hcache.has(k))return hcache.get(k);const s=[];for(let i=0;i<N;i++){const v=interp(curva(i)[cur],x);s.push(v)}hcache.set(k,s);return s}
+function serie(cur,x){if(cur==='sofr')x=0;const k=cur+'|'+x;if(hcache.has(k))return hcache.get(k);const s=[];
+  if(EUA.has(cur)){for(let i=0;i<EN;i++){if(cur==='sofr'){const r=E.sofr.R[i];s.push(r?r[0]:null);continue}const c=curvaE(i);s.push(cur==='bei'&&!(E.ust.R[i]&&E.tips.R[i])?null:interp(c[cur],x))}}
+  else for(let i=0;i<N;i++){const v=interp(curva(i)[cur],x);s.push(v)}
+  hcache.set(k,s);return s}
 function hist(){const el=$('#g-hist'),W=el.clientWidth,H=el.clientHeight,m={l:48,r:12,t:12,b:28};
-  const s=serie(st.cur,st.ver);const i0=st.jan==='tudo'?0:idxDe(menos(ult,0,+st.jan.slice(1)));
-  const I=[];for(let i=i0;i<N;i++)if(s[i]!=null)I.push(i);
-  const nmc=CUR.find(c=>c[0]===st.cur)[1];
+  const ehE=EUA.has(st.cur),DS=ehE?E.datas:D.datas;$('#fver').style.visibility=st.cur==='sofr'?'hidden':'';const s=serie(st.cur,st.ver);const i0=st.jan==='tudo'?0:idxIn(DS,menos(DS[DS.length-1],0,+st.jan.slice(1)));
+  const I=[];for(let i=i0;i<DS.length;i++)if(s[i]!=null)I.push(i);
+  const nmc=st.cur==='sofr'?'SOFR overnight':CUR.find(c=>c[0]===st.cur)[1]+' '+st.ver+(st.ver>1?' anos':' ano');
   if(I.length<2){$('#hcap').textContent='';el.innerHTML='<p class="empty">Sem dados para esse prazo no período.</p>';return}
-  {const a=s[I[0]],z=s[I[I.length-1]],mn=Math.min(...I.map(i=>s[i])),mx=Math.max(...I.map(i=>s[i]));$('#hcap').innerHTML=`<b>${f2(z)}%</b>${nmc} ${st.ver} ${st.ver>1?'anos':'ano'} em ${dBR(D.datas[I[I.length-1]])} · ${vr(z-a)} p.p. desde ${dBR(D.datas[I[0]])} · mínima ${f2(mn)}% e máxima ${f2(mx)}% no período`}
+  {const a=s[I[0]],z=s[I[I.length-1]],mn=Math.min(...I.map(i=>s[i])),mx=Math.max(...I.map(i=>s[i]));$('#hcap').innerHTML=`<b>${f2(z)}%</b>${nmc} em ${dBR(DS[I[I.length-1]])} · ${vr(z-a)} p.p. desde ${dBR(DS[I[0]])} · mínima ${f2(mn)}% e máxima ${f2(mx)}% no período`}
   let lo=Math.min(...I.map(i=>s[i])),hi=Math.max(...I.map(i=>s[i]));const Ty=ticks(lo,hi,5);lo=Ty[0];hi=Ty[Ty.length-1];
-  const t0=tD(D.datas[I[0]]),t1=tD(D.datas[I[I.length-1]]);const x=i=>m.l+(tD(D.datas[i])-t0)/(t1-t0||1)*(W-m.l-m.r),y=v=>m.t+(hi-v)/(hi-lo||1)*(H-m.t-m.b);
+  const t0=tD(DS[I[0]]),t1=tD(DS[I[I.length-1]]);const x=i=>m.l+(tD(DS[i])-t0)/(t1-t0||1)*(W-m.l-m.r),y=v=>m.t+(hi-v)/(hi-lo||1)*(H-m.t-m.b);
   let g=`<svg viewBox="0 0 ${W} ${H}">`;for(const t of Ty)g+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${nf.format(t)}</text>`;
   // eixo x: meses ou anos
-  const long=t1-t0>800;let last='';const lab=[];for(const i of I){const d=D.datas[i];const k=long?d.slice(0,4):d.slice(0,7);if(k!==last){last=k;lab.push(i)}}
-  if(lab.length>1&&x(lab[1])-x(lab[0])<50)lab.shift();const every=Math.ceil(lab.length/(W/70));lab.forEach((i,n)=>{if(n%every===0){const d=D.datas[i];g+=`<text class="ax" x="${x(i)}" y="${H-8}" text-anchor="middle">${long?d.slice(0,4):MES[+d.slice(5,7)-1]+'/'+d.slice(2,4)}</text>`}});
-  let dp='',pen=false;for(let n=0;n<I.length;n++){const i=I[n];const gap=n&&tD(D.datas[i])-tD(D.datas[I[n-1]])>20;dp+=(!pen||gap?'M':'L')+x(i).toFixed(1)+','+y(s[i]).toFixed(1);pen=true}
+  const long=t1-t0>800;let last='';const lab=[];for(const i of I){const d=DS[i];const k=long?d.slice(0,4):d.slice(0,7);if(k!==last){last=k;lab.push(i)}}
+  if(lab.length>1&&x(lab[1])-x(lab[0])<50)lab.shift();const every=Math.ceil(lab.length/(W/70));lab.forEach((i,n)=>{if(n%every===0){const d=DS[i];g+=`<text class="ax" x="${x(i)}" y="${H-8}" text-anchor="middle">${long?d.slice(0,4):MES[+d.slice(5,7)-1]+'/'+d.slice(2,4)}</text>`}});
+  let dp='',pen=false;for(let n=0;n<I.length;n++){const i=I[n];const gap=n&&tD(DS[i])-tD(DS[I[n-1]])>20;dp+=(!pen||gap?'M':'L')+x(i).toFixed(1)+','+y(s[i]).toFixed(1);pen=true}
   g+=`<path d="${dp}" fill="none" stroke="${C0}" stroke-width="2" stroke-linejoin="round"/>`;
   const lp=I[I.length-1];g+=`<circle cx="${x(lp)}" cy="${y(s[lp])}" r="4" fill="${C0}" stroke="var(--bg)" stroke-width="2"/>`;
   g+=`<line id="xh" class="grid" y1="${m.t}" y2="${H-m.b}" style="stroke:var(--mut);display:none"/><circle id="xp" r="4" fill="${C0}" stroke="var(--bg)" stroke-width="2" style="display:none"/>`;
   el.innerHTML=g+'</svg>';const svg=el.querySelector('svg'),xh=svg.querySelector('#xh'),xp=svg.querySelector('#xp');
-  const nm=CUR.find(c=>c[0]===st.cur)[1];
-  svg.onpointermove=svg.onpointerdown=e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left;if(px<m.l-4){hideTip();return}const t=t0+(px-m.l)/(W-m.l-m.r)*(t1-t0);let lo2=0,hi2=I.length-1;while(lo2<hi2){const md=(lo2+hi2)>>1;if(tD(D.datas[I[md]])<t)lo2=md+1;else hi2=md}const i=I[lo2];
+  const nm=nmc;
+  svg.onpointermove=svg.onpointerdown=e=>{const r=el.getBoundingClientRect(),px=e.clientX-r.left;if(px<m.l-4){hideTip();return}const t=t0+(px-m.l)/(W-m.l-m.r)*(t1-t0);let lo2=0,hi2=I.length-1;while(lo2<hi2){const md=(lo2+hi2)>>1;if(tD(DS[I[md]])<t)lo2=md+1;else hi2=md}const i=I[lo2];
     xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.style.display='';xp.setAttribute('cx',x(i));xp.setAttribute('cy',y(s[i]));xp.style.display='';
-    showTip(el,`<b>${dBR(D.datas[i])}</b><table><tr><td>${nm} ${st.ver} ${st.ver>1?'anos':'ano'}</td><td>${f2(s[i])}%</td></tr></table>`,x(i),y(s[i]))};
+    showTip(el,`<b>${dBR(DS[i])}</b><table><tr><td>${nm}</td><td>${f2(s[i])}%</td></tr></table>`,x(i),y(s[i]))};
   svg.onpointerleave=e=>{xh.style.display='none';xp.style.display='none';if(e.pointerType==='mouse')hideTip()}}
-$('#note').innerHTML=`Fonte: <a href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Tesouro Transparente</a>, taxas do Tesouro Direto (dados abertos), taxa de resgate da manhã, que existe para todos os títulos em circulação. Ela fica alguns centésimos acima da taxa de mercado secundário da ANBIMA. Juro pré: LTN e NTN-F; juro real: NTN-B e NTN-B Principal. A duration é calculada pela própria taxa de cada título (cupom de 10% ao ano na NTN-F e de 6% na NTN-B). Inflação implícita = (1 + pré na mesma duration) / (1 + juro real) − 1, com a curva pré interpolada linearmente; só aparece dentro do prazo coberto pelos títulos pré. Atualiza sozinha nos dias úteis.`;
+$('#note').innerHTML=`Fonte: <a href="https://www.tesourotransparente.gov.br/ckan/dataset/taxas-dos-titulos-ofertados-pelo-tesouro-direto">Tesouro Transparente</a>, taxas do Tesouro Direto (dados abertos), taxa de resgate da manhã, que existe para todos os títulos em circulação. Ela fica alguns centésimos acima da taxa de mercado secundário da ANBIMA. Juro pré: LTN e NTN-F; juro real: NTN-B e NTN-B Principal. A duration é calculada pela própria taxa de cada título (cupom de 10% ao ano na NTN-F e de 6% na NTN-B). Inflação implícita = (1 + pré na mesma duration) / (1 + juro real) − 1, com a curva pré interpolada linearmente; só aparece dentro do prazo coberto pelos títulos pré. Juros nos EUA: <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">US Treasury</a>, curvas par yield nominal (Treasuries) e real (TIPS) publicadas diariamente, por prazo fixo; inflação implícita EUA = (1 + Treasury) / (1 + TIPS) − 1 no mesmo prazo. SOFR: <a href="https://www.newyorkfed.org/markets/reference-rates/sofr">Federal Reserve Bank of New York</a>, taxa overnight e médias de 30, 90 e 180 dias (médias passadas, não é curva a termo). Atualiza sozinha nos dias úteis.`;
 tudo();
 document.querySelector('.tabs a.on')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(tudo,150)});
