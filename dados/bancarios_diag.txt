@@ -1,0 +1,149 @@
+202501: 25654 fundos com PL, 49707 posições bancárias, identificado R$ 742.8 bi, sigiloso R$ 0.0 bi
+202502: 26072 fundos com PL, 52007 posições bancárias, identificado R$ 779.0 bi, sigiloso R$ 0.0 bi
+202503: 25860 fundos com PL, 52740 posições bancárias, identificado R$ 790.5 bi, sigiloso R$ 0.0 bi
+202504: 25395 fundos com PL, 53417 posições bancárias, identificado R$ 796.6 bi, sigiloso R$ 0.0 bi
+202505: 25344 fundos com PL, 54346 posições bancárias, identificado R$ 815.3 bi, sigiloso R$ 0.0 bi
+202506: 25883 fundos com PL, 55363 posições bancárias, identificado R$ 826.5 bi, sigiloso R$ 0.0 bi
+202507: 25207 fundos com PL, 55930 posições bancárias, identificado R$ 840.9 bi, sigiloso R$ 0.0 bi
+202508: 25648 fundos com PL, 56499 posições bancárias, identificado R$ 867.1 bi, sigiloso R$ 0.0 bi
+202509: 25550 fundos com PL, 56721 posições bancárias, identificado R$ 885.3 bi, sigiloso R$ 0.0 bi
+202510: 25305 fundos com PL, 57328 posições bancárias, identificado R$ 877.5 bi, sigiloso R$ 0.0 bi
+202511: 25397 fundos com PL, 57975 posições bancárias, identificado R$ 886.7 bi, sigiloso R$ 0.0 bi
+202512: 26029 fundos com PL, 58286 posições bancárias, identificado R$ 900.6 bi, sigiloso R$ 0.0 bi
+202601: 25510 fundos com PL, 58808 posições bancárias, identificado R$ 906.6 bi, sigiloso R$ 0.0 bi
+202602: 26015 fundos com PL, 58820 posições bancárias, identificado R$ 922.1 bi, sigiloso R$ 0.0 bi
+202603: 26006 fundos com PL, 58040 posições bancárias, identificado R$ 932.2 bi, sigiloso R$ 0.0 bi
+202604: 25667 fundos com PL, 56408 posições bancárias, identificado R$ 928.7 bi, sigiloso R$ 0.0 bi
+amostra cda_fie_202605.csv: {'TP_FUNDO_CLASSE': 'CLASSES FIIM', 'CNPJ_FUNDO_CLASSE': '06.323.688/0001-27', 'DENOM_SOCIAL': 'IT NOW PIBB IBRX-50 FUNDO DE ÍNDICE RESPONSABILIDADE LIMITADA', 'DT_COMPTC': '2026-05-31', 'ID_DOC': '1216010', 'VL_PATRIM_LIQ': '961616419.50', 'TP_APLIC': 'Ações e outros TVM cedidos em empréstimo', 'TP_ATIVO': 'Certificado de depósito de ações', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '145628.000000', 'VL_MERC_POS_FINAL': '2427618.76', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '', 'CD_ATIVO': 'KLBN11', 'DS_ATIVO': '', 'DT_VENC': '', 'PF_PJ_EMISSOR': '', 'CPF_CNPJ_EMISSOR': '', 'EMISSOR': '', 'RISCO_EMISSOR': '', 'CD_SELIC': '', 'DT_INI_VIGENCIA': '2014-01-10', 'CD_PAIS': '', 'PAIS': '', 'CD_BV_MERC': '', 'BV_MERC': ''}
+amostra cda_fi_BLC_4_202605.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '01.071.664/0001-04', 'DENOM_SOCIAL': 'NAZARIO FUNDO DE INVESTIMENTO FINANCEIRO EM AÇÕES', 'DT_COMPTC': '2026-05-31', 'TP_APLIC': 'Certificado ou recibo de depósito de valores mobiliários', 'TP_ATIVO': 'Certificado de depósito de ações', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '28000.000000', 'VL_MERC_POS_FINAL': '760480.00', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '2026-11-27', 'CD_ATIVO': 'SANB11', 'DS_ATIVO': 'SANTANDER BR UNT', 'CD_ISIN': 'BRSANBCDAM13', 'DT_INI_VIGENCIA': '2009-10-07', 'DT_FIM_VIGENCIA': ''}
+colunas cda_fi_BLC_5_202605.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
+202605: 25719 fundos com PL, 55699 posições bancárias, identificado R$ 936.4 bi, sigiloso R$ 0.0 bi
+tipos em 202605 (R$ bi):
+  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 718.76
+  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 139.14
+  ('Certificado ou recibo de depósito de valores mobiliários', 'Certificado de depósito de ações', 'CDB/RDB') 31.31
+  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 30.85
+  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 9.12
+  ('Ações e outros TVM cedidos em empréstimo', 'Certificado de depósito de ações', 'CDB/RDB') 3.57
+  ('Obrigações por ações e outros TVM recebidos em empréstimo', 'Certificado de depósito de ações', 'CDB/RDB') 3.44
+  ('Depósitos a prazo e outros títulos de IF', 'CDB Vinculado', 'CDB/RDB') 0.15
+  ('Vendas a termo a receber', 'Certificado de depósito de ações', 'CDB/RDB') 0.04
+  ('Títulos ligados ao agronegócio', 'LCA', 'LCI/LCA') 0.01
+  ('Depósitos a prazo e outros títulos de IF', 'Letra de Câmbio/ Letra Hipotecária/ Letra Imobiliária', 'Outros') 0.01
+  ('Depósitos a prazo e outros títulos de IF', 'Título Privado', 'Outros') 0.00
+  ('Certificado ou recibo de depósito de valores mobiliários', 'Recibo de depósito de ações', 'CDB/RDB') 0.00
+indexadores em 202605 (linhas):
+  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 80365
+  ('', '', '', '') 5869
+  ('DI DE UM DIA', 'pi>0', '', '') 4501
+  ('', '', '', 'pre>0') 3364
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 2144
+  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 1211
+  ('TAXA SELIC', 'pi>0', 'cp>0', '') 738
+  ('OUTROS', 'pi>0', 'cp>0', '') 439
+  ('TAXA SELIC', 'pi>0', '', '') 197
+  ('TAXA DE JURO PREFIXADA', 'pi>0', '', '') 133
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 90
+  ('DI DE UM DIA', '', '', '') 18
+  ('DOLAR COMERCIAL', 'pi>0', 'cp>0', '') 2
+  ('OUTROS', 'pi>0', '', '') 1
+  ('TAXA REFERENCIAL', 'pi>0', 'cp>0', '') 1
+202606: 26271 fundos com PL, 55426 posições bancárias, identificado R$ 945.0 bi, sigiloso R$ 0.0 bi
+202607: 25633 fundos com PL, 55416 posições bancárias, identificado R$ 951.7 bi, sigiloso R$ 0.0 bi
+202608: 25646 fundos com PL, 55220 posições bancárias, identificado R$ 968.7 bi, sigiloso R$ 0.1 bi
+202609: 25634 fundos com PL, 25771 posições bancárias, identificado R$ 487.8 bi, sigiloso R$ 481.9 bi
+202610: 25536 fundos com PL, 25679 posições bancárias, identificado R$ 490.0 bi, sigiloso R$ 480.4 bi
+amostra cda_fie_202611.csv: {'TP_FUNDO_CLASSE': 'CLASSES FIIM', 'CNPJ_FUNDO_CLASSE': '06.323.688/0001-27', 'DENOM_SOCIAL': 'IT NOW PIBB IBRX-50 FUNDO DE ÍNDICE RESPONSABILIDADE LIMITADA', 'DT_COMPTC': '2026-11-30', 'ID_DOC': '1404484', 'VL_PATRIM_LIQ': '1152714701.23', 'TP_APLIC': 'Ações e outros TVM cedidos em empréstimo', 'TP_ATIVO': 'Certificado de depósito de ações', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '69693.000000', 'VL_MERC_POS_FINAL': '3902808.00', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '', 'CD_ATIVO': 'ENGI11', 'DS_ATIVO': '', 'DT_VENC': '', 'PF_PJ_EMISSOR': '', 'CPF_CNPJ_EMISSOR': '', 'EMISSOR': '', 'RISCO_EMISSOR': '', 'CD_SELIC': '', 'DT_INI_VIGENCIA': '2009-11-03', 'CD_PAIS': '', 'PAIS': '', 'CD_BV_MERC': '', 'BV_MERC': ''}
+amostra cda_fi_BLC_4_202611.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '01.776.200/0001-01', 'DENOM_SOCIAL': 'CLIC FUNDO DE INVESTIMENTO FINANCEIRO EM AÇÕES - RESPONSABILIDADE LIMITADA', 'DT_COMPTC': '2026-11-30', 'TP_APLIC': 'Certificado ou recibo de depósito de valores mobiliários', 'TP_ATIVO': 'Certificado de depósito de ações', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '0.000000', 'VL_VENDA_NEGOC': '0.00', 'QT_AQUIS_NEGOC': '0.000000', 'VL_AQUIS_NEGOC': '0.00', 'QT_POS_FINAL': '30000.000000', 'VL_MERC_POS_FINAL': '1245900.00', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '', 'CD_ATIVO': 'TAEE11', 'DS_ATIVO': 'TAESA        UNT     N2', 'CD_ISIN': 'BRTAEECDAM10', 'DT_INI_VIGENCIA': '2012-05-28', 'DT_FIM_VIGENCIA': ''}
+colunas cda_fi_BLC_5_202611.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
+202611: 18935 fundos com PL, 21298 posições bancárias, identificado R$ 437.0 bi, sigiloso R$ 368.7 bi
+tipos em 202611 (R$ bi):
+  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 318.18
+  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 90.73
+  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 14.28
+  ('Certificado ou recibo de depósito de valores mobiliários', 'Certificado de depósito de ações', 'CDB/RDB') 8.75
+  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 3.15
+  ('Ações e outros TVM cedidos em empréstimo', 'Certificado de depósito de ações', 'CDB/RDB') 1.67
+  ('Obrigações por ações e outros TVM recebidos em empréstimo', 'Certificado de depósito de ações', 'CDB/RDB') 0.23
+  ('Títulos ligados ao agronegócio', 'LCA', 'LCI/LCA') 0.02
+  ('Depósitos a prazo e outros títulos de IF', 'Letra de Câmbio/ Letra Hipotecária/ Letra Imobiliária', 'Outros') 0.02
+indexadores em 202611 (linhas):
+  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 24249
+  ('DI DE UM DIA', 'pi>0', '', '') 1710
+  ('', '', '', 'pre>0') 1635
+  ('', '', '', '') 1346
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 825
+  ('OUTROS', 'pi>0', 'cp>0', '') 322
+  ('DI DE UM DIA', '', '', '') 162
+  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 132
+  ('TAXA SELIC', 'pi>0', 'cp>0', '') 114
+  ('TAXA SELIC', 'pi>0', '', '') 85
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', '', '', '') 11
+  ('TAXA DE JURO PREFIXADA', 'pi>0', '', '') 8
+  ('TAXA SELIC', '', '', '') 5
+  ('TAXA DE JURO PREFIXADA', '', '', '') 2
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 2
+referência 202608, anterior 202607
+bancos 340, fundos 4258, gestores 410, posições 57453; total R$ 968.69 bi
+maiores bancos (R$ bi):
+  Bradesco | 60746948 160.72
+  Caixa | 00360305 97.28
+  BTG Pactu | 30306294 88.53
+  Santander | 90400888 71.77
+  BCO Brasil | 00000000 63.99
+  Safra | 58160789 51.65
+  BV | 59588111 43.48
+  Itaú | 60872504 42.01
+  N:SEM EMISSOR |  26.00
+  Daycoval | 62232889 23.29
+  XP | 33264668 21.40
+  Volkswagen | 59109165 21.21
+  Sicredi | 01181521 18.07
+  ABC Brasil | 28195667 16.94
+  Nubank | 30680829 14.59
+  Mercantil | 17184037 12.02
+  Concordia Banco | 10264663 10.77
+  Itaú | 60701190 10.46
+  Mercado Credito SO. CR. Finan. E IN | 37679449 9.79
+  Agiplan | 10664513 9.24
+  RCI Brasil | 62307848 8.95
+  Banco GM | 59274605 8.46
+  Banrisul | 92702067 7.59
+  Porto Bank | 04862600 7.27
+  Stone | 53505601 7.27
+  Stellantis | 03502961 6.94
+  C6 Bank | 31872495 6.66
+  Parana Banco | 14388334 6.43
+  Citi | 33479023 5.67
+  Toyota | 03215790 5.46
+  Mercedes-Benz | 60814191 5.45
+  Sicoob | 02038232 5.07
+  CNH | 02992446 5.04
+  Fidis | 62237425 4.88
+  Scania | 11417016 3.89
+  BR Partners BAN | 13220493 3.78
+  BMG | 61186680 3.54
+  C6 Bank | 61348538 3.37
+  Scotiabank Bras | 29030467 3.26
+  Pan | 59285411 3.07
+  Bocom BBM | 15114366 3.06
+  Inter | 00416968 2.90
+  Rabobank | 01023570 2.67
+  BCO Industrial | 31895683 2.47
+  Honda | 03634220 2.39
+  DLL | 05040481 2.17
+  Goldman Sachs | 09605581 2.12
+  CSF | 08357240 2.06
+  J.P. Morgan | 02801938 1.80
+  John Deere | 91884981 1.77
+  Deutsche Bank S | 62331228 1.70
+  Traton Brasil | 52067630 1.49
+  Yamaha Motor DO Brasil | 10371492 1.32
+  Rodobens | 33603457 1.00
+  HSBC | 53518684 0.86
+  Inbursa | 04866275 0.81
+  Crédit Agricole | 75647891 0.78
+  CCB Brasil | 07450604 0.73
+  Haitong Banco D | 34111187 0.66
+  Ishares Ibovespa Fundo DE Indice | 10406511 0.65
+tamanho 2933191
