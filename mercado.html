@@ -182,7 +182,7 @@ let ultTema=tema();new MutationObserver(()=>{if(tema()!==ultTema){ultTema=tema()
 /* ---------- Banco Central (API pública do SGS e da PTAX, no navegador) ---------- */
 const sgs=async(n,k=5)=>{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);const j=await r.json();
   return j.map(x=>({d:x.data.split('/').reverse().join('-'),v:+x.valor})).filter(x=>x.d<=hoje).sort((a,b)=>a.d<b.d?-1:1)};
-sgs(432,10).then(L=>{const x=L.at(-1);$('#k-selic').textContent=pc(x.v)}).catch(()=>$('#k-selic').textContent='–');
+fetch("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json").then(r=>r.json()).then(L=>{const x={v:+L.at(-1).valor};$('#k-selic').textContent=pc(x.v)}).catch(()=>$('#k-selic').textContent='–');
 sgs(4389,3).then(L=>{const x=L.at(-1);$('#k-cdi').innerHTML=`${pc(x.v)}<small>${dBR(x.d).slice(0,5)}</small>`}).catch(()=>$('#k-cdi').textContent='–');
 sgs(13522,3).then(L=>{const x=L.at(-1);$('#k-ipca').innerHTML=`${pc(x.v)}<small>${MES[+x.d.slice(5,7)-1]}/${x.d.slice(2,4)}</small>`}).catch(()=>$('#k-ipca').textContent='–');
 (async()=>{try{
