@@ -7,7 +7,9 @@ on:
     paths: ['coleta/bancarios.py', '.github/workflows/bancarios.yml']
 permissions:
   contents: write
-concurrency: {group: bancarios-${{ github.ref }}, cancel-in-progress: false}
+concurrency:
+  group: bancarios-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   bancarios:
     runs-on: ubuntu-latest
