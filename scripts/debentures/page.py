@@ -13,5 +13,6 @@ if senha:
 else:
     d = base64.b64encode(z).decode()
 s = open(tpl).read().replace("/*DATA*/''", "'" + d + "'")
-s = s.replace('href="index.html', 'href="' + pre + 'index.html')
+import re
+if pre: s = re.sub(r'href="(index|companhias|morning|curva|mercado|ofertas|bancarios|fundos|detentores)\.html', lambda m: 'href="' + pre + m.group(1) + '.html', s)
 open(out, 'w').write(s)
