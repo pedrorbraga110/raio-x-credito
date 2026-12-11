@@ -22,3 +22,7 @@ Juro pré (LTN, NTN-F), juro real (NTN-B, NTN-B Principal) e inflação implíci
 ## Morning (`morning.html`)
 
 As notícias de crédito privado do dia selecionadas pelo clipping diário (repositório privado `clipping-credito`, que manda o clipping no Telegram): destaque, macro, setores, empresas e documentos da CVM, com links para as matérias, filtro de watchlist e busca nos últimos 120 dias. A tarefa agendada das 06h04 dispara o clipping e, quando ele termina, filtra o arquivo do dia com `coleta/morning.jq` (só curadoria, títulos e links, sem o texto das matérias), compacta (gzip + base64) e dispara `.github/workflows/morning.yml`, que roda `coleta/morning.py` e grava `dados/morning.json`.
+
+## Ofertas (`ofertas.html`)
+
+O Radar de Ofertas (repositório `radar-de-ofertas`, link próprio do time em https://pedrorbraga110.github.io/radar-de-ofertas/) aparece dentro do CreditDash num quadro abaixo da barra e das abas. Não há cópia nem workflow aqui: o quadro carrega a versão publicada do Radar, que se atualiza sozinha várias vezes ao dia. Como as duas páginas ficam no mesmo endereço `pedrorbraga110.github.io`, a página aplica o tema claro/escuro do CreditDash no Radar, esconde o título repetido e guarda a visão e os filtros no endereço (`ofertas.html#volume`). Mudanças de layout do Radar continuam em `template.html` do `radar-de-ofertas`.
