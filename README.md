@@ -22,3 +22,7 @@ Juro pré (LTN, NTN-F), juro real (NTN-B, NTN-B Principal) e inflação implíci
 ## Morning (`morning.html`)
 
 As notícias de crédito privado do dia selecionadas pelo clipping diário (repositório privado `clipping-credito`, que manda o clipping no Telegram): destaque, macro, setores, empresas e documentos da CVM, com links para as matérias, filtro de watchlist e busca nos últimos 120 dias. A tarefa agendada das 06h04 dispara o clipping e, quando ele termina, filtra o arquivo do dia com `coleta/morning.jq` (só curadoria, títulos e links, sem o texto das matérias), compacta (gzip + base64) e dispara `.github/workflows/morning.yml`, que roda `coleta/morning.py` e grava `dados/morning.json`.
+
+## Mercado (`mercado.html`)
+
+Monitor de cotações no estilo da planilha de mercado da mesa. Os quadros (bolsa, juros futuros DI1, dólar e real, moedas, bolsas lá fora e commodities) e a fita do topo são widgets gratuitos do TradingView, carregados no navegador de quem abre a página: a B3 aparece com cerca de 15 minutos de atraso e nada é gravado no repositório. Selic meta, CDI, IPCA 12 meses e PTAX vêm da API pública do Banco Central (SGS e PTAX), também lidas no navegador. As tabelas de títulos públicos e de juros nos EUA reaproveitam `dados/curva.json` e `dados/curva_eua.json` (ver Curva de juros). Para trocar ou incluir ativos, edite as listas `GR` (quadros) e `TAPE` (fita) no script da página; nem todo símbolo é liberado nos widgets gratuitos (taxas de títulos de governo em tempo real e minério de ferro não são).
