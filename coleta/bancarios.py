@@ -123,6 +123,8 @@ def le_mes(z, diag, cnt=None):
                     sig[cn] += v
                     continue
                 if cnt is not None:
+                    if len(cnt['tp']) < 3 and not cnt.get('amostra' + n):
+                        cnt['amostra' + n] = 1; diag.append(f'amostra {n}: {dict(r)}')
                     cnt['tp'][(r.get('TP_APLIC'), r.get('TP_ATIVO'), TIPOS[t])] += v
                 ix, tx = indexador(r, cnt['ix'] if cnt is not None else collections.Counter())
                 ec = dig(r.get('CNPJ_EMISSOR') or r.get('CPF_CNPJ_EMISSOR'))
