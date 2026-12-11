@@ -60,7 +60,7 @@ def indexador(r, cnt):
     return 4, 0
 
 
-RAIZ = {'00000000': 'Banco do Brasil', '60872504': 'Itaú', '60701190': 'Itaú', '00360305': 'Caixa', '30306294': 'BTG Pactual',
+RAIZ = {'00000000': 'Banco do Brasil', '38486817': 'BDMG', '60872504': 'Itaú', '60701190': 'Itaú', '00360305': 'Caixa', '30306294': 'BTG Pactual',
         '60746948': 'Bradesco', '90400888': 'Santander', '37679449': 'Mercado Pago', '10664513': 'Agibank', '08357240': 'Carrefour (CSF)'}
 
 
