@@ -131,7 +131,7 @@ button.tema.fmt+button.tema{margin-left:8px}
   </div>
 
   <h2>Cotações <small>atraso de cerca de 15 minutos</small></h2>
-  <p class="sub">No celular, arraste o quadro para o lado para ver variação, máxima e mínima. Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
+  <p class="sub">Cada linha mostra o código, o nome, o último valor e a variação no dia em % e em pontos. Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
   <div class="mq" id="mq"></div>
 
   <h2>Títulos públicos <small id="d-br"></small></h2>
@@ -173,10 +173,11 @@ function tv(el,tipo,cfg){
   const s=document.createElement('script');s.src=`https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;s.async=true;s.type='text/javascript';
   s.textContent=JSON.stringify(Object.assign({colorTheme:tema(),isTransparent:true,locale:'br'},cfg));c.append(s);el.append(c)}
 const mq=$('#mq');
-mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${96+L.length*36}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
+mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${44+L.length*60}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
 function widgets(){
   tv($('#tape'),'ticker-tape',{symbols:TAPE.map(([p,t])=>({proName:p,title:t})),showSymbolLogo:false,displayMode:'adaptive'});
-  GR.forEach(([t,s,L],i)=>tv($('#tv'+i),'market-quotes',{width:'100%',height:'100%',showSymbolLogo:true,symbolsGroups:[{name:t,symbols:L.map(([n,d])=>({name:n,displayName:d}))}]}))}
+  // lista do market-overview sem gráfico: valor inteiro, variação % e absoluta, sem coluna cortada
+  GR.forEach(([t,s,L],i)=>tv($('#tv'+i),'market-overview',{width:'100%',height:'100%',showChart:false,showSymbolLogo:true,showFloatingTooltip:false,tabs:[{title:t,symbols:L.map(([n,d])=>({s:n,d}))}]}))}
 widgets();
 let ultTema=tema();new MutationObserver(()=>{if(tema()!==ultTema){ultTema=tema();widgets()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
