@@ -72,13 +72,20 @@ var mesma=/^(pedrorbraga110\.github\.io|localhost|127\.0\.0\.1)$/.test(location.
 var src=(mesma?'../radar-de-ofertas/':RADAR)+location.search+location.hash;
 var f=document.getElementById('radar'),d=document.documentElement,msg=document.getElementById('msg');
 document.querySelector('.tabs a.on').scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);
+/* Ajustes só dentro do CreditDash (o Radar do link do time não muda): título e margens iguais às demais abas, conteúdo na largura toda */
+var CSS='.wrap{max-width:none!important}'+
+  '.strip{padding-top:clamp(20px,3vw,34px)!important}'+
+  '.strip h1{font:700 clamp(30px,4vw,46px)/1.08 "Space Grotesk",Inter,sans-serif!important;margin:0 0 8px!important;color:#fff}'+
+  '@media(min-width:1000px){.strip,.ctl,main,.wrap.vol,.notes{padding-left:clamp(20px,2.6vw,44px)!important;padding-right:clamp(20px,2.6vw,44px)!important}}'+
+  '.card .top>span:last-child{flex:none;white-space:nowrap}';
 function doc(){try{return f.contentDocument}catch(e){return null}}
 function tema(){var x=doc();if(x&&x.documentElement)x.documentElement.dataset.theme=d.dataset.theme}
 new MutationObserver(tema).observe(d,{attributes:true,attributeFilter:['data-theme']});
 f.addEventListener('load',function(){
   msg.hidden=true;var x=doc();if(!x||!x.head)return;
   tema();
-  var s=x.createElement('style');s.textContent='.strip h1{display:none}.strip{padding-top:16px!important}';x.head.appendChild(s);
+  var s=x.createElement('style');s.textContent=CSS;x.head.appendChild(s);
+  var h=x.getElementById('ttl');if(h)h.textContent='Ofertas';
   /* links externos do Radar abrem em nova aba, não dentro do quadro */
   x.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h&&h.charAt(0)!=='#'&&!a.target)a.target='_blank'},true);
   /* guarda a visão e os filtros do Radar no endereço desta página (para compartilhar ou voltar) */
