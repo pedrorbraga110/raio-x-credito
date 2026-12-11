@@ -2,7 +2,7 @@ name: sonda-mercado
 on:
   push:
     branches: [claude/project-thread-0limq8]
-    paths: ['.github/workflows/sonda.yml', 'mercado.html', 'teste_tv.html']
+    paths: ['.github/workflows/sonda.yml', 'mercado.html']
 jobs:
   s:
     runs-on: ubuntu-latest
@@ -25,5 +25,5 @@ jobs:
           await p.screenshot({path:`shot-${n}.png`,fullPage:false});}
           await b.close()})();
           JS
-          PAGES='[[1440,1100,"teste","dark","teste_tv.html",""]]' node s.js
+          PAGES='[[1440,1100,"desk","light","mercado.html","#mq"],[1440,1100,"deskdark","dark","mercado.html","#mq"],[390,844,"cel","dark","mercado.html","#mq"]]' node s.js
           for f in shot-*.png; do echo "B64START $f"; base64 -w 0 $f; echo; echo "B64END"; done
