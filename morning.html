@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
+<title>CreditDash · Morning</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Morning do CreditDash: as notícias de crédito privado do dia selecionadas pelo clipping diário (macro, setores, empresas e documentos da CVM), com destaque, fontes e histórico dos últimos dias. Paleta marinho e ouro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: as três curvas lado a lado, hoje contra uma data passada, como a página de juros do caderno de mercado.
+   PICTURE: três curvas pequenas (pré, real, implícita) logo na primeira tela.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha, filtros numa linha, KPIs, fluxo, patrimônio, gestores, fundos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+:root{--px:max(5vw,16px)}@media(min-width:1000px){:root{--px:clamp(20px,2.6vw,44px)}}
+.band{padding:clamp(24px,4vw,56px) var(--px);max-width:1720px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:clamp(22px,3.5vw,40px) var(--px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+@media(max-width:600px){nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{padding:10px 12px;white-space:nowrap;flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;row-gap:2px;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+
+/* VOICE: mesa de crédito às 7h; direto, sem enfeite.
+   IDEA: a primeira página do jornal do dia, já filtrada para quem carrega crédito.
+   PICTURE: destaque no alto, quatro colunas de notícias curtas (macro, setores, empresas, CVM).
+   LAYOUT: faixa marinha, seletor de dia e busca, destaque, KPIs, seções em grade. */
+.ctl{gap:12px 18px}
+select{font:inherit;font-size:15px;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.nav2{display:flex;gap:6px}.nav2 button{min-width:44px;padding:6px 10px}
+.nav2 button:disabled{opacity:.4;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
+.dest{margin:18px 0 4px;padding:16px 20px;border-left:5px solid var(--gold);background:var(--soft);border-radius:0 10px 10px 0}
+.dest span{display:block;font:600 12px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.dest p{margin:0;font:500 clamp(18px,1.8vw,22px)/1.4 'Space Grotesk',Inter,sans-serif;text-wrap:pretty}
+.kpis b{font-size:clamp(20px,2.2vw,26px)}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 36px}
+@media(min-width:1500px){.grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 28px}}
+@media(max-width:900px){.grade{grid-template-columns:1fr}}
+.grade section h2{display:flex;align-items:baseline;gap:10px;margin:30px 0 4px;padding-bottom:8px;border-bottom:2px solid var(--navy)}
+:root[data-theme=dark] .grade section h2{border-bottom-color:var(--sky)}
+.grade section h2 small{font:500 13px Inter,sans-serif;color:var(--mut)}
+ol.it{list-style:none;margin:0;padding:0}
+ol.it li{padding:12px 0;border-bottom:1px solid var(--line)}
+ol.it li:last-child{border-bottom:0}
+.it .rot{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:3px;font:600 15px/1.3 'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+.it .rot .pill{font-family:Inter,sans-serif}
+.it p{margin:0;font-size:15px;line-height:1.5;text-wrap:pretty}
+.it .fx{margin-top:5px;font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.it .fx a{font-weight:600;text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
+.it .fx a:hover{border-bottom-color:var(--acc)}
+.it .fx time{white-space:nowrap}
+li.w{box-shadow:inset 3px 0 0 var(--gold);padding-left:12px!important}
+mark{background:color-mix(in srgb,var(--gold) 45%,transparent);color:inherit;border-radius:2px;padding:0 1px}
+.dia h3{font-size:18px;margin:34px 0 0;padding-bottom:6px;border-bottom:2px solid var(--gold)}
+.dia .sec{font:600 12px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.vazio{padding:16px 0;color:var(--mut);font-size:14px}
+@media(max-width:600px){.dest{padding:14px 14px}.it p{font-size:15px}}
+</style>
+<style>/* CreditDash: barra de marca comum a todas as visões */
+.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
+.brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+.brand .logo svg{width:30px;height:30px;flex:none}.brand .logo b{color:#F9C113;font-weight:700}
+.brand .tag{color:#8EB3DF;font-size:13px;letter-spacing:.02em;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+.brand~.hero,.brand~section>.hero:first-child{margin-top:0}
+.brand~.hero{padding-top:clamp(20px,3vw,34px)}
+.hero{box-shadow:0 0 0 100vmax #1F2F44;clip-path:inset(0 -100vmax)}.brand{background:#18263a;box-shadow:0 0 0 100vmax #18263a;clip-path:inset(0 -100vmax)}
+button.tema{margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:1px solid rgba(249,193,19,.55);background:transparent;color:#F9C113;font:600 13px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+button.tema:hover{background:rgba(249,193,19,.12)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:2px}
+button.tema svg{width:17px;height:17px}button.tema .tema-l{color:#fff}
+:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}
+.foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.foot b{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+@media(max-width:600px){.brand .tag{display:none}button.tema .tema-l{display:none}button.tema{width:40px;padding:0;justify-content:center}}
+button.tema.fmt+button.tema{margin-left:8px}
+:root[data-formato=desk] button.fmt .ico-pc,:root[data-formato=cel] button.fmt .ico-cel{display:none}
+:root[data-formato=cel]:not([data-estreito]){--px:16px}
+:root[data-formato=cel]:not([data-estreito]) .band{max-width:440px;box-shadow:0 0 0 1px var(--line)}
+@media print{button.tema{display:none}}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+</style></head>
+<body>
+<div class="band">
+  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
+  <div class="hero"><h1>Morning</h1>
+  <p id="sub">As notícias de crédito privado do dia, já selecionadas pelo clipping: macro, setores, empresas e documentos da CVM.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="curva.html">Curva</a><a href="#" class="on" aria-current="page">Morning</a></nav>
+
+  <div class="ctl">
+    <div class="seg"><label for="fdia" class="sm mut">Dia</label><select id="fdia"></select><span class="nav2"><button type="button" id="ant" aria-label="Dia anterior">‹</button><button type="button" id="prox" aria-label="Dia seguinte">›</button></span></div>
+    <input type="search" id="q" placeholder="Buscar empresa, setor ou tema" aria-label="Buscar nas notícias">
+  </div>
+  <div class="ctl">
+    <div class="seg" id="fsec"><span>Seção</span></div>
+    <div class="seg" id="fwl"></div>
+  </div>
+
+  <div id="corpo"><p class="empty">Carregando…</p></div>
+
+  <p class="note" id="note"></p>
+<footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Notícias: Valor, Estadão, O Globo, Folha, Brazil Journal, NeoFeed e RAD/CVM</span><span>Não é recomendação de investimento</span></footer>
+</div>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SEM=['dom','seg','ter','qua','qui','sex','sáb'];
+const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const dDia=s=>SEM[new Date(s+'T12:00:00Z').getUTCDay()]+', '+s.slice(8,10)+'/'+s.slice(5,7);
+const hora=(p,d)=>!p?'':(p.slice(0,10)===d?'':p.slice(8,10)+'/'+p.slice(5,7)+' ')+p.slice(11,16);
+const nf0=new Intl.NumberFormat('pt-BR');
+let D;
+try{D=(window.__MORNINGP__&&await window.__MORNINGP__)||await (await fetch('dados/morning.json',{cache:'no-cache'})).json()}catch(e){$('#corpo').innerHTML='<p class="empty">Não foi possível carregar o Morning.</p>';return}
+const DIAS=D.dias||[];if(!DIAS.length){$('#corpo').innerHTML='<p class="empty">Ainda não há clipping publicado.</p>';return}
+const SEC=[['macro','Macro','Economia, juros, câmbio e fiscal'],['setorial','Setorial','Setores acompanhados'],['empresas','Empresas','Emissores e companhias'],['cvm','CVM','Fatos relevantes, comunicados e atas']];
+let st={i:0,sec:'tudo',wl:false,q:''};
+try{const s=JSON.parse(localStorage.getItem('morning-v1')||'{}');if(s.sec)st.sec=s.sec;if(s.wl)st.wl=true}catch(e){}
+const h=location.hash.match(/^#(\d{4}-\d{2}-\d{2})$/);if(h){const j=DIAS.findIndex(x=>x.d===h[1]);if(j>=0)st.i=j}
+const salva=()=>{try{localStorage.setItem('morning-v1',JSON.stringify({sec:st.sec,wl:st.wl}))}catch(e){}};
+const sel=$('#fdia');sel.innerHTML=DIAS.map((x,j)=>`<option value="${j}">${dDia(x.d)}${j===0?' (mais recente)':''}</option>`).join('');
+sel.onchange=()=>{st.i=+sel.value;vai()};
+$('#ant').onclick=()=>{if(st.i<DIAS.length-1){st.i++;vai()}};$('#prox').onclick=()=>{if(st.i>0){st.i--;vai()}};
+function vai(){sel.value=st.i;history.replaceState(null,'',st.i?'#'+DIAS[st.i].d:location.pathname+location.search);desenha()}
+const chips=(el,opts,fn)=>{const bs=opts.map(([v,t,on])=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.setAttribute('aria-pressed',on());b.onclick=()=>{fn(v);bs.forEach((x,k)=>x.setAttribute('aria-pressed',opts[k][2]()));salva();desenha()};el.append(b);return b})};
+chips($('#fsec'),[['tudo','Tudo',()=>st.sec==='tudo'],...SEC.map(([k,t])=>[k,t,()=>st.sec===k])],v=>st.sec=v);
+chips($('#fwl'),[[1,'📌 Só watchlist',()=>st.wl]],()=>st.wl=!st.wl);
+let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim();desenha()},120)};
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function marca(t){t=esc(t);if(!st.q)return t;const n=norm(st.q);if(!n)return t;const src=norm(t);let out='',k=0,i;while((i=src.indexOf(n,k))>=0){out+=t.slice(k,i)+'<mark>'+t.slice(i,i+n.length)+'</mark>';k=i+n.length}return out+t.slice(k)}
+const texto=(it,k)=>[it.e,it.s,it.r,it.rs,it.a,...(it.f||[]).map(f=>f.t+' '+f.f)].join(' ');
+function filtra(x,k){let L=x[k]||[];if(st.wl)L=L.filter(it=>it.w);if(st.q){const n=norm(st.q);L=L.filter(it=>norm(texto(it,k)).includes(n))}return L}
+function item(it,k,d){
+  const rot=k==='setorial'?it.s:k==='empresas'||k==='cvm'?it.e:'';
+  const pills=(k==='cvm'&&it.tipo?`<span class="pill">${esc(it.tipo)}</span>`:'')+(it.w?`<span class="pill g" title="Emissor da watchlist${typeof it.w==='string'?': '+esc(it.w):''}">📌 watchlist</span>`:'');
+  let fx='';
+  if(k==='cvm'){fx=(it.l?`<a href="${esc(it.l)}" target="_blank" rel="noopener">Documento na CVM</a>`:'')+(it.p?`<time>${hora(it.p,'')}</time>`:'')+(it.rs&&norm(it.rs)!==norm(it.e)?`<span>${marca(it.rs)}</span>`:'')}
+  else{const F=it.f||[];fx=F.map(f=>`<a href="${esc(f.l)}" target="_blank" rel="noopener" title="${esc(f.t)}">${esc(f.f)}</a>`).join('')+(F.length&&F[0].p?`<time>${hora(F[0].p,'')}</time>`:'')}
+  return `<li class="${it.w?'w':''}">${rot||pills?`<div class="rot">${rot?`<span>${marca(rot)}</span>`:''}${pills}</div>`:''}<p>${marca(it.r)}</p>${fx?`<div class="fx">${fx}</div>`:''}</li>`}
+function secoes(x,ks,cab){return ks.map(([k,t,sub])=>{const L=filtra(x,k);if(cab==='busca'&&!L.length)return'';
+  return `<section><h2>${t}<small>${L.length?L.length+(L.length>1?' itens':' item'):''}</small></h2>${L.length?`<ol class="it">${L.map(it=>item(it,k,x.d)).join('')}</ol>`:`<p class="vazio">${st.wl||st.q?'Nada com esse filtro.':'Nada selecionado nesta seção.'}</p>`}</section>`}).join('')}
+function desenha(){
+  const ks=st.sec==='tudo'?SEC:SEC.filter(s=>s[0]===st.sec);
+  $('#ant').disabled=st.i>=DIAS.length-1;$('#prox').disabled=st.i<=0;
+  if(st.q){ // busca em todos os dias
+    let out='',tot=0;for(const x of DIAS){const s=secoes(x,ks,'busca');if(!s)continue;tot+=ks.reduce((a,[k])=>a+filtra(x,k).length,0);out+=`<div class="dia"><h3>${dDia(x.d)}</h3><div class="grade">${s}</div></div>`}
+    $('#sub').textContent=`Busca por “${st.q}” nos ${DIAS.length} dias guardados: ${tot} ${tot===1?'item':'itens'}.`;
+    $('#corpo').innerHTML=out||'<p class="empty">Nenhuma notícia encontrada nos dias guardados.</p>';return}
+  const x=DIAS[st.i];
+  $('#sub').textContent=`Clipping de crédito privado de ${dDia(x.d)}: o que saiu desde o fim da tarde do dia útil anterior, selecionado e resumido.`;
+  const nS=x.macro.length+x.setorial.length+x.empresas.length,emp=new Set([...x.empresas.map(i=>i.e),...x.cvm.map(i=>i.e)]).size,nw=['macro','setorial','empresas','cvm'].reduce((a,k)=>a+x[k].filter(i=>i.w).length,0);
+  const k=[[nf0.format(nS),nS===1?'notícia selecionada':'notícias selecionadas'],[nf0.format(x.cvm.length),x.cvm.length===1?'documento da CVM':'documentos da CVM'],[nf0.format(emp),emp===1?'empresa citada':'empresas citadas'],[nf0.format(nw),nw===1?'item da watchlist':'itens da watchlist']];
+  if(x.n&&x.n[0]!=null)k.push([nf0.format(x.n[0]),`notícias lidas${x.n[1]!=null?' e '+nf0.format(x.n[1])+' docs CVM':''}`]);
+  $('#corpo').innerHTML=(x.destaque?`<div class="dest"><span>Destaque do dia</span><p>${esc(x.destaque)}</p></div>`:'')+
+    `<div class="kpis">${k.map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join('')}</div>`+
+    `<div class="grade">${secoes(x,ks)}</div>`}
+$('#note').innerHTML=`Fonte: clipping diário de crédito privado, que lê as notícias de Valor, Estadão, O Globo, Folha, Brazil Journal e NeoFeed e os documentos do RAD da CVM (fatos relevantes, e comunicados e atas que falam de dívida ou M&amp;A), publicados desde as 18h do dia útil anterior. Um modelo de linguagem seleciona e resume os itens e junta a mesma história de jornais diferentes. Os resumos são do clipping; o texto das matérias fica nos jornais (alguns têm paywall). 📌 marca emissor da watchlist. Atualiza sozinho nos dias úteis, por volta das 6h30. Guarda os últimos 120 dias.`;
+desenha();
+document.querySelector('.tabs a.on')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);
+})();
+</script>
+<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
+<script>(function(){var b=document.getElementById('formato'),d=document.documentElement,n=!!d.dataset.estreito,K='raiox-formato';
+function regras(f){for(var s of document.styleSheets){var rs;try{rs=s.cssRules}catch(e){continue}for(var r of rs){if(!(r instanceof CSSMediaRule))continue;if(r._o==null)r._o=r.media.mediaText;var o=r._o,v=o;if(f==='cel'&&!n){if(/max-width/.test(o))v='all';else if(/min-width/.test(o))v='not all'}if(r.media.mediaText!==v)r.media.mediaText=v}}}
+function aplica(f){d.dataset.formato=f;if(n){var m=document.querySelector('meta[name=viewport]');m.setAttribute('content',f==='desk'?'width=1280':'width=device-width, initial-scale=1')}else regras(f);var t=f==='desk'?'Mudar para formato celular':'Mudar para formato computador';b.title=t;b.setAttribute('aria-label',t);b.querySelector('.tema-l').textContent=f==='desk'?'Celular':'Computador';dispatchEvent(new Event('resize'))}
+b.addEventListener('click',function(){var f=d.dataset.formato==='desk'?'cel':'desk';try{localStorage.setItem(K,f)}catch(e){}aplica(f)});aplica(d.dataset.formato)})()</script>
+</body>
+</html>
