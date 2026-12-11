@@ -295,6 +295,27 @@ if DB:
         if b.get('est') is None and d.get('est') is not None: b['est'] = round(d['est'] * 1e6, 2); b['estbbi'] = True
         if not b.get('gar') and d.get('gar'): b['gar'] = d['gar']
     print('setor BBI:', dict(nst), 'base BBI:', len(DB))
+# ---- correções de setor (revisão do Pedro, 11/12): ajustes por emissor e regras por nome para quem ficou genérico
+AJ = {}
+fa = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'setores_ajustes.csv')
+if os.path.exists(fa):
+    for r in csv.DictReader(open(fa, encoding='utf-8'), delimiter=';'): AJ[r['Emissor'].strip()] = r['Setor'].strip()
+REGRAS = [(r'securitiz', 'Financeiro'), (r'institui[cç][aã]o de pagamento|\bbank\b|banco|leasing|agibank', 'Financeiro'),
+    (r'saneamento|[áa]guas d|ambiental alagoas', 'Saneamento'), (r'usina|a[çc][uú]car|[áa]lcool|bioenerg|agroind', 'Agronegócios'),
+    (r'rodovi|via brasil|via raposo|vi[aá]ria|log[ií]stic|via[çc][aã]o|linhas a[ée]reas', 'Transporte e Logística'),
+    (r'ultragaz|g[áa]s natural|petr[óo]leo', 'Petróleo e Gás'),
+    (r'energ|e[óo]lic|solar|transmiss|gera[çc][aã]o|ventos|wind|\bute\b|termo|hidrel|\bpch\b|genco|helexia|thopen|urbeluz', 'Energia Elétrica'),
+    (r'telecom|fibra|tower|torre|winity', 'TI e Telecomunica\u00e7\u00f5es'), (r'ambiental', 'Ambiental'), (r'shopping', 'Adm Shopping Centers'),
+    (r'col[ée]gio|educa', 'Educacional'), (r'parque|resort|marina|arena|est[áa]dio', 'Lazer'), (r've[íi]culos|automotiva|confec|vulcabras', 'Comércio Varejista')]
+naj = collections.Counter()
+for b in B.values():
+    if b['n'] in AJ:
+        if b.get('st') != AJ[b['n']]: b['stbbi'] = b.get('st'); b['st'] = AJ[b['n']]; naj['ajuste'] += 1
+    elif b.get('st') in (None, 'Outros', 'Empr. e Part.'):
+        t = unicodedata.normalize('NFC', (b['n'] + ' ' + (b.get('rs') or '')).lower())
+        for rx, st in REGRAS:
+            if re.search(rx, t): b['stbbi'] = b.get('st'); b['st'] = st; naj['regra'] += 1; break
+print('setor ajustado:', dict(naj))
 meta = dict(vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
