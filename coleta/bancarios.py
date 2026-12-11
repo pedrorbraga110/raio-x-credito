@@ -18,23 +18,23 @@ OUT, HIST, DIAG = 'dados/bancarios.json', 'dados/bancarios_hist.json.gz', 'dados
 INICIO = 202501
 MIN = 0.1  # posições abaixo de R$ 100 mil nos dois meses entram somadas por banco e tipo
 dig, sa = fx.dig, fx.sem_acento
-TIPOS = ['LF', 'LF subordinada', 'CDB/RDB', 'DPGE', 'LCI/LCA', 'Outros']
-IXS = ['% CDI', 'CDI+', 'IPCA+', 'Pré', 'Outro']
+TIPOS = ['LF', 'LF subordinada', 'CDB/RDB', 'DPGE', 'LCI/LCA', 'Outros']  # a CVM não separa LF subordinada da sênior no TP_ATIVO (fica vazia)
+IXS = ['% CDI', 'CDI+', 'IPCA+', 'Pré', 'Outro ou não informado']
 
 
 def tipo(aplic, ativo):
     a, p = sa(ativo), sa(aplic)
+    if re.match(r'LCI|LCA|LIG\b', a):
+        return 4
+    if not p.startswith('DEPOSITOS A PRAZO'):  # fora do bloco 5 (ex.: certificado de depósito de ações)
+        return None
     if a.startswith('LETRA FINANCEIRA') or re.match(r'LF\b|LFS', a):
         return 1 if re.search(r'SUBORD|\bLFS|NIVEL|PERPET|COMPLEMENTAR', a) else 0
-    if re.match(r'CDB|RDB|CERTIFICADO DE DEPOSITO|RECIBO DE DEPOSITO', a):
+    if re.match(r'CDB|RDB', a):
         return 2
     if 'DPGE' in a or 'GARANTIA ESPECIAL' in a:
         return 3
-    if re.match(r'LCI|LCA|LIG|LETRA DE CREDITO|LETRA IMOBILIARIA', a):
-        return 4
-    if p.startswith('DEPOSITOS A PRAZO'):
-        return 5
-    return None
+    return 5
 
 
 def num(s):
@@ -48,23 +48,30 @@ def indexador(r, cnt):
     ds = sa(r.get('DS_INDEXADOR_POSFX') or r.get('CD_INDEXADOR_POSFX') or '')
     pi, cp, pre = num(r.get('PR_INDEXADOR_POSFX')), num(r.get('PR_CUPOM_POSFX')), num(r.get('PR_TAXA_PREFX'))
     cnt[(ds, 'pi>0' if pi else '', 'cp>0' if cp else '', 'pre>0' if pre else '')] += 1
+    ok = lambda t, a, b: t if a <= t <= b else 0  # taxa fora da faixa plausível não entra na média
     if 'IPCA' in ds or 'IPC-A' in ds:
-        return 2, cp
+        return 2, ok(cp, 0.01, 25)
     if 'DI' in ds or 'SELIC' in ds:
         if cp and (not pi or abs(pi - 100) < 1e-6):
-            return 1, cp
-        return 0, pi or 100
-    if not ds and pre:
-        return 3, pre
-    if ds:
-        return 4, cp or pi
+            return 1, ok(cp, 0.01, 10)
+        return 0, ok(pi or 100, 50, 250)
+    if 'PREFIX' in ds or (not ds and pre):
+        return 3, ok(pre or cp, 1, 40)
     return 4, 0
 
 
+RAIZ = {'00000000': 'Banco do Brasil', '60872504': 'Itaú', '60701190': 'Itaú', '00360305': 'Caixa', '30306294': 'BTG Pactual',
+        '60746948': 'Bradesco', '90400888': 'Santander', '37679449': 'Mercado Pago', '10664513': 'Agibank', '08357240': 'Carrefour (CSF)'}
+
+
 def banco_nome(nm):
-    s = sa(nm)
+    s = re.sub(r'\bBCO\b', 'BANCO', sa(nm))
     for k, v in [('ITAU', 'Itaú'), ('BRADESCO', 'Bradesco'), ('SANTANDER', 'Santander'), ('BANCO DO BRASIL', 'Banco do Brasil'),
-                 ('CAIXA ECONOMICA', 'Caixa'), ('BTG PACTUAL', 'BTG Pactual'), ('SAFRA', 'Safra'), ('BANCO XP', 'XP'), ('XP INVEST', 'XP'),
+                 ('CAIXA ECONOMICA', 'Caixa'), ('BTG PACTU', 'BTG Pactual'), ('AGIPLAN', 'Agibank'), ('MERCADO CREDITO', 'Mercado Pago'), ('MERCADO PAGO', 'Mercado Pago'),
+                 ('RCI BRASIL', 'RCI (Renault)'), ('STONE', 'Stone'), ('PARANA BANCO', 'Paraná Banco'), ('FIDIS', 'Fidis (Stellantis)'),
+                 ('BR PARTNERS', 'BR Partners'), ('SCOTIABANK', 'Scotiabank'), ('DEUTSCHE', 'Deutsche Bank'), ('HAITONG', 'Haitong'),
+                 ('GOLDMAN', 'Goldman Sachs'), ('YAMAHA', 'Yamaha'), ('TRATON', 'Traton'), ('CCB BRASIL', 'CCB Brasil'),
+                 ('CONCORDIA', 'Concórdia'), ('BANCO CSF', 'Carrefour (CSF)'), ('ITAU', 'Itaú'), ('SAFRA', 'Safra'), ('BANCO XP', 'XP'), ('XP INVEST', 'XP'),
                  ('BANCO VOTORANTIM', 'BV'), ('BANCO BV', 'BV'), ('DAYCOVAL', 'Daycoval'), ('ABC BRASIL', 'ABC Brasil'), ('ABC-BRASIL', 'ABC Brasil'),
                  ('PINE', 'Pine'), ('BMG', 'BMG'), ('BANCO INTER', 'Inter'), ('BANCO PAN', 'Pan'), ('SOFISA', 'Sofisa'),
                  ('MERCANTIL DO BRASIL', 'Mercantil'), ('BRB', 'BRB'), ('BANCO DE BRASILIA', 'BRB'), ('BANRISUL', 'Banrisul'),
@@ -94,12 +101,16 @@ def banco_nome(nm):
             return v
     s = re.sub(r'\b(S\.?\s?/?A\.?|SA|LTDA\.?|MULTIPLO|COMERCIAL|DE INVESTIMENTO|CREDITO FINANCIAMENTO E INVESTIMENTO|SOCIEDADE)\b', ' ', s)
     s = re.sub(r'^BANCO\s+', '', re.sub(r'\s+', ' ', s).strip(' -.,'))
-    return ' '.join(w.capitalize() if len(w) > 3 else w for w in s.split()) or (nm or '').title()
+    w = s.split()
+    while len(w) > 1 and w[-1].strip('.,') in {'S', 'D', 'DO', 'DE', 'DA', 'E', 'IN', 'BAN', 'BANC', 'BANCO', 'BRAS', 'BRASI', 'FINAN', 'SO', 'CR'}:
+        w.pop()
+    low = {'DO', 'DE', 'DA', 'DOS', 'DAS', 'E'}
+    return ' '.join(x.lower() if x in low and i else x.capitalize() if len(x) > 3 else x for i, x in enumerate(w)) or (nm or '').title()
 
 
 def le_mes(z, diag, cnt=None):
     """{(fundo, raiz emissor, tipo, ix, ano venc): [valor, qtd, soma taxa*valor]}, nomes, PL, sigiloso, nome do emissor."""
-    pos = collections.defaultdict(lambda: [0.0, 0.0, 0.0])
+    pos = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0.0])
     nome, pl, sig, emn = {}, {}, collections.Counter(), collections.defaultdict(collections.Counter)
     for n in z.namelist():
         if not n.endswith('.csv'):
@@ -135,7 +146,9 @@ def le_mes(z, diag, cnt=None):
                 dv = re.sub(r'\D', '', (r.get('DT_VENC') or '').strip()[:7])
                 ano = int(dv) if len(dv) == 6 else 0  # aaaamm do vencimento
                 p = pos[(cn, raiz, t, ix, ano)]
-                p[0] += v; p[1] += num(r.get('QT_POS_FINAL')); p[2] += tx * v
+                p[0] += v; p[1] += num(r.get('QT_POS_FINAL'))
+                if tx:
+                    p[2] += tx * v; p[3] += v
     return pos, nome, pl, sig, emn
 
 
@@ -186,24 +199,31 @@ def main():
     ant = ok[ok.index(ref) - 1] if ok.index(ref) > 0 else None
     diag.append(f'referência {ref}, anterior {ant}')
     # nomes dos bancos (nome mais frequente por raiz de CNPJ, depois nome comercial)
-    BN = {r: banco_nome(max(c, key=c.get)) if c else r for r, c in hist['bn'].items()}
+    BN = {r: RAIZ.get(r) or (banco_nome(max(c, key=c.get)) if c else 'Emissor não informado') for r, c in hist['bn'].items()}
+    for r in list(hist['bn']):
+        if r.startswith('N:SEM'):
+            BN[r] = 'Emissor não informado'
     G = gestores(diag)
     pr, nr, plr, sr = det[ref]
     pa, na = (det[ant][0], det[ant][1]) if ant else ({}, {})
     bancos, bidx, fundos, fidx, gl, gidx, P = [], {}, [], {}, [], {}, []
-    def bi(raiz):
-        if raiz not in bidx:
-            bidx[raiz] = len(bancos); bancos.append([BN.get(raiz, raiz), raiz if not raiz.startswith('N:') else ''])
-        return bidx[raiz]
-    peq = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0])
+    def bi(raiz):  # bancos com o mesmo nome comercial (ex.: Itaú Unibanco e Itaú Holding) viram um só
+        nm = BN.get(raiz, raiz)
+        if nm not in bidx:
+            bidx[nm] = len(bancos); bancos.append([nm, ''])
+        b = bancos[bidx[nm]]
+        if not raiz.startswith('N:') and raiz not in b[1].split(','):
+            b[1] = ','.join(x for x in (b[1], raiz) if x)
+        return bidx[nm]
+    peq = collections.defaultdict(lambda: [0.0, 0.0, 0.0, 0, 0.0])
     for k in sorted(set(pr) | set(pa)):
         cn, raiz, t, ix, ano = k
-        a, b = pr.get(k, [0, 0, 0]), pa.get(k, [0, 0, 0])
+        a, b = pr.get(k, [0, 0, 0, 0]), pa.get(k, [0, 0, 0, 0])
         if abs(a[0]) < 0.0005 and abs(b[0]) < 0.0005:
             continue
-        tx = round(a[2] / a[0], 2) if a[0] > 0 else (round(b[2] / b[0], 2) if b[0] > 0 else 0)
+        tx = round(a[2] / a[3], 2) if a[3] > 0 else (round(b[2] / b[3], 2) if b[3] > 0 else 0)
         if a[0] < MIN and b[0] < MIN:
-            q = peq[(raiz, t, ix, ano)]; q[0] += a[0]; q[1] += b[0]; q[2] += a[2]; q[3] += 1
+            q = peq[(raiz, t, ix, ano)]; q[0] += a[0]; q[1] += b[0]; q[2] += a[2]; q[3] += 1; q[4] += a[3]
             continue
         if cn not in fidx:
             gn = G.get(cn) or 'Gestor não informado'
@@ -212,8 +232,8 @@ def main():
             fidx[cn] = len(fundos)
             fundos.append([fx.nome_fundo(nr.get(cn) or na.get(cn) or cn), gidx[gn], cn, round(plr.get(cn, 0), 2), round(sr.get(cn, 0), 2)])
         P.append([bi(raiz), t, ix, ano, fidx[cn], round(a[0], 4), round(b[0], 4), tx])
-    for (raiz, t, ix, ano), (x, y, s, n) in peq.items():
-        P.append([bi(raiz), t, ix, ano, -1, round(x, 4), round(y, 4), round(s / x, 2) if x > 0 else 0, n])
+    for (raiz, t, ix, ano), (x, y, s, n, w) in peq.items():
+        P.append([bi(raiz), t, ix, ano, -1, round(x, 4), round(y, 4), round(s / w, 2) if w > 0 else 0, n])
     # série mensal
     meses = sorted(hist['m'])
     S = []
