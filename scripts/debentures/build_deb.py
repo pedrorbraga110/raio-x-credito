@@ -132,7 +132,7 @@ def ntnb_ref(trade_d, ref_venc, dur_du):
 # ---- preços (base)
 P = {}
 for f in sorted(glob.glob(os.path.join(ent, '*.xlsx'))):
-    if os.path.basename(f).lower().startswith('ntnb'): continue
+    if os.path.basename(f).lower().startswith(('ntnb', 'rating')): continue
     ws = openpyxl.load_workbook(f, read_only=True)['Dados']; rows = list(ws.iter_rows(values_only=True)); H = rows[0]
     for r in rows[1:]:
         r = dict(zip(H, r)); P[(r['Código'], r['Data de referência'])] = r
@@ -154,6 +154,7 @@ for (c, d), r in P.items():
 # ---- negócios
 N = {}
 for f in sorted(glob.glob(os.path.join(ent, '*.csv'))):
+    if os.path.basename(f).lower().startswith(('ntnb', 'rating')): continue
     L = open(f, encoding='utf-8-sig').read().splitlines()
     i = [k for k, l in enumerate(L) if l.startswith('Instrumento financeiro;') or ';Instrumento financeiro;' in l][0]  # alguns arquivos trazem 'Data negócio' na 1ª coluna
     R = list(csv.reader(L[i:], delimiter=';')); h = R[0]
@@ -198,6 +199,102 @@ for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência d
         b['hs'] = [[d, sx(x, pdate(d))] for d, x in b['h'] if v in NB.get(pdate(d), {})]
         cur = NB.get(pdate(d1), {})
         if v in cur and b.get('imin') is not None: b['smin'], b['smax'] = sx(b['imin'], pdate(d1)), sx(b['imax'], pdate(d1))
+# ---- ratings (planilha que o Pedro sobe: entrada/rating*.xlsx|csv; código IF ou CNPJ + uma coluna de rating por agência)
+MOODY = {'aaa': 'AAA', 'aa1': 'AA+', 'aa2': 'AA', 'aa3': 'AA-', 'a1': 'A+', 'a2': 'A', 'a3': 'A-', 'baa1': 'BBB+', 'baa2': 'BBB', 'baa3': 'BBB-',
+         'ba1': 'BB+', 'ba2': 'BB', 'ba3': 'BB-', 'b1': 'B+', 'b2': 'B', 'b3': 'B-', 'caa1': 'CCC+', 'caa2': 'CCC', 'caa3': 'CCC-', 'ca': 'CC', 'c': 'C'}
+ESC = ['AAA', 'AA+', 'AA', 'AA-', 'A+', 'A', 'A-', 'BBB+', 'BBB', 'BBB-', 'BB+', 'BB', 'BB-', 'B+', 'B', 'B-', 'CCC+', 'CCC', 'CCC-', 'CC', 'C', 'RD', 'SD', 'D']
+def rnorm(v):  # 'brAA+', 'AA+(bra)', 'AA+.br', 'Aa1.br', 'AA+ (exp)' -> 'AA+'
+    t = re.sub(r'^\(P\)|\(.*?\)|\.br\b|^br|\bbr\b|\s|\*|-?(sf|exp|p|pre)$', '', str(v or '').strip(), flags=re.I)
+    if not t: return None
+    if t.lower() in MOODY and (re.search(r'\d', t) or t in ('Aaa', 'Ca')): return MOODY[t.lower()]
+    t = t.upper()
+    return t if t in ESC else None
+RT = {}; RT_CNPJ = {}
+def rdate(v):
+    if hasattr(v, 'year'): return v.strftime('%Y-%m-%d')
+    m = re.match(r'(?:(\d{1,2})/)?(\d{1,2})/(\d{4})', str(v or '').strip())
+    return f'{m.group(3)}-{int(m.group(2)):02d}-{int(m.group(1) or 1):02d}' if m else ''
+RTRX = re.compile(r'rating|fitch|moody|s&p|standard', re.I)
+def rt_tables(f):  # devolve (linhas, índice do cabeçalho) de cada aba com código/CNPJ + coluna de rating
+    if f.endswith('.csv'):
+        txt = open(f, encoding='utf-8-sig', errors='replace').read(); dl = ';' if txt.count(';') > txt.count(',') else ','
+        sheets = [list(csv.reader(txt.splitlines(), delimiter=dl))]
+    else:
+        wb = openpyxl.load_workbook(f, read_only=True, data_only=True)
+        wss = [ws for ws in wb.worksheets if re.fullmatch(r'ratings?', ws.title.strip(), re.I)] or wb.worksheets  # planilha do BBI: só a aba "Ratings"
+        sheets = [[list(r) for r in ws.iter_rows(values_only=True)] for ws in wss]
+    for rows in sheets:
+        for hi, r in enumerate(rows[:30]):
+            H = [str(x or '').strip() for x in r]
+            if any(RTRX.search(h) for h in H) and any(re.search(r'c[oó]digo|ticker|cnpj', h, re.I) for h in H):
+                yield rows, hi; break
+        else: continue
+        if len(sheets) > 1: break
+for f in sorted(glob.glob(os.path.join(ent, 'rating*.xlsx')) + glob.glob(os.path.join(ent, 'rating*.xlsm')) + glob.glob(os.path.join(ent, 'rating*.csv'))):
+    for rows, hi in rt_tables(f):
+        H = [str(x or '').strip() for x in rows[hi]]
+        ic = next((i for i, h in enumerate(H) if re.search(r'c[oó]digo|ticker', h, re.I) and not re.search(r'cnpj', h, re.I)), None)
+        ij = next((i for i, h in enumerate(H) if re.search(r'cnpj', h, re.I)), None)
+        ia = next((i for i, h in enumerate(H) if re.search(r'ag[eê]ncia', h, re.I)), None)
+        idt = next((i for i, h in enumerate(H) if re.fullmatch(r'data', h, re.I)), None)
+        IR = [i for i, h in enumerate(H) if RTRX.search(h) and not re.search(r'ag[eê]ncia|data|perspectiva|outlook|gen[eé]rica|universal|equivalente', h, re.I)]
+        for r in rows[hi + 1:]:
+            r = list(r) + [None] * (len(H) + 2)
+            for i in IR:
+                nt = rnorm(r[i])
+                if not nt: continue
+                ag = (str(r[ia]).strip() if ia is not None and r[ia] else re.sub(r'(?i)rating\s*', '', H[i]).strip()) or 'Rating'
+                dt = rdate(r[idt]) if idt is not None else rdate(r[i + 1])
+                e = (ag, nt, str(r[i]).strip(), dt)
+                if ic is not None and r[ic]: RT.setdefault(str(r[ic]).strip().upper(), []).append(e)
+                elif ij is not None and r[ij]: RT_CNPJ.setdefault(re.sub(r'\D', '', str(r[ij])).zfill(14), []).append(e)
+nrt = 0
+for b in B.values():
+    L = RT.get(b['c'], []) + RT_CNPJ.get(re.sub(r'\D', '', (b.get('s') or {}).get('cnpj') or '').zfill(14), [])
+    if not L: continue
+    K = {}
+    for x in L:  # por agência fica só a nota mais recente
+        if x[0] not in K or x[3] > K[x[0]][3]: K[x[0]] = x
+    L = list(K.values())
+    # regra: o rating mais recente entre as agências; sem data, o pior
+    b['rt'] = max(L, key=lambda x: (x[3], -ESC.index(x[1])))[1] if any(x[3] for x in L) else max((x[1] for x in L), key=ESC.index)
+    b['rtx'] = ' · '.join(f'{a} {raw}' + (f' ({d[8:10]}/{d[5:7]}/{d[:4]})' if d else '') for a, _, raw, d in L); b['rtf'] = 'papel' if RT.get(b['c']) else 'emissor'; nrt += 1
+print('ratings:', nrt, 'séries com rating')
+# ---- base do BBI (aba "database" da planilha de ratings): setor padronizado e complementos de cadastro
+DB = {}
+for f in sorted(glob.glob(os.path.join(ent, 'rating*.xlsx')) + glob.glob(os.path.join(ent, 'rating*.xlsm'))):
+    wb = openpyxl.load_workbook(f, read_only=True, data_only=True)
+    ws = next((w for w in wb.worksheets if w.title.strip().lower() == 'database'), None)
+    if ws is None: continue
+    rows = list(ws.iter_rows(values_only=True))
+    hi = next(i for i, r in enumerate(rows[:10]) if any(str(x or '').strip() == 'Código do Ativo' for x in r))
+    H = [re.sub(r'\s+', ' ', str(x or '')).strip() for x in rows[hi]]
+    col = lambda pat: next((i for i, h in enumerate(H) if re.search(pat, h, re.I)), None)
+    ic, ist, iga, iest, iem, ilei, iaf = col(r'^C[oó]digo do Ativo'), col(r'^Setor'), col(r'^Garantia'), col(r'^Estoque'), col(r'^Emiss[aã]o \(R\$'), col(r'^Lei 12'), col(r'^Agente Fiduci')
+    for r in rows[hi + 1:]:
+        if not r[ic]: continue
+        v = lambda i: (None if i is None or r[i] in (None, '', '-', ' -') or str(r[i]).startswith('#') else r[i])
+        DB[str(r[ic]).strip().upper()] = dict(st=v(ist) and str(v(ist)).strip(), gar=v(iga) and re.sub(r'\s+', ' ', str(v(iga))).strip(),
+            est=num(v(iest)), em=num(v(iem)), lei=v(ilei), af=v(iaf))
+if DB:
+    cnpj = lambda b: re.sub(r'\D', '', (b.get('s') or {}).get('cnpj') or '')[:8]
+    by_em, by_st = collections.defaultdict(collections.Counter), collections.defaultdict(collections.Counter)
+    for b in B.values():
+        d = DB.get(b['c'])
+        if d and d['st']:
+            if cnpj(b): by_em[cnpj(b)][d['st']] += 1
+            by_st[b.get('st')][d['st']] += 1
+    nst = collections.Counter()
+    for b in B.values():
+        d = DB.get(b['c']) or {}
+        b['sub'] = b.get('st')  # setor detalhado do cadastro CVM fica como subsetor
+        if d.get('st'): b['st'] = d['st']; nst['papel'] += 1
+        elif cnpj(b) and by_em.get(cnpj(b)): b['st'] = by_em[cnpj(b)].most_common(1)[0][0]; nst['emissor'] += 1
+        elif b.get('sub') and by_st.get(b['sub']): b['st'] = by_st[b['sub']].most_common(1)[0][0]; nst['de-para'] += 1
+        else: b['st'] = None
+        if b.get('est') is None and d.get('est') is not None: b['est'] = round(d['est'] * 1e6, 2); b['estbbi'] = True
+        if not b.get('gar') and d.get('gar'): b['gar'] = d['gar']
+    print('setor BBI:', dict(nst), 'base BBI:', len(DB))
 meta = dict(vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
