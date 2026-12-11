@@ -95,6 +95,7 @@ button.tema.fmt+button.tema{margin-left:8px}
 :root[data-formato=cel]:not([data-estreito]) .band{max-width:440px;box-shadow:0 0 0 1px var(--line)}
 @media print{button.tema{display:none}}
 @media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:280px}
 .mix{display:flex;width:120px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft);margin-left:auto}.mix i{display:block;height:100%}
 </style></head>
 <body>
@@ -105,17 +106,16 @@ button.tema.fmt+button.tema{margin-left:8px}
   <nav class="tabs" aria-label="Visões"><a href="morning.html">Morning</a><a href="curva.html">Curva</a><a href="ofertas.html">Ofertas</a><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="mercado.html">Mercado</a><a href="#" class="on" aria-current="page">Ativos bancários</a></nav>
   <div class="ctl">
     <div class="seg" id="fvis"><span>Ver por</span></div>
-    <input type="search" id="q" placeholder="Banco, gestor ou fundo" aria-label="Buscar banco, gestor ou fundo">
+    <input type="search" id="q" placeholder="Asset, banco ou fundo" aria-label="Buscar asset, banco ou fundo">
   </div>
   <div class="ctl">
+    <label class="seg"><span>Banco</span><select id="fba" aria-label="Filtrar por banco emissor"><option value="">Todos os bancos</option></select></label>
     <div class="seg" id="ftp"><span>Tipo</span></div>
     <div class="seg" id="fix"><span>Indexador</span></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <p class="mut sm" id="kref"></p>
-  <h3 class="fh" id="evt">Estoque nos fundos por tipo (R$ bi)</h3>
-  <div class="fig" id="evo"></div><div class="lgd" id="evl"></div>
-  <div class="scroll" style="margin-top:22px"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <div class="scroll" style="margin-top:14px"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
   <button class="more" id="more" hidden>Mostrar mais</button>
   <div id="ficha"></div>
   <p class="note" id="note"></p>
@@ -140,17 +140,20 @@ const ref=D.ref,refM=Math.floor(ref/100)*12+ref%100-1;
 const prazo=v=>v?(Math.floor(v/100)*12+v%100-1-refM)/12:null;
 const FAIXAS=['Até 1 ano','1 a 2 anos','2 a 3 anos','3 a 5 anos','Acima de 5 anos','Sem data'];
 const faixa=v=>{const a=prazo(v);return a==null?5:a<=1?0:a<=2?1:a<=3?2:a<=5?3:4};
-const st={vis:'ba',tp:new Set(T.map((_,i)=>i)),ix:new Set(IX.map((_,i)=>i)),q:'',n:50,sort:['v',-1],sel:null};
-try{const o=JSON.parse(localStorage.getItem('bancarios-v1')||'null');if(o){if(['ba','ge','fu'].includes(o.vis))st.vis=o.vis;if(Array.isArray(o.tp)&&o.tp.length)st.tp=new Set(o.tp.filter(i=>i<T.length))}}catch(e){}
-const salva=()=>{try{localStorage.setItem('bancarios-v1',JSON.stringify({vis:st.vis,tp:[...st.tp]}))}catch(e){}};
+const st={vis:'ge',ba:'',tp:new Set(T.map((_,i)=>i)),ix:new Set(IX.map((_,i)=>i)),q:'',n:50,sort:['v',-1],sel:null};
+try{const o=JSON.parse(localStorage.getItem('bancarios-v2')||'null');if(o){if(['ba','ge','fu'].includes(o.vis))st.vis=o.vis;if(Array.isArray(o.tp)&&o.tp.length)st.tp=new Set(o.tp.filter(i=>i<T.length))}}catch(e){}
+const salva=()=>{try{localStorage.setItem('bancarios-v2',JSON.stringify({vis:st.vis,tp:[...st.tp]}))}catch(e){}};
 const chip=(el,txt,on,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=()=>fn(b);el.append(b);return b};
-const VIS=[['ba','Banco'],['ge','Gestor'],['fu','Fundo']];
+const VIS=[['ge','Asset'],['ba','Banco'],['fu','Fundo']];
 const vb=VIS.map(([v,t])=>chip($('#fvis'),t,st.vis===v,()=>{st.vis=v;st.sel=null;st.n=50;st.sort=['v',-1];vb.forEach((b,i)=>b.setAttribute('aria-pressed',VIS[i][0]===v));salva();tudo()}));
 // só mostra tipos e indexadores que existem na base
 const temT=new Set(D.P.map(p=>p[1])),temI=new Set(D.P.map(p=>p[2]));
 T.forEach((t,i)=>{if(temT.has(i))chip($('#ftp'),t,st.tp.has(i),b=>{if(st.tp.has(i)){if(st.tp.size===1)return;st.tp.delete(i)}else st.tp.add(i);b.setAttribute('aria-pressed',st.tp.has(i));salva();tudo()})});
 IX.forEach((t,i)=>{if(temI.has(i))chip($('#fix'),t,true,b=>{if(st.ix.has(i)){if(st.ix.size===1)return;st.ix.delete(i)}else st.ix.add(i);b.setAttribute('aria-pressed',st.ix.has(i));tudo()})});
 if(temI.size<2)$('#fix').hidden=true;
+{const tb=new Map();for(const p of D.P)tb.set(p[0],(tb.get(p[0])||0)+p[5]);
+ $('#fba').innerHTML+=[...tb].sort((a,b)=>b[1]-a[1]).map(([b,v])=>`<option value="${b}">${esc(B[b][0])} (R$ ${f2(v)} mi)</option>`).join('');
+ $('#fba').onchange=e=>{st.ba=e.target.value;st.sel=null;st.n=50;tudo()}}
 const fundo=i=>i<0?{n:'Posições menores que R$ 100 mil (somadas)',g:'Diversos'}:{n:D.F[i][0],g:D.G[D.F[i][1]],cn:D.F[i][2],pl:D.F[i][3]};
 const kBa=p=>p[0],kGe=p=>p[4]<0?'Diversos':D.G[D.F[p[4]][1]],kFu=p=>p[4];
 function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),b:new Set(),P:[],pz:0,pw:0});g.v+=p[5];g.a+=p[6];if(p[4]>=0)g.f.add(p[4]);g.b.add(p[0]);g.P.push(p);const a=prazo(p[3]);if(a!=null&&p[5]>0){g.pz+=a*p[5];g.pw+=p[5]}}return[...m.values()]}
@@ -158,24 +161,9 @@ const pz=g=>g.pw>0?g.pz/g.pw:null;
 let PF;
 function kpis(){const g=agrupa(PF,()=>0)[0]||{v:0,a:0,pw:0,pz:0};
   const nb=new Set(PF.map(kBa)).size,ng=new Set(PF.filter(p=>p[4]>=0).map(kGe)).size,nfu=new Set(PF.filter(p=>p[4]>=0).map(kFu)).size,p=pz(g);
-  $('#kpis').innerHTML=[[f2(g.v/1000)+' bi',`Em fundos em ${mesBR(D.ref)}`,''],[sg(g.v-g.a)+' mi',`Variação sobre ${mesBR(D.ant)}`,cl(g.v-g.a)],[ni.format(nb),'Bancos emissores',''],[ni.format(ng),'Gestores',''],[ni.format(nfu),'Fundos',''],[p==null?'–':nf.format(p)+' anos','Prazo médio até o vencimento','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  $('#kpis').innerHTML=[[f2(g.v/1000)+' bi',`Em fundos em ${mesBR(D.ref)}`,''],[sg(g.v-g.a)+' mi',`Variação sobre ${mesBR(D.ant)}`,cl(g.v-g.a)],[ni.format(nb),'Bancos emissores',''],[ni.format(ng),'Assets',''],[ni.format(nfu),'Fundos',''],[p==null?'–':nf.format(p)+' anos','Prazo médio até o vencimento','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
   const s=D.sigilo[D.recente];
   $('#kref').innerHTML=`Valores em R$. Carteira de ${mesBR(D.ref)}, a mais recente sem posições sob sigilo.`+(D.recente!==D.ref&&s?` A de ${mesBR(D.recente)} ainda tem R$ ${f2(s)} mi em ativos bancários sob sigilo, sem o banco identificado.`:'')}
-// evolução mensal: colunas empilhadas por tipo
-function evolucao(el,lg,filtro){const M=D.M,n=M.length,V=M.map(()=>T.map(()=>0));
-  for(const s of D.S)if(st.tp.has(s[2])&&st.ix.has(s[3])&&(!filtro||filtro(s)))V[s[0]][s[2]]+=s[4];
-  const tot=V.map(r=>r.reduce((a,b)=>a+b,0)),mx=Math.max(...tot,1e-9);
-  const W=1000,H=300,L=56,R=8,TP=12,BT=34,cw=(W-L-R)/n,bw=Math.max(4,cw*.68);
-  const step=[1,2,5,10,20,50,100,200,500,1000,2000,5000,1e4,2e4,5e4,1e5,2e5,5e5].find(s=>mx/1000/s<=5)||1e6;
-  let svg=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Estoque mensal por tipo">`;
-  const y=v=>TP+(H-TP-BT)*(1-v/mx);
-  for(let k=0;k*step*1000<=mx;k++){const yy=y(k*step*1000);svg+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" vector-effect="non-scaling-stroke"/><text x="${L-6}" y="${yy+4}" text-anchor="end" font-size="12" fill="var(--mut)" style="font-variant-numeric:tabular-nums">${ni.format(k*step)}</text>`}
-  M.forEach((m,i)=>{let acc=0;const x=L+cw*i+(cw-bw)/2,parc=m>D.ref;
-    T.forEach((_,t)=>{const v=V[i][t];if(!v)return;svg+=`<rect x="${x}" y="${y(acc+v)}" width="${bw}" height="${Math.max(0,y(acc)-y(acc+v))}" fill="${CORES[t]}" opacity="${parc?.35:1}"><title>${mesBR(m)} · ${T[t]}: R$ ${f2(v)} mi</title></rect>`;acc+=v});
-    if(n<=14||i%Math.ceil(n/12)===0||i===n-1)svg+=`<text x="${L+cw*i+cw/2}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mut)">${mesBR(m)}</text>`;
-    svg+=`<rect x="${L+cw*i}" y="${TP}" width="${cw}" height="${H-TP-BT}" fill="transparent"><title>${mesBR(m)}: R$ ${f2(tot[i])} mi${parc?' (parcial: parte da carteira ainda em sigilo)':''}</title></rect>`});
-  el.innerHTML=svg+'</svg>';
-  if(lg)lg.innerHTML=T.map((t,i)=>st.tp.has(i)&&temT.has(i)?`<span><i style="background:${CORES[i]};height:10px;width:10px;border-radius:2px"></i>${t}</span>`:'').join('')+(M.some(m=>m>D.ref)?`<span><i style="background:var(--acc);opacity:.35;height:10px;width:10px;border-radius:2px"></i>Meses depois de ${mesBR(D.ref)}: parciais, parte em sigilo</span>`:'')}
 function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
 function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
   rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
@@ -186,12 +174,15 @@ function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
   $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
 const Vcol={k:'v',h:'Em fundos (R$ mi)',f:r=>f2(r.v)},Dcol={k:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)},PZcol={k:'pzm',h:'Prazo médio (anos)',f:r=>r.pzm==null?'–':nf.format(r.pzm)};
 const mix=r=>{const v=T.map(()=>0);for(const p of r.P)v[p[1]]+=p[5];const s=v.reduce((a,b)=>a+b,0)||1;return`<span class="mix" title="${T.map((t,i)=>v[i]?t+' '+nf.format(v[i]/s*100)+'%':'').filter(Boolean).join(' · ')}">${v.map((x,i)=>x>0?`<i style="width:${x/s*100}%;background:${CORES[i]}"></i>`:'').join('')}</span>`};
+const topB=r=>{const m=new Map();for(const p of r.P)m.set(p[0],(m.get(p[0])||0)+p[5]);return[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([b,v])=>`${esc(B[b][0])} <span class="mut">${f2(v)}</span>`).join(' · ')};
 const MIXcol={k:'lf',h:'Composição por tipo',f:mix};
 function tabelaVis(){
   if(st.vis==='ba'){const rows=filtraQ(agrupa(PF,kBa),r=>B[r.k][0]+' '+B[r.k][1]).map(r=>({...r,n:B[r.k][0],nf:r.f.size,d:r.v-r.a,pzm:pz(r),lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}));
     tabela([{k:'n',h:'Banco',l:1},Vcol,Dcol,MIXcol,PZcol,NFcol],rows)}
-  else if(st.vis==='ge'){const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>D.F[i][0]).join(' ')).map(r=>({...r,nf:r.f.size,nb:r.b.size,d:r.v-r.a,pzm:pz(r),lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}));
-    tabela([{k:'k',h:'Gestor',l:1},{k:'nb',h:'Bancos',f:r=>ni.format(r.nb)},Vcol,Dcol,MIXcol,PZcol,NFcol],rows)}
+  else if(st.vis==='ge'){const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>D.F[i][0]).join(' ')+' '+[...r.b].map(b=>B[b][0]).join(' ')).map(r=>({...r,tb:topB(r),nf:r.f.size,nb:r.b.size,d:r.v-r.a,pzm:pz(r),lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}));
+    if(st.ba!==''){const tg=new Map();for(const p of D.P)if(st.tp.has(p[1])&&st.ix.has(p[2])){const g=kGe(p);tg.set(g,(tg.get(g)||0)+p[5])}rows.forEach(r=>r.pc=tg.get(r.k)>0?r.v/tg.get(r.k)*100:null);
+      tabela([{k:'k',h:'Asset',l:1},{k:'v',h:`Em ${esc(B[+st.ba][0])} (R$ mi)`,f:r=>f2(r.v)},Dcol,{k:'pc',h:'% da carteira bancária da asset',f:r=>r.pc==null?'–':nf.format(r.pc)+'%'},MIXcol,PZcol,NFcol],rows)}
+    else tabela([{k:'k',h:'Asset',l:1},Vcol,Dcol,{k:'tb',h:'Maiores bancos (R$ mi)',l:1,f:r=>r.tb},{k:'nb',h:'Bancos',f:r=>ni.format(r.nb)},MIXcol,PZcol,NFcol],rows)}
   else{const rows=filtraQ(agrupa(PF,kFu),r=>{const f=fundo(r.k);return f.n+' '+f.g+' '+(f.cn||'')}).map(r=>{const f=fundo(r.k);return{...r,n:f.n,g:f.g,nb:r.b.size,d:r.v-r.a,pzm:pz(r),pl:f.pl||0,ppl:f.pl>0?r.v/f.pl*100:null,lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}});
     tabela([{k:'n',h:'Fundo',l:1,f:r=>`<span title="${esc(r.n)}">${esc(curto(r.n))}</span><br><span class="mut sm">${esc(r.g)}</span>`},{k:'nb',h:'Bancos',f:r=>ni.format(r.nb)},Vcol,Dcol,{k:'ppl',h:'% do PL',f:r=>r.ppl==null||r.ppl>200?'–':nf.format(r.ppl)+'%'},MIXcol,PZcol],rows)}}
 function barras(items,tot){const mx=Math.max(...items.map(x=>x.v),1e-9);return`<div class="bars">${items.map(x=>`<div class="bar"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="t"><i style="width:${Math.max(.5,x.v/mx*100)}%;${x.c?'background:'+x.c:''}"></i></span><span class="v">${f2(x.v)}${tot?` · ${nf.format(x.v/tot*100)}%`:''}</span></div>`).join('')}</div>`}
@@ -206,15 +197,14 @@ function ficha(r){const el=$('#ficha'),P=r.P,tot=r.v;let h='';
   const bt=x=>`<h3 class="fh">Por tipo (R$ mi · % do total)</h3>${barras(porTipo(P),tot)}`,bp=`<h3 class="fh">Por prazo até o vencimento (R$ mi · % do total)</h3>${barras(porPrazo(P),tot)}`,bi=`<h3 class="fh">Por indexador (R$ mi · % do total)</h3>${barras(porIx(P),tot)}`;
   const resumo=`R$ ${f2(tot)} mi em ${mesBR(D.ref)} (${sg(tot-r.a)} mi no mês)`+(pz(r)!=null?`, prazo médio de ${nf.format(pz(r))} anos`:'');
   if(st.vis==='ba'){const b=B[r.k];
-    h=`<h3>${esc(b[0])}</h3><p class="mut sm">${b[1]?'CNPJ raiz '+b[1].split(',').map(x=>x.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1.$2.$3')).join(', ')+' · ':''}${resumo}, em ${r.f.size} fundos.</p><h3 class="fh">Estoque nos fundos por mês (R$ bi)</h3><div class="fig" id="evo2" style="height:240px"></div>`+quad(bt(),`<h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}`,bp,bi)+tf}
-  else if(st.vis==='ge'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">${resumo}, em ${r.b.size} bancos, por ${r.f.size} fundos.</p>`+quad(`<h3 class="fh">Por banco (R$ mi · % do total)</h3>${barras(top(P,kBa,k=>B[k][0]),tot)}`,bt(),bp,bi)+tf}
+    h=`<h3>${esc(b[0])}</h3><p class="mut sm">${b[1]?'CNPJ raiz '+b[1].split(',').map(x=>x.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1.$2.$3')).join(', ')+' · ':''}${resumo}, em ${r.f.size} fundos.</p>`+quad(`<h3 class="fh">Por asset (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k,20),tot)}`,bt(),bp,bi)+tf}
+  else if(st.vis==='ge'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">${resumo}, em ${r.b.size} bancos, por ${r.f.size} fundos.</p>`+quad(`<h3 class="fh">Por banco (R$ mi · % da carteira bancária)</h3>${barras(top(P,kBa,k=>B[k][0],25),tot)}`,bt(),bp,bi)+tf}
   else{const f=fundo(r.k);h=`<h3>${esc(curto(f.n))}</h3><p class="mut sm">${esc(f.g)}${f.cn?' · CNPJ '+cnpjF(f.cn):''}${f.pl?' · PL R$ '+f2(f.pl)+' mi':''} · ${resumo}${f.pl?', '+nf.format(tot/f.pl*100)+'% do PL':''}.</p>`+quad(`<h3 class="fh">Por banco (R$ mi · % do total)</h3>${barras(top(P,kBa,k=>B[k][0]),tot)}`,bt(),bp,bi)+tf}
   el.innerHTML=`<section class="ficha2" id="f2">${h}</section>`;
-  if(st.vis==='ba')evolucao($('#evo2'),null,s=>s[1]===r.k);
   $('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
-function tudo(){PF=D.P.filter(p=>st.tp.has(p[1])&&st.ix.has(p[2]));kpis();evolucao($('#evo'),$('#evl'));tabelaVis();$('#ficha').innerHTML=''}
+function tudo(){const b=st.ba===''?-1:+st.ba;PF=D.P.filter(p=>st.tp.has(p[1])&&st.ix.has(p[2])&&(b<0||p[0]===b));kpis();tabelaVis();$('#ficha').innerHTML=''}
 let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.n=50;tabelaVis()},150)};
-$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, bloco de depósitos a prazo e outros títulos de instituição financeira, valor de mercado no fim do mês. Bancos agrupados pela raiz do CNPJ do emissor, com nome comercial. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto; nos meses seguintes o gráfico mostra só a parte aberta. Variação no mês = valor em ${mesBR(D.ref)} menos valor em ${mesBR(D.ant)}: inclui compras, vendas, marcação, juros e vencimentos. Prazo médio ponderado pelo valor, contado de ${mesBR(D.ref)} até o vencimento. Taxa média ponderada pelo valor, como informada pelo fundo. Posições menores que R$ 100 mil nos dois meses aparecem somadas. Dados de ${new Date(D.gen).toLocaleDateString('pt-BR')}.`;
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, bloco de depósitos a prazo e outros títulos de instituição financeira, valor de mercado no fim do mês. Bancos agrupados pela raiz do CNPJ do emissor, com nome comercial; asset = gestora do fundo no cadastro da CVM. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(D.ref)} menos valor em ${mesBR(D.ant)}: inclui compras, vendas, marcação, juros e vencimentos. Prazo médio ponderado pelo valor, contado de ${mesBR(D.ref)} até o vencimento. Taxa média ponderada pelo valor, como informada pelo fundo. Posições menores que R$ 100 mil nos dois meses aparecem somadas. Dados de ${new Date(D.gen).toLocaleDateString('pt-BR')}.`;
 tudo();
 })();
 </script>
