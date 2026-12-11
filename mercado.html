@@ -70,7 +70,8 @@ a{color:var(--acc)}
 .kpis b small{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:6px}
 .kpis b{font-size:clamp(20px,2.2vw,26px)}
 .mq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-@media(max-width:1250px){.mq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1599px){.mq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tvw,.tape{color-scheme:light} /* iframe do widget transparente também no modo escuro */
 @media(max-width:760px){.mq{grid-template-columns:1fr}}
 .card{border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px;display:flex;flex-direction:column}
 .card h3{font-size:16px;display:flex;align-items:baseline;gap:8px;padding-bottom:7px;border-bottom:2px solid var(--navy);margin-bottom:4px}
@@ -130,7 +131,7 @@ button.tema.fmt+button.tema{margin-left:8px}
   </div>
 
   <h2>Cotações <small>atraso de cerca de 15 minutos</small></h2>
-  <p class="sub">Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
+  <p class="sub">No celular, arraste o quadro para o lado para ver variação, máxima e mínima. Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
   <div class="mq" id="mq"></div>
 
   <h2>Títulos públicos <small id="d-br"></small></h2>
@@ -172,7 +173,7 @@ function tv(el,tipo,cfg){
   const s=document.createElement('script');s.src=`https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;s.async=true;s.type='text/javascript';
   s.textContent=JSON.stringify(Object.assign({colorTheme:tema(),isTransparent:true,locale:'br'},cfg));c.append(s);el.append(c)}
 const mq=$('#mq');
-mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${64+L.length*46}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
+mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${96+L.length*36}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
 function widgets(){
   tv($('#tape'),'ticker-tape',{symbols:TAPE.map(([p,t])=>({proName:p,title:t})),showSymbolLogo:false,displayMode:'adaptive'});
   GR.forEach(([t,s,L],i)=>tv($('#tv'+i),'market-quotes',{width:'100%',height:'100%',showSymbolLogo:true,symbolsGroups:[{name:t,symbols:L.map(([n,d])=>({name:n,displayName:d}))}]}))}
