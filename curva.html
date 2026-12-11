@@ -273,7 +273,7 @@ function serie(cur,x){if(cur==='sofr')x=0;const k=cur+'|'+x;if(hcache.has(k))ret
   else for(let i=0;i<N;i++){const v=interp(curva(i)[cur],x);s.push(v)}
   hcache.set(k,s);return s}
 function hist(){const el=$('#g-hist'),W=el.clientWidth,H=el.clientHeight,m={l:48,r:12,t:12,b:28};
-  const ehE=EUA.has(st.cur),DS=ehE?E.datas:DS;$('#fver').style.visibility=st.cur==='sofr'?'hidden':'';const s=serie(st.cur,st.ver);const i0=st.jan==='tudo'?0:idxIn(DS,menos(DS[DS.length-1],0,+st.jan.slice(1)));
+  const ehE=EUA.has(st.cur),DS=ehE?E.datas:D.datas;$('#fver').style.visibility=st.cur==='sofr'?'hidden':'';const s=serie(st.cur,st.ver);const i0=st.jan==='tudo'?0:idxIn(DS,menos(DS[DS.length-1],0,+st.jan.slice(1)));
   const I=[];for(let i=i0;i<DS.length;i++)if(s[i]!=null)I.push(i);
   const nmc=st.cur==='sofr'?'SOFR overnight':CUR.find(c=>c[0]===st.cur)[1]+' '+st.ver+(st.ver>1?' anos':' ano');
   if(I.length<2){$('#hcap').textContent='';el.innerHTML='<p class="empty">Sem dados para esse prazo no período.</p>';return}
