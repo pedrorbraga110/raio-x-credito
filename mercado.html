@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
+<title>CreditDash · Mercado</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Mercado do CreditDash: monitor de cotações com Ibovespa, dólar, DXY, juros futuros DI, Treasuries, bolsas e commodities com 15 minutos de atraso, Selic, CDI, PTAX e IPCA do Banco Central e as taxas dos títulos públicos. Paleta marinho e ouro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: as três curvas lado a lado, hoje contra uma data passada, como a página de juros do caderno de mercado.
+   PICTURE: três curvas pequenas (pré, real, implícita) logo na primeira tela.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha, filtros numa linha, KPIs, fluxo, patrimônio, gestores, fundos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+:root{--px:max(5vw,16px)}@media(min-width:1000px){:root{--px:clamp(20px,2.6vw,44px)}}
+.band{padding:clamp(24px,4vw,56px) var(--px);max-width:1720px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:clamp(22px,3.5vw,40px) var(--px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+@media(max-width:600px){nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{padding:10px 12px;white-space:nowrap;flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;row-gap:2px;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+
+/* VOICE: a tela de cotações da mesa; números primeiro, nada de enfeite.
+   IDEA: a planilha de monitor de mercado que fica aberta o dia todo: Brasil, juros, moedas, bolsas e commodities lado a lado.
+   PICTURE: faixa de cotações rolando no alto, KPIs do Banco Central, grade de quadros de cotação e as curvas do Tesouro e dos EUA.
+   LAYOUT: faixa marinha, fita de cotações, KPIs, grade de quadros (3 colunas no computador, 1 no celular), tabelas de juros. */
+.tape{margin:14px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;min-height:46px}
+.kpis b small{font:500 13px Inter,sans-serif;color:var(--mut);margin-left:6px}
+.kpis b{font-size:clamp(20px,2.2vw,26px)}
+.mq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media(max-width:1599px){.mq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tvw,.tape{color-scheme:light} /* iframe do widget transparente também no modo escuro */
+@media(max-width:760px){.mq{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px 6px;display:flex;flex-direction:column}
+.card h3{font-size:16px;display:flex;align-items:baseline;gap:8px;padding-bottom:7px;border-bottom:2px solid var(--navy);margin-bottom:4px}
+:root[data-theme=dark] .card h3{border-bottom-color:var(--sky)}
+.card h3 small{font:500 12px Inter,sans-serif;color:var(--mut)}
+.card .tvw{flex:1 0 auto}
+.tvc{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}.tvc a{color:var(--mut)}
+h2{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}h2 small{font:500 14px Inter,sans-serif;color:var(--mut)}
+.sub{margin:0 0 12px;color:var(--mut);font-size:14px;max-width:90ch}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+@media(max-width:1000px){.duo{grid-template-columns:1fr}}
+table.mon tbody tr{cursor:default}
+table.mon td.g{font:600 13px 'Space Grotesk',Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);text-align:left;background:var(--soft);padding:6px 8px}
+table.mon td.tx{font-weight:600}
+.dv{color:var(--mut)}.dv i{font-style:normal;font-size:10px;margin-right:2px}
+td.sp svg{width:84px;height:22px;display:block;margin-left:auto}
+td.sp path{fill:none;stroke:var(--acc);stroke-width:1.5}
+td.sp circle{fill:var(--gold);stroke:var(--navy);stroke-width:1}
+@media(max-width:600px){td.sp{display:none}th.sp{display:none}table.mon{font-size:13px}table.mon td,table.mon th{padding:6px 5px}}
+:root[data-formato=cel]:not([data-estreito]) td.sp,:root[data-formato=cel]:not([data-estreito]) th.sp{display:none}
+</style>
+<style>/* CreditDash: barra de marca comum a todas as visões */
+.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
+.brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+.brand .logo svg{width:30px;height:30px;flex:none}.brand .logo b{color:#F9C113;font-weight:700}
+.brand .tag{color:#8EB3DF;font-size:13px;letter-spacing:.02em;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+.brand~.hero,.brand~section>.hero:first-child{margin-top:0}
+.brand~.hero{padding-top:clamp(20px,3vw,34px)}
+.hero{box-shadow:0 0 0 100vmax #1F2F44;clip-path:inset(0 -100vmax)}.brand{background:#18263a;box-shadow:0 0 0 100vmax #18263a;clip-path:inset(0 -100vmax)}
+button.tema{margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:1px solid rgba(249,193,19,.55);background:transparent;color:#F9C113;font:600 13px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+button.tema:hover{background:rgba(249,193,19,.12)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:2px}
+button.tema svg{width:17px;height:17px}button.tema .tema-l{color:#fff}
+:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}
+.foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.foot b{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+@media(max-width:600px){.brand .tag{display:none}button.tema .tema-l{display:none}button.tema{width:40px;padding:0;justify-content:center}}
+button.tema.fmt+button.tema{margin-left:8px}
+:root[data-formato=desk] button.fmt .ico-pc,:root[data-formato=cel] button.fmt .ico-cel{display:none}
+:root[data-formato=cel]:not([data-estreito]){--px:16px}
+:root[data-formato=cel]:not([data-estreito]) .band{max-width:440px;box-shadow:0 0 0 1px var(--line)}
+@media print{button.tema{display:none}}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+</style></head>
+<body>
+<div class="band">
+  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
+  <div class="hero"><h1>Mercado</h1>
+  <p id="sub">O monitor de cotações da mesa: bolsa, juros futuros, dólar, moedas, bolsas lá fora e commodities, com atraso de cerca de 15 minutos, e as curvas do Tesouro e dos EUA.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="morning.html">Morning</a><a href="curva.html">Curva</a><a href="ofertas.html">Ofertas</a><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="#" class="on" aria-current="page">Mercado</a></nav>
+
+  <div class="tape" id="tape" aria-label="Fita de cotações"></div>
+
+  <div class="kpis" id="kpis" aria-live="polite">
+    <div><b id="k-selic">…</b><span>Selic meta</span></div>
+    <div><b id="k-cdi">…</b><span>CDI (taxa ao ano)</span></div>
+    <div><b id="k-ptax">…</b><span id="k-ptax-l">Dólar PTAX</span></div>
+    <div><b id="k-ipca">…</b><span>IPCA em 12 meses</span></div>
+  </div>
+
+  <h2>Cotações <small>atraso de cerca de 15 minutos</small></h2>
+  <p class="sub">No celular, arraste o quadro para o lado para ver variação, máxima e mínima. Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
+  <div class="mq" id="mq"></div>
+
+  <h2>Títulos públicos <small id="d-br"></small></h2>
+  <p class="sub">Taxa de resgate da manhã no Tesouro Direto. Pré: LTN e, depois do último vencimento de LTN, NTN-F. Real: NTN-B com cupom (IPCA+). Variações em pontos percentuais; ▲ é taxa subindo.</p>
+  <div class="duo"><div class="scroll"><table class="mon" id="t-pre"></table></div><div class="scroll"><table class="mon" id="t-real"></table></div></div>
+
+  <h2>Juros nos EUA <small id="d-us"></small></h2>
+  <p class="sub">Treasuries e TIPS pela curva par do Tesouro americano; SOFR pelo Fed de Nova York. Fechamento do dia útil mais recente.</p>
+  <div class="duo"><div class="scroll"><table class="mon" id="t-us"></table></div><div class="scroll"><table class="mon" id="t-sofr"></table></div></div>
+
+  <p class="note" id="note"></p>
+<footer class="foot"><b>CreditDash</b><span>Cotações: TradingView (widgets gratuitos, B3 com 15 min de atraso)</span><span>Banco Central, Tesouro Nacional, U.S. Treasury e Fed de Nova York</span><span>Não é recomendação de investimento</span></footer>
+</div>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=(v,d=2)=>v==null||!isFinite(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pc=v=>v==null?'–':nf(v)+'%';
+const dBR=s=>s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const mesAno=s=>MES[+s.slice(5,7)-1]+'/'+s.slice(2,4);
+const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10); // Brasília
+
+/* ---------- TradingView: widgets gratuitos (o TradingView libera B3 com 15 min de atraso) ---------- */
+const GR=[
+ ['Bolsa Brasil','B3',[['BMFBOVESPA:IBOV','Ibovespa'],['BMFBOVESPA:IND1!','Ibovespa futuro'],['BMFBOVESPA:IBXX','IBrX 100'],['BMFBOVESPA:SMLL','Small caps'],['BMFBOVESPA:IFIX','IFIX'],['BMFBOVESPA:IMAB11','IMA-B (ETF IMAB11)']]],
+ ['Juros futuros','DI1 na B3, % ao ano',[['BMFBOVESPA:DI1F2027','DI jan/27'],['BMFBOVESPA:DI1F2028','DI jan/28'],['BMFBOVESPA:DI1F2029','DI jan/29'],['BMFBOVESPA:DI1F2030','DI jan/30'],['BMFBOVESPA:DI1F2031','DI jan/31'],['BMFBOVESPA:DI1F2033','DI jan/33'],['BMFBOVESPA:DI1F2035','DI jan/35']]],
+ ['Dólar e real','à vista e futuro',[['FX_IDC:USDBRL','Dólar à vista'],['BMFBOVESPA:DOL1!','Dólar futuro'],['BMFBOVESPA:WDO1!','Minidólar'],['FX_IDC:EURBRL','Euro'],['FX_IDC:GBPBRL','Libra']]],
+ ['Moedas lá fora','',[['CAPITALCOM:DXY','DXY'],['FX:EURUSD','Euro/dólar'],['FX:USDJPY','Dólar/iene'],['FX:GBPUSD','Libra/dólar'],['FX_IDC:USDMXN','Dólar/peso mexicano'],['FX_IDC:USDCLP','Dólar/peso chileno'],['FX_IDC:USDCNY','Dólar/yuan'],['BITSTAMP:BTCUSD','Bitcoin']]],
+ ['Bolsas lá fora','índices',[['FOREXCOM:SPXUSD','S&P 500'],['FOREXCOM:NSXUSD','Nasdaq 100'],['FOREXCOM:DJI','Dow Jones'],['CAPITALCOM:VIX','VIX'],['INDEX:DEU40','DAX'],['FOREXCOM:UKXGBP','FTSE 100'],['INDEX:NKY','Nikkei 225'],['HSI:HSI','Hang Seng']]],
+ ['Commodities','',[['TVC:UKOIL','Petróleo Brent'],['TVC:USOIL','Petróleo WTI'],['TVC:GOLD','Ouro'],['TVC:SILVER','Prata'],['CAPITALCOM:COPPER','Cobre'],['CAPITALCOM:SOYBEAN','Soja'],['CAPITALCOM:NATURALGAS','Gás natural'],['BMFBOVESPA:CCM1!','Milho (B3)']]]
+];
+const TAPE=[['BMFBOVESPA:IBOV','Ibovespa'],['FX_IDC:USDBRL','Dólar'],['BMFBOVESPA:DI1F2029','DI jan/29'],['BMFBOVESPA:DI1F2031','DI jan/31'],['CAPITALCOM:DXY','DXY'],['FOREXCOM:SPXUSD','S&P 500'],['TVC:UKOIL','Brent'],['TVC:GOLD','Ouro'],['BITSTAMP:BTCUSD','Bitcoin']];
+const tema=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
+function tv(el,tipo,cfg){
+  el.innerHTML='';const c=document.createElement('div');c.className='tradingview-widget-container';c.style.height='100%';
+  const w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.height='100%';c.append(w);
+  const s=document.createElement('script');s.src=`https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;s.async=true;s.type='text/javascript';
+  s.textContent=JSON.stringify(Object.assign({colorTheme:tema(),isTransparent:true,locale:'br'},cfg));c.append(s);el.append(c)}
+const mq=$('#mq');
+mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${96+L.length*36}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
+function widgets(){
+  tv($('#tape'),'ticker-tape',{symbols:TAPE.map(([p,t])=>({proName:p,title:t})),showSymbolLogo:false,displayMode:'adaptive'});
+  GR.forEach(([t,s,L],i)=>tv($('#tv'+i),'market-quotes',{width:'100%',height:'100%',showSymbolLogo:true,symbolsGroups:[{name:t,symbols:L.map(([n,d])=>({name:n,displayName:d}))}]}))}
+widgets();
+let ultTema=tema();new MutationObserver(()=>{if(tema()!==ultTema){ultTema=tema();widgets()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- Banco Central (API pública do SGS e da PTAX, no navegador) ---------- */
+const sgs=async(n,k=5)=>{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);const j=await r.json();
+  return j.map(x=>({d:x.data.split('/').reverse().join('-'),v:+x.valor})).filter(x=>x.d<=hoje).sort((a,b)=>a.d<b.d?-1:1)};
+fetch("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json").then(r=>r.json()).then(L=>{const x={v:+L.at(-1).valor};$('#k-selic').textContent=pc(x.v)}).catch(()=>$('#k-selic').textContent='–');
+sgs(4389,3).then(L=>{const x=L.at(-1);$('#k-cdi').innerHTML=`${pc(x.v)}<small>${dBR(x.d).slice(0,5)}</small>`}).catch(()=>$('#k-cdi').textContent='–');
+sgs(13522,3).then(L=>{const x=L.at(-1);$('#k-ipca').innerHTML=`${pc(x.v)}<small>${MES[+x.d.slice(5,7)-1]}/${x.d.slice(2,4)}</small>`}).catch(()=>$('#k-ipca').textContent='–');
+(async()=>{try{
+  const f=d=>d.slice(5,7)+'-'+d.slice(8,10)+'-'+d.slice(0,4);const ini=new Date(Date.now()-12*864e5).toISOString().slice(0,10);
+  const u=`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='USD'&@dataInicial='${f(ini)}'&@dataFinalCotacao='${f(hoje)}'&$format=json`;
+  const V=(await (await fetch(u)).json()).value;const ult=V.at(-1),dia=ult.dataHoraCotacao.slice(0,10);
+  const ant=V.filter(x=>x.dataHoraCotacao.slice(0,10)<dia&&x.tipoBoletim==='Fechamento').at(-1);
+  const vr=ant?(ult.cotacaoVenda/ant.cotacaoVenda-1)*100:null;
+  $('#k-ptax').innerHTML=`R$ ${nf(ult.cotacaoVenda,4)}${vr!=null?`<small>${vr>=0?'+':''}${nf(vr)}%</small>`:''}`;
+  $('#k-ptax-l').textContent=`Dólar PTAX, ${ult.tipoBoletim==='Fechamento'?'fechamento':'boletim das '+ult.dataHoraCotacao.slice(11,16)} de ${dBR(dia).slice(0,5)}`;
+}catch(e){$('#k-ptax').textContent='–'}})();
+
+/* ---------- Tabelas de juros (dados do próprio CreditDash, atualizados pelo GitHub Actions) ---------- */
+const dv=v=>v==null||!isFinite(v)?'<span class="dv">–</span>':`<span class="dv">${Math.abs(v)<0.005?'':`<i>${v>0?'▲':'▼'}</i>`}${nf(Math.abs(v))}</span>`;
+function spark(S){const P=S.filter(v=>v!=null);if(P.length<2)return'';const mn=Math.min(...P),mx=Math.max(...P),rg=mx-mn||1;let d='',k=0;
+  S.forEach((v,i)=>{if(v==null)return;const x=(i/(S.length-1))*82+1,y=20-(v-mn)/rg*18;d+=(d?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);k=[x,y]});
+  return `<svg viewBox="0 0 84 22" aria-hidden="true"><path d="${d}"/><circle cx="${k[0]}" cy="${k[1]}" r="2.2"/></svg>`}
+const CAB='<thead><tr><th class="l">{t}</th><th>Taxa</th><th title="Variação em 1 dia útil, p.p.">Δ dia</th><th title="Variação em 5 dias úteis, p.p.">Δ sem</th><th title="Variação em 21 dias úteis, p.p.">Δ mês</th><th title="Variação desde o último dia útil do ano anterior, p.p.">Δ ano</th><th class="sp">3 meses</th></tr></thead>';
+// série: datas[], valores[]; devolve linha
+function linha(nome,D,V,i){const v=V[i];if(v==null)return'';const at=k=>{for(let j=i-k;j>=0&&j>=i-k-3;j--)if(V[j]!=null)return v-V[j];return null};
+  const a0=D[i].slice(0,4);let ja=null;for(let j=i;j>=0;j--)if(D[j].slice(0,4)<a0&&V[j]!=null){ja=v-V[j];break}
+  return `<tr><td class="l">${nome}</td><td class="tx">${pc(v)}</td><td>${dv(at(1))}</td><td>${dv(at(5))}</td><td>${dv(at(21))}</td><td>${dv(ja)}</td><td class="sp">${spark(V.slice(Math.max(0,i-62),i+1))}</td></tr>`}
+const ultIdx=(R,fn)=>{for(let i=R.length-1;i>=0;i--)if(fn(R[i]))return i;return -1};
+try{
+  const C=await (await fetch('dados/curva.json',{cache:'no-cache'})).json();
+  const D=C.datas,T=C.T,i=ultIdx(C.R,r=>r.some(v=>v!=null));const r=C.R[i];
+  $('#d-br').textContent='manhã de '+dBR(D[i]);
+  const col=k=>C.R.map(x=>x[k]);
+  const viv=tp=>T.map((t,k)=>[t,k]).filter(([t,k])=>t[0]===tp&&r[k]!=null&&t[1]>D[i]).sort((a,b)=>a[0][1]<b[0][1]?-1:1);
+  const ltn=viv('LTN'),ulL=ltn.length?ltn.at(-1)[0][1]:'',ntnf=viv('NTN-F').filter(([t])=>t[1]>ulL),ntnb=viv('NTN-B');
+  const tab=(el,tit,grupos)=>{el.innerHTML=CAB.replace('{t}',tit)+'<tbody>'+grupos.map(([g,L])=>L.length?`<tr><td class="g" colspan="7">${g}</td></tr>`+L.map(([t,k])=>linha(`${t[0]} ${mesAno(t[1])}`,D,col(k),i)).join(''):'').join('')+'</tbody>'};
+  tab($('#t-pre'),'Pré',[['LTN',ltn],['NTN-F',ntnf]]);
+  tab($('#t-real'),'Real (IPCA+)',[['NTN-B',ntnb]]);
+}catch(e){$('#t-pre').innerHTML='<tbody><tr><td class="empty">Não foi possível carregar a curva do Tesouro.</td></tr></tbody>'}
+try{
+  const E=await (await fetch('dados/curva_eua.json',{cache:'no-cache'})).json();const D=E.datas;
+  const ser=(B,p)=>{const k=B.P.indexOf(p);return B.R.map(x=>x&&x[k]!=null?x[k]:null)};
+  const iu=ultIdx(E.ust.R,x=>x&&x.some(v=>v!=null));
+  $('#d-us').textContent='fechamento de '+dBR(D[iu]);
+  const U=[[24,'Treasury 2 anos'],[60,'Treasury 5 anos'],[120,'Treasury 10 anos'],[360,'Treasury 30 anos']],Ti=[[60,'TIPS 5 anos'],[120,'TIPS 10 anos'],[360,'TIPS 30 anos']];
+  $('#t-us').innerHTML=CAB.replace('{t}','Nominal e real')+'<tbody><tr><td class="g" colspan="7">Treasuries</td></tr>'+U.map(([p,n])=>linha(n,D,ser(E.ust,p),iu)).join('')+'<tr><td class="g" colspan="7">TIPS (juro real)</td></tr>'+Ti.map(([p,n])=>linha(n,D,ser(E.tips,p),iu)).join('')+
+    '<tr><td class="g" colspan="7">Inflação implícita</td></tr>'+[[60,'5 anos'],[120,'10 anos']].map(([p,n])=>{const a=ser(E.ust,p),b=ser(E.tips,p);return linha('Implícita '+n,D,a.map((v,j)=>v!=null&&b[j]!=null?((1+v/100)/(1+b[j]/100)-1)*100:null),iu)}).join('')+'</tbody>';
+  const is=ultIdx(E.sofr.R,x=>x&&x[0]!=null);
+  $('#t-sofr').innerHTML=CAB.replace('{t}','SOFR')+'<tbody>'+E.sofr.S.map((n,k)=>linha(n==='SOFR'?'SOFR (overnight)':n,D,E.sofr.R.map(x=>x?x[k]:null),is)).join('')+'</tbody>';
+}catch(e){$('#t-us').innerHTML='<tbody><tr><td class="empty">Não foi possível carregar os juros dos EUA.</td></tr></tbody>'}
+
+$('#note').innerHTML=`Fontes: cotações dos quadros e da fita pelos <a href="https://br.tradingview.com/widget/" target="_blank" rel="noopener">widgets gratuitos do TradingView</a>, que mostram dados da B3 com cerca de 15 minutos de atraso (outras bolsas também podem ter atraso); o CreditDash não grava essas cotações. DXY, VIX, cobre, soja e gás natural vêm de CFDs da Capital.com que acompanham o índice ou o contrato futuro (o índice oficial do dólar é licenciado pela ICE). Taxas de títulos de governo em tempo real e minério de ferro não estão liberados nos widgets gratuitos. Selic, CDI, IPCA e PTAX pela API pública do Banco Central (SGS e PTAX), lidas na hora em que a página abre. Títulos públicos pela taxa de resgate da manhã do Tesouro Direto (Tesouro Transparente), atualizada às 8h15 e às 18h30 nos dias úteis; Treasuries, TIPS e SOFR pelo U.S. Treasury e pelo Fed de Nova York. Inflação implícita dos EUA pela equação de Fisher. CDS e EMBI não aparecem porque só existem em fontes pagas (S&amp;P/IHS Markit, ICE, J.P. Morgan). A curva completa, com inflação implícita do Brasil e comparação de datas, está na aba <a href="curva.html">Curva</a>.`;
+document.querySelector('.tabs a.on')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);
+})();
+</script>
+<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
+<script>(function(){var b=document.getElementById('formato'),d=document.documentElement,n=!!d.dataset.estreito,K='raiox-formato';
+function regras(f){for(var s of document.styleSheets){var rs;try{rs=s.cssRules}catch(e){continue}for(var r of rs){if(!(r instanceof CSSMediaRule))continue;if(r._o==null)r._o=r.media.mediaText;var o=r._o,v=o;if(f==='cel'&&!n){if(/max-width/.test(o))v='all';else if(/min-width/.test(o))v='not all'}if(r.media.mediaText!==v)r.media.mediaText=v}}}
+function aplica(f){d.dataset.formato=f;if(n){var m=document.querySelector('meta[name=viewport]');m.setAttribute('content',f==='desk'?'width=1280':'width=device-width, initial-scale=1')}else regras(f);var t=f==='desk'?'Mudar para formato celular':'Mudar para formato computador';b.title=t;b.setAttribute('aria-label',t);b.querySelector('.tema-l').textContent=f==='desk'?'Celular':'Computador';dispatchEvent(new Event('resize'))}
+b.addEventListener('click',function(){var f=d.dataset.formato==='desk'?'cel':'desk';try{localStorage.setItem(K,f)}catch(e){}aplica(f)});aplica(d.dataset.formato)})()</script>
+</body>
+</html>
