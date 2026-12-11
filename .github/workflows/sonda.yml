@@ -12,7 +12,4 @@ jobs:
           S='.BVSP|BRL=|.DXY|.SPX|.NDX|.DJI|.VIX|.GDAXI|.FTSE|.N225|.HSI|@LCO.1|@CL.1|@GC.1|@SI.1|@HG.1|@S.1|@NG.1|US2Y|US5Y|US10Y|US30Y|BR10Y|BR2Y|BR5Y|DE10Y|JP10Y|MX10Y|EUR=|JPY=|GBP=|MXN=|CLP=|CNY=|EURBRL=|BTC.CM=|.IBX|.SMLL|IFIX|IMAB11-BR|@DX.1|BRAZIL5YCDS|BR5YCDS=|@SB.1|.IBXX|@IBOV.1|DOL.1'
           E=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$S")
           curl -sS -H 'Origin: https://pedrorbraga110.github.io' -D /tmp/h "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=$E&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json" -o /tmp/b; grep -i access-control /tmp/h
-          python3 -c "
-          import json;d=json.load(open('/tmp/b'))['FormattedQuoteResult']['FormattedQuote']
-          for q in d: print(q.get('symbol'),'|',q.get('code'),'|',q.get('name'),'|',q.get('last'),'|',q.get('change'),'|',q.get('change_pct'),'|',q.get('last_time'),'|',q.get('realTime'), q.get('curmktstatus'))
-          print(sorted(d[0].keys()))"
+          echo "JSON $(cat /tmp/b)"
