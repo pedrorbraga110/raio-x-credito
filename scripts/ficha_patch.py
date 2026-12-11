@@ -4,9 +4,10 @@ Idempotente: não faz nada se a página já tiver a Visão geral."""
 import sys, os
 f = sys.argv[1]
 s = open(f, encoding='utf-8').read()
-if 'function geralShell(' in s:
-    print('já aplicado'); sys.exit()
 G = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ficha_geral.js'), encoding='utf-8').read()
+if 'function geralShell(' in s:  # já aplicado: só troca o bloco da Visão geral pela versão atual
+    i = s.index('/* ===== Visão geral'); j = s.index('\nasync function renderCo(', i)
+    open(f, 'w', encoding='utf-8').write(s[:i] + G + s[j:]); print('atualizado', f); sys.exit()
 R = [
     ("let cur=null,tab='emp';", "let cur=null,tab='ger';"),
     ("async function renderCo(c){", G + "\nasync function renderCo(c){"),

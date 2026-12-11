@@ -60,6 +60,8 @@ CD.radar=()=>CD._rad||(CD._rad=fetch('../radar-de-ofertas/',{cache:'no-cache'}).
   const L=raw[1].split('\n').map(l=>{const c=l.split('|');const S=(c[11]||'').split('^').filter(Boolean).map(x=>{const q=x.split('~');return{n:q[0],v:+q[1]||0,ix:q[2]||'',tx:q[3]||'',ve:q[4]||''}});const f=S.find(x=>x.tx)||S[0]||{};
     return{id:c[0],req:dt(c[1]),st:(dic.st||[])[+c[2]]||'',tipo:(dic.tp||[])[+c[3]]||'',em:ex(c[4]||''),ld:(dic.ld||[])[+c[5]]||'',vol:+c[9]||0,ns:+c[10]||0,tx:f.tx||'',ix:f.ix||'',ve:f.ve||''}});
   return{L,at}}).catch(()=>null));
+/* agenda de eventos das debêntures (scripts/agenda_base.py): series{código: ...prêmio} e eventos[[data, código, evento, valor_rs, pct_saldo]] */
+CD.agenda=()=>CD._age||(CD._age=fetch('dados/agenda_base.json.gz',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{const u=new Uint8Array(b);return u[0]===0x1f&&u[1]===0x8b?new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(u))}).catch(()=>null));
 /* nome para comparar: sem acento, sem S.A., Ltda., Cia. */
 const nrm=CD.nrm=s=>norm(s).replace(/\b(s a|sa|ltda|cia|companhia|em recuperacao judicial|holding|participacoes|e participacoes)\b/g,' ').replace(/\s+/g,' ').trim();
 const temNome=(txt,n)=>{n=nrm(n);if(n.length<4)return false;return(' '+nrm(txt)+' ').includes(' '+n+' ')};

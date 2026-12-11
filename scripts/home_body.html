@@ -49,14 +49,14 @@ ul.nw b.e{font-weight:600}
   <div class="kp" id="kp"></div>
   <p class="mut sm" id="kpn"></p>
 
-  <section class="blk" id="b-fav"><h2>Favoritos e alertas <a href="#" id="favhelp">Como favoritar</a></h2><p class="sub">Emissores marcados com a estrela na ficha. Alerta quando o spread abre mais de 0,20 p.p. na semana, o rating muda, sai fato relevante, há notícia no Morning, oferta nova ou vencimento em até 30 dias.</p><div id="fav"></div></section>
+  <section class="blk" id="b-fav"><h2>Favoritos e alertas <a href="#" id="favhelp">Como favoritar</a></h2><p class="sub">Emissores marcados com a estrela na ficha. Alerta quando o spread abre mais de 0,20 p.p. na semana, o rating muda, sai fato relevante, há notícia no Morning, oferta nova ou amortização/vencimento em até 30 dias.</p><div id="fav"></div></section>
 
   <div class="grid">
     <section class="blk"><h2>Spreads que mais andaram <a href="debentures.html">Debêntures →</a></h2><p class="sub" id="mvs">Séries IPCA+ com taxa ANBIMA, variação do spread sobre NTN-B na semana, em pontos percentuais.</p><div id="mov"></div></section>
     <section class="blk"><h2>Manchetes do Morning <a href="morning.html">Morning →</a></h2><p class="sub" id="mns"></p><div id="mor"></div></section>
     <section class="blk"><h2>Ofertas novas <a href="ofertas.html">Ofertas →</a></h2><p class="sub">Pedidos de registro na CVM nos últimos sete dias, por volume.</p><div id="ofe"></div></section>
     <section class="blk"><h2>Negócios do dia <a href="debentures.html">Debêntures →</a></h2><p class="sub" id="ngs">Negócios válidos da B3 (duas pontas, corretagem de 1 bp, a partir de R$ 1 milhão), maiores volumes.</p><div id="neg"></div></section>
-    <section class="blk"><h2>Eventos da semana <a href="debentures.html">Debêntures →</a></h2><p class="sub">Vencimentos finais de debêntures nos próximos sete dias e fatos relevantes dos últimos dois dias.</p><div id="eve"></div></section>
+    <section class="blk"><h2>Eventos da semana <a href="debentures.html">Debêntures →</a></h2><p class="sub">Amortizações e vencimentos de debêntures nos próximos sete dias e fatos relevantes dos últimos dois dias.</p><div id="eve"></div></section>
     <section class="blk"><h2>Fluxo dos fundos de crédito <a href="fundos.html">Fundos →</a></h2><p class="sub" id="fus"></p><div id="fun"></div></section>
   </div>
   <p class="note mut sm" style="margin-top:28px">Cada bloco leva à aba de detalhe. Busque qualquer emissor, código, fundo ou gestor com Ctrl+K (⌘K no Mac). Spread, rating e negócios só aparecem neste aparelho depois de abrir a aba Debêntures com a senha.</p>
@@ -128,14 +128,15 @@ CD.radar().then(R=>{if(!R){$('#ofe').innerHTML='<p class="vz">Radar indisponíve
   const lim=iso(new Date(Date.now()-7*864e5)),L=R.L.filter(x=>x.req>=lim).sort((a,b)=>b.vol-a.vol).slice(0,8);
   $('#ofe').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Emissor</th><th>Ativo</th><th class="n">Volume</th><th>Taxa</th><th class="n">Pedido</th></tr>${L.map(x=>`<tr><td class="w">${esc(x.em.slice(0,46))}</td><td>${esc(x.tipo.replace('Certificados de Recebíveis','CR').replace('Imobiliários','I').replace('do Agronegócio','A'))}</td><td class="n">${x.vol?brl(x.vol):'–'}</td><td>${esc(x.tx||'–')}</td><td class="n">${CD.dmy(x.req).slice(0,5)}</td></tr>`).join('')}</table></div>`:'<p class="vz">Nenhum pedido de oferta nos últimos sete dias.</p>'});
 
-/* ---- eventos da semana ---- */
-(()=>{const out=[];const lim=new Date(Date.now()+7*864e5);
-  if(cad)for(const[c,k]of Object.entries(cad.d)){const[d,m,y]=(k[5]||'').split('/').map(Number);if(!y)continue;const v=new Date(y,m-1,d);if(v>=new Date(hoje.toDateString())&&v<=lim&&(k[6]||0)>0)out.push({t:v,h:`<b>${esc(k[5].slice(0,5))}</b> · vencimento de <a href="debentures.html#${esc(c.toLowerCase())}">${esc(c)}</a> · ${ficha({n:k[0],cnpj:k[1],cd:(EM['c'+k[1]]||[])[5]})}<small>${brl(k[6]*1e6)} em circulação · ${esc(k[4]||'')}</small>`})}
-  out.sort((a,b)=>a.t-b.t);
+/* ---- eventos da semana (agenda de eventos das debêntures) ---- */
+CD.agenda().then(AG=>{const out=[];const lim=iso(new Date(Date.now()+7*864e5));let nj=0;
+  if(AG){const S=AG.series;for(const e of AG.eventos){if(e[0]<HJ||e[0]>lim)continue;if(e[2]==='Juros'){nj++;continue}const k=S[e[1]]||{};
+    out.push({v:e[3]||0,h:`<b>${esc(CD.dmy(e[0]).slice(0,5))}</b> · ${e[2]==='Vencimento'?'vencimento':'amortização'} de <a href="debentures.html#${esc(e[1].toLowerCase())}">${esc(e[1])}</a> · ${ficha({n:k.emissor||e[1],cnpj:k.cnpj,cd:(EM['c'+k.cnpj]||[])[5]})}<small>${e[3]!=null?brl(e[3]):'valor a confirmar'}${e[4]!=null?' · '+pc(e[4])+' do saldo':''} · ${esc(k.remuneracao||'')}${k.premio_resgate?' · prêmio de resgate '+esc(k.premio_resgate):''}</small>`})}}
+  out.sort((a,b)=>b.v-a.v);
   const fr=[];if(fat&&fat.f){const l2=iso(new Date(Date.now()-2*864e5));for(const[cd,L]of Object.entries(fat.f))for(const x of L)if(x[0]>=l2){const e=EM[cd];fr.push({d:x[0],h:`<b class="e">${e?ficha({n:e[1],cd}):esc(cd)}</b>: ${esc(x[1])}<small>Fato relevante · ${CD.dmy(x[0])}</small>`})}}
   fr.sort((a,b)=>b.d.localeCompare(a.d));
-  const L=[...out.slice(0,6).map(x=>x.h),...fr.slice(0,6).map(x=>x.h)];
-  $('#eve').innerHTML=(L.length?`<ul class="nw">${L.map(h=>`<li>${h}</li>`).join('')}</ul>`:'<p class="vz">Nada nos próximos sete dias.</p>')+'<p class="note mut sm">Juros, amortizações e prêmios de resgate entram aqui quando a agenda de eventos das debêntures estiver publicada.</p>'})();
+  const L=[...out.slice(0,7).map(x=>x.h),...fr.slice(0,5).map(x=>x.h)];
+  $('#eve').innerHTML=(L.length?`<ul class="nw">${L.map(h=>`<li>${h}</li>`).join('')}</ul>`:'<p class="vz">Nada nos próximos sete dias.</p>')+`<p class="note mut sm">${AG?`Maiores amortizações e vencimentos pelo valor do principal${out.length>7?` (${out.length} no total)`:''}; ${nj} pagamentos de juros previstos na semana. Agenda pelo cadastro do SND; amortização variável é estimada.`:'Agenda de eventos indisponível.'}</p>`});
 
 /* ---- fundos ---- */
 CD.json('dados/fundos.json').then(F=>{if(!F){$('#fun').innerHTML='<p class="vz">Fundos indisponíveis.</p>';return}
@@ -148,7 +149,7 @@ CD.json('dados/fundos.json').then(F=>{if(!F){$('#fun').innerHTML='<p class="vz">
 /* ---- favoritos e alertas ---- */
 const RK='creditdash-rt';
 async function favs(){const L=CD.fav.list();if(!L.length){$('#fav').innerHTML='<p class="vz">Nenhum favorito ainda. Abra a ficha de um emissor (Ctrl+K e o nome) e toque na estrela.</p>';return}
-  const R=await CD.radar();let snap={};try{snap=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){}
+  const [R,AGd]=await Promise.all([CD.radar(),CD.agenda()]);let snap={};try{snap=JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){}
   const lim7=iso(new Date(Date.now()-7*864e5)),lim30=iso(new Date(Date.now()-30*864e5)),fut30=new Date(Date.now()+30*864e5);
   const cards=L.map(o=>{const e=(o.cd&&EM[o.cd])||EM['c'+o.cnpj];const oo={n:o.n,cd:o.cd,cnpj:o.cnpj,rs:e?e[2]:''};const A=[];
     const P=CD.papeisDe(oo,cad,D);
@@ -162,7 +163,7 @@ async function favs(){const L=CD.fav.list();if(!L.length){$('#fav').innerHTML='<
     if(o.cd&&fat&&fat.f&&fat.f[o.cd]){const x=fat.f[o.cd].find(x=>x[0]>=lim7);if(x)A.push(`<span class="sg c">fato relevante ${CD.dmy(x[0]).slice(0,5)}: ${esc(x[1].slice(0,40))}</span>`)}
     const N=CD.noticiasDe(oo,mor).filter(n=>n.d>=iso(new Date(Date.now()-3*864e5)));if(N.length)A.push(`<span class="sg n">${N.length} ${N.length>1?'notícias':'notícia'} no Morning</span>`);
     if(R){const O=CD.ofertasDe(oo,R).filter(x=>x.req>=lim30);if(O.length)A.push(`<span class="sg b">oferta nova: ${esc(O[0].tipo)}${O[0].vol?' '+brl(O[0].vol):''}</span>`)}
-    if(cad){const v=[...P].map(c=>cad.d[c]).filter(k=>k&&(k[6]||0)>0).map(k=>{const[d,m,y]=k[5].split('/').map(Number);return{v:new Date(y,m-1,d),k}}).filter(x=>x.v>=new Date(hoje.toDateString())&&x.v<=fut30);if(v.length)A.push(`<span class="sg a">vencimento em ${v[0].k[5].slice(0,5)}</span>`)}
+    if(AGd){const f30=iso(fut30),ev=AGd.eventos.find(e=>P.has(e[1])&&e[2]!=='Juros'&&e[0]>=HJ&&e[0]<=f30);if(ev)A.push(`<span class="sg a">${ev[2]==='Vencimento'?'vencimento':'amortização'} em ${CD.dmy(ev[0]).slice(0,5)}${ev[3]?' · '+brl(ev[3]):''}</span>`)}
     return`<div class="${A.length?'al':''}"><div style="display:flex;gap:8px;align-items:center">${ficha(oo).replace('<a ','<a class="fn" ')}<span style="margin-left:auto">${CD.fav.button(oo).replace('class="cdstar"','class="cdstar mini"')}</span></div>${A.length?`<div class="sgs">${A.join('')}</div>`:'<span class="ok">Sem alertas.</span>'}</div>`});
   try{localStorage.setItem(RK,JSON.stringify(snap))}catch(e){}
   $('#fav').innerHTML=`<div class="fav">${cards.join('')}</div>`+(D?'':'<p class="note mut sm">Alertas de spread e rating precisam da área restrita: abra Debêntures com a senha neste aparelho.</p>')}
