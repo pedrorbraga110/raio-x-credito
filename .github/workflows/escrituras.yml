@@ -1,0 +1,31 @@
+name: Escrituras de debêntures (prêmios de resgate)
+on:
+  schedule:
+    - cron: '47 8 * * 1'   # segunda, 05h47 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['coleta/escrituras.py', '.github/workflows/escrituras.yml', 'dados/agenda_base.json.gz']
+permissions:
+  contents: write
+concurrency: {group: escrituras, cancel-in-progress: false}
+jobs:
+  escrituras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get install -y -q poppler-utils
+      - name: Coleta em lotes de 25 min, gravando cada lote
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          for i in 1 2 3 4 5 6 7; do
+            LIMITE_MIN=25 python coleta/escrituras.py | tee /tmp/log.txt
+            git add dados/escrituras_txt.json.gz
+            git commit -q -m "Escrituras $(date -u +%F) lote $i" || true
+            git pull -q --rebase origin ${GITHUB_REF_NAME} && git push -q origin HEAD:${GITHUB_REF_NAME}
+            grep -q 'tempo esgotado' /tmp/log.txt || break
+          done
