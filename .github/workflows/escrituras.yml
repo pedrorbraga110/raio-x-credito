@@ -1,0 +1,30 @@
+name: Escrituras de debêntures (prêmios de resgate)
+on:
+  schedule:
+    - cron: '47 8 * * 1'   # segunda, 05h47 em Brasília
+  workflow_dispatch:
+  push:
+    branches: [main, claude/project-thread-idy41m]
+    paths: ['coleta/escrituras.py', '.github/workflows/escrituras.yml', 'dados/agenda_base.json.gz']
+permissions:
+  contents: write
+concurrency: {group: escrituras, cancel-in-progress: false}
+jobs:
+  escrituras:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: sudo apt-get install -y -q poppler-utils
+      - run: python coleta/escrituras.py
+      - name: Grava no repositorio
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/escrituras_txt.json.gz
+          git commit -m "Escrituras $(date -u +%F)" || exit 0
+          git pull --rebase origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
