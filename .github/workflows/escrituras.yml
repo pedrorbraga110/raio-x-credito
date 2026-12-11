@@ -4,7 +4,7 @@ on:
     - cron: '47 8 * * 1'   # segunda, 05h47 em Brasília
   workflow_dispatch:
   push:
-    branches: [main, claude/project-thread-idy41m]
+    branches: [main]
     paths: ['coleta/escrituras.py', '.github/workflows/escrituras.yml', 'dados/agenda_base.json.gz']
 permissions:
   contents: write
