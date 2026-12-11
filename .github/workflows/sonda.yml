@@ -2,7 +2,7 @@ name: sonda-mercado
 on:
   push:
     branches: [claude/project-thread-0limq8]
-    paths: ['.github/workflows/sonda.yml', 'mercado.html', 'teste_tv.html']
+    paths: ['.github/workflows/sonda.yml', 'mercado.html']
 jobs:
   s:
     runs-on: ubuntu-latest
@@ -16,7 +16,7 @@ jobs:
           cat > s.js <<'JS'
           const {chromium}=require('playwright');
           (async()=>{const b=await chromium.launch();
-          for(const [w,h,n,th,pg] of [[1440,900,'teste','light','teste_tv.html'],[1440,900,'desk','light','mercado.html'],[390,844,'cel','dark','mercado.html']]){
+          for(const [w,h,n,th,pg] of [[1440,900,'desk','light','mercado.html'],[390,844,'cel','dark','mercado.html']]){
           const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:n==='cel'?2:1});
           p.on('console',m=>{if(m.type()==='error')console.log(n,'console',m.text().slice(0,200))});p.on('pageerror',e=>console.log(n,'pageerror',e.message));
           await p.addInitScript(t=>{localStorage.setItem('raiox-tema',t)},th);

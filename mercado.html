@@ -117,7 +117,7 @@ button.tema.fmt+button.tema{margin-left:8px}
 <div class="band">
   <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Mercado</h1>
-  <p id="sub">O monitor de cotações da mesa: Brasil, juros futuros, moedas, bolsas, juros globais e commodities, com atraso de cerca de 15 minutos, e as curvas do Tesouro e dos EUA.</p></div>
+  <p id="sub">O monitor de cotações da mesa: bolsa, juros futuros, dólar, moedas, bolsas lá fora e commodities, com atraso de cerca de 15 minutos, e as curvas do Tesouro e dos EUA.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="curva.html">Curva</a><a href="morning.html">Morning</a><a href="#" class="on" aria-current="page">Mercado</a></nav>
 
   <div class="tape" id="tape" aria-label="Fita de cotações"></div>
@@ -130,7 +130,7 @@ button.tema.fmt+button.tema{margin-left:8px}
   </div>
 
   <h2>Cotações <small>atraso de cerca de 15 minutos</small></h2>
-  <p class="sub">Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano; Treasuries e títulos de 10 anos em % ao ano.</p>
+  <p class="sub">Clique numa linha para abrir o gráfico no TradingView. Juros futuros (DI1) em taxa ao ano. Os juros dos EUA ficam na tabela mais abaixo, com o fechamento do dia.</p>
   <div class="mq" id="mq"></div>
 
   <h2>Títulos públicos <small id="d-br"></small></h2>
@@ -157,14 +157,14 @@ const hoje=new Date(Date.now()-3*36e5).toISOString().slice(0,10); // Brasília
 
 /* ---------- TradingView: widgets gratuitos (o TradingView libera B3 com 15 min de atraso) ---------- */
 const GR=[
- ['Brasil','B3 e câmbio',[['BMFBOVESPA:IBOV','Ibovespa'],['BMFBOVESPA:IBXX','IBrX 100'],['BMFBOVESPA:SMLL','Small caps'],['BMFBOVESPA:IFIX','IFIX'],['FX_IDC:USDBRL','Dólar à vista'],['BMFBOVESPA:WDO1!','Dólar futuro (mini)'],['FX_IDC:EURBRL','Euro'],['BMFBOVESPA:IMAB11','IMA-B (ETF IMAB11)']]],
+ ['Bolsa Brasil','B3',[['BMFBOVESPA:IBOV','Ibovespa'],['BMFBOVESPA:IND1!','Ibovespa futuro'],['BMFBOVESPA:IBXX','IBrX 100'],['BMFBOVESPA:SMLL','Small caps'],['BMFBOVESPA:IFIX','IFIX'],['BMFBOVESPA:IMAB11','IMA-B (ETF IMAB11)']]],
  ['Juros futuros','DI1 na B3, % ao ano',[['BMFBOVESPA:DI1F2027','DI jan/27'],['BMFBOVESPA:DI1F2028','DI jan/28'],['BMFBOVESPA:DI1F2029','DI jan/29'],['BMFBOVESPA:DI1F2030','DI jan/30'],['BMFBOVESPA:DI1F2031','DI jan/31'],['BMFBOVESPA:DI1F2033','DI jan/33'],['BMFBOVESPA:DI1F2035','DI jan/35']]],
- ['Juros globais','títulos de governo, % ao ano',[['TVC:US02Y','EUA 2 anos'],['TVC:US05Y','EUA 5 anos'],['TVC:US10Y','EUA 10 anos'],['TVC:US30Y','EUA 30 anos'],['TVC:BR10Y','Brasil 10 anos'],['TVC:DE10Y','Alemanha 10 anos'],['TVC:JP10Y','Japão 10 anos'],['TVC:MX10Y','México 10 anos']]],
- ['Moedas','',[['TVC:DXY','DXY'],['FX:EURUSD','Euro/dólar'],['FX:USDJPY','Dólar/iene'],['FX:GBPUSD','Libra/dólar'],['FX_IDC:USDMXN','Dólar/peso mexicano'],['FX_IDC:USDCLP','Dólar/peso chileno'],['FX_IDC:USDCNY','Dólar/yuan'],['BITSTAMP:BTCUSD','Bitcoin']]],
- ['Bolsas','índices e futuros',[['FOREXCOM:SPXUSD','S&P 500'],['FOREXCOM:NSXUSD','Nasdaq 100'],['FOREXCOM:DJI','Dow Jones'],['TVC:VIX','VIX'],['INDEX:DEU40','DAX'],['FOREXCOM:UKXGBP','FTSE 100'],['INDEX:NKY','Nikkei 225'],['TVC:HSI','Hang Seng']]],
- ['Commodities','futuros e à vista',[['TVC:UKOIL','Petróleo Brent'],['TVC:USOIL','Petróleo WTI'],['TVC:GOLD','Ouro'],['TVC:SILVER','Prata'],['COMEX:HG1!','Cobre'],['SGX:FEF1!','Minério de ferro'],['CBOT:ZS1!','Soja'],['NYMEX:NG1!','Gás natural']]]
+ ['Dólar e real','à vista e futuro',[['FX_IDC:USDBRL','Dólar à vista'],['BMFBOVESPA:DOL1!','Dólar futuro'],['BMFBOVESPA:WDO1!','Minidólar'],['FX_IDC:EURBRL','Euro'],['FX_IDC:GBPBRL','Libra']]],
+ ['Moedas lá fora','',[['CAPITALCOM:DXY','DXY'],['FX:EURUSD','Euro/dólar'],['FX:USDJPY','Dólar/iene'],['FX:GBPUSD','Libra/dólar'],['FX_IDC:USDMXN','Dólar/peso mexicano'],['FX_IDC:USDCLP','Dólar/peso chileno'],['FX_IDC:USDCNY','Dólar/yuan'],['BITSTAMP:BTCUSD','Bitcoin']]],
+ ['Bolsas lá fora','índices',[['FOREXCOM:SPXUSD','S&P 500'],['FOREXCOM:NSXUSD','Nasdaq 100'],['FOREXCOM:DJI','Dow Jones'],['CAPITALCOM:VIX','VIX'],['INDEX:DEU40','DAX'],['FOREXCOM:UKXGBP','FTSE 100'],['INDEX:NKY','Nikkei 225'],['HSI:HSI','Hang Seng']]],
+ ['Commodities','',[['TVC:UKOIL','Petróleo Brent'],['TVC:USOIL','Petróleo WTI'],['TVC:GOLD','Ouro'],['TVC:SILVER','Prata'],['CAPITALCOM:COPPER','Cobre'],['CAPITALCOM:SOYBEAN','Soja'],['CAPITALCOM:NATURALGAS','Gás natural'],['BMFBOVESPA:CCM1!','Milho (B3)']]]
 ];
-const TAPE=[['BMFBOVESPA:IBOV','Ibovespa'],['FX_IDC:USDBRL','Dólar'],['TVC:DXY','DXY'],['FOREXCOM:SPXUSD','S&P 500'],['TVC:US10Y','EUA 10a'],['BMFBOVESPA:DI1F2029','DI jan/29'],['TVC:UKOIL','Brent'],['TVC:GOLD','Ouro'],['BITSTAMP:BTCUSD','Bitcoin']];
+const TAPE=[['BMFBOVESPA:IBOV','Ibovespa'],['FX_IDC:USDBRL','Dólar'],['BMFBOVESPA:DI1F2029','DI jan/29'],['BMFBOVESPA:DI1F2031','DI jan/31'],['CAPITALCOM:DXY','DXY'],['FOREXCOM:SPXUSD','S&P 500'],['TVC:UKOIL','Brent'],['TVC:GOLD','Ouro'],['BITSTAMP:BTCUSD','Bitcoin']];
 const tema=()=>document.documentElement.dataset.theme==='dark'?'dark':'light';
 function tv(el,tipo,cfg){
   el.innerHTML='';const c=document.createElement('div');c.className='tradingview-widget-container';c.style.height='100%';
@@ -229,7 +229,7 @@ try{
   $('#t-sofr').innerHTML=CAB.replace('{t}','SOFR')+'<tbody>'+E.sofr.S.map((n,k)=>linha(n==='SOFR'?'SOFR (overnight)':n,D,E.sofr.R.map(x=>x?x[k]:null),is)).join('')+'</tbody>';
 }catch(e){$('#t-us').innerHTML='<tbody><tr><td class="empty">Não foi possível carregar os juros dos EUA.</td></tr></tbody>'}
 
-$('#note').innerHTML=`Fontes: cotações dos quadros e da fita pelos <a href="https://br.tradingview.com/widget/" target="_blank" rel="noopener">widgets gratuitos do TradingView</a>, que mostram dados da B3 com cerca de 15 minutos de atraso (outras bolsas também podem ter atraso); o CreditDash não grava essas cotações. Selic, CDI, IPCA e PTAX pela API pública do Banco Central (SGS e PTAX), lidas na hora em que a página abre. Títulos públicos pela taxa de resgate da manhã do Tesouro Direto (Tesouro Transparente), atualizada às 8h15 e às 18h30 nos dias úteis; Treasuries, TIPS e SOFR pelo U.S. Treasury e pelo Fed de Nova York. Inflação implícita dos EUA pela equação de Fisher. CDS e EMBI não aparecem porque só existem em fontes pagas (S&amp;P/IHS Markit, ICE, J.P. Morgan). A curva completa, com inflação implícita do Brasil e comparação de datas, está na aba <a href="curva.html">Curva</a>.`;
+$('#note').innerHTML=`Fontes: cotações dos quadros e da fita pelos <a href="https://br.tradingview.com/widget/" target="_blank" rel="noopener">widgets gratuitos do TradingView</a>, que mostram dados da B3 com cerca de 15 minutos de atraso (outras bolsas também podem ter atraso); o CreditDash não grava essas cotações. DXY, VIX, cobre, soja e gás natural vêm de CFDs da Capital.com que acompanham o índice ou o contrato futuro (o índice oficial do dólar é licenciado pela ICE). Taxas de títulos de governo em tempo real e minério de ferro não estão liberados nos widgets gratuitos. Selic, CDI, IPCA e PTAX pela API pública do Banco Central (SGS e PTAX), lidas na hora em que a página abre. Títulos públicos pela taxa de resgate da manhã do Tesouro Direto (Tesouro Transparente), atualizada às 8h15 e às 18h30 nos dias úteis; Treasuries, TIPS e SOFR pelo U.S. Treasury e pelo Fed de Nova York. Inflação implícita dos EUA pela equação de Fisher. CDS e EMBI não aparecem porque só existem em fontes pagas (S&amp;P/IHS Markit, ICE, J.P. Morgan). A curva completa, com inflação implícita do Brasil e comparação de datas, está na aba <a href="curva.html">Curva</a>.`;
 document.querySelector('.tabs a.on')?.scrollIntoView({inline:'center',block:'nearest'});scrollTo(0,0);
 })();
 </script>
