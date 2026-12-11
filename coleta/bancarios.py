@@ -226,7 +226,7 @@ def main():
             q = peq[(raiz, t, ix, ano)]; q[0] += a[0]; q[1] += b[0]; q[2] += a[2]; q[3] += 1; q[4] += a[3]
             continue
         if cn not in fidx:
-            gn = G.get(cn) or 'Gestor não informado'
+            gn = G.get(cn) or 'Asset não informada'
             if gn not in gidx:
                 gidx[gn] = len(gl); gl.append(gn)
             fidx[cn] = len(fundos)

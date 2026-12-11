@@ -113,6 +113,8 @@ select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px s
 .ctl{gap:10px}select{max-width:none;flex:1}
 }
 .bar.hl .n{font-weight:700;color:var(--ink)}.bar.hl .t i{background:var(--acc)}
+.tbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:14px 0 8px}.ord select{min-height:36px;font-size:14px}
+.ficha2{position:relative}.ficha2>h3:first-of-type{padding-right:48px}.fx{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%;font-size:16px}
 .mix{display:flex;width:120px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft);margin-left:auto}.mix i{display:block;height:100%}
 </style></head>
 <body>
@@ -132,7 +134,8 @@ select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px s
   </div>
   <div class="kpis" id="kpis"></div>
   <p class="mut sm" id="kref"></p>
-  <div class="scroll" style="margin-top:14px"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <div class="tbar"><div class="lgd" id="lgd"></div><label class="seg ord"><span>Ordenar por</span><select id="ord" aria-label="Ordenar a lista"></select></label></div>
+  <div class="scroll"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
   <button class="more" id="more" hidden>Mostrar mais</button>
   <div id="ficha"></div>
   <p class="note" id="note"></p>
@@ -149,14 +152,14 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 let D;
 try{D=window.__BANC__||await fetch('dados/bancarios.json',{cache:'no-cache'}).then(r=>r.json())}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados.</p>';return}
 const T=D.T,IX=D.IX,B=D.B;
-const CORES=['var(--acc)','#F9C113','#707971','light-dark(#b8c9dd,#4f6a8c)','light-dark(#494849,#b9b8b9)','light-dark(#dfe3e8,#3a4656)'];
+const CORES=['var(--acc)','#F9C113','#707971','light-dark(#b8c9dd,#4f6a8c)','light-dark(#494849,#b9b8b9)','light-dark(#c3cbd5,#3a4656)'];
 const cnpjF=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
 const taxa=(ix,t)=>!t?IX[ix]:ix===0?nf.format(t)+'% CDI':ix===1?'CDI + '+nf.format(t)+'%':ix===2?'IPCA + '+nf.format(t)+'%':ix===3?nf.format(t)+'% a.a.':IX[ix]+' '+nf.format(t);
 const vencBR=v=>v?mesBR(v):'–';
 const ref=D.ref,refM=Math.floor(ref/100)*12+ref%100-1;
 const prazo=v=>v?(Math.floor(v/100)*12+v%100-1-refM)/12:null;
-const FAIXAS=['Até 1 ano','1 a 2 anos','2 a 3 anos','3 a 5 anos','Acima de 5 anos','Sem data'];
-const faixa=v=>{const a=prazo(v);return a==null?5:a<=1?0:a<=2?1:a<=3?2:a<=5?3:4};
+const FAIXAS=['Até 1 ano','1 a 2 anos','2 a 3 anos','3 a 5 anos','5 a 10 anos','10 a 30 anos','Acima de 30 anos (perpétuas)','Sem data'];
+const faixa=v=>{const a=prazo(v);return a==null?7:a<=1?0:a<=2?1:a<=3?2:a<=5?3:a<=10?4:a<=30?5:6};
 const st={vis:'ge',ba:'',tp:new Set(T.map((_,i)=>i)),ix:new Set(IX.map((_,i)=>i)),q:'',n:50,sort:['v',-1],sel:null};
 try{const o=JSON.parse(localStorage.getItem('bancarios-v2')||'null');if(o){if(['ba','ge','fu'].includes(o.vis))st.vis=o.vis;if(Array.isArray(o.tp)&&o.tp.length)st.tp=new Set(o.tp.filter(i=>i<T.length))}}catch(e){}
 const salva=()=>{try{localStorage.setItem('bancarios-v2',JSON.stringify({vis:st.vis,tp:[...st.tp]}))}catch(e){}};
@@ -173,12 +176,12 @@ if(temI.size<2)$('#fix').hidden=true;
  $('#fba').onchange=e=>{st.ba=e.target.value;st.sel=null;st.n=50;tudo()}}
 const fundo=i=>i<0?{n:'Posições menores que R$ 100 mil (somadas)',g:'Diversos'}:{n:D.F[i][0],g:D.G[D.F[i][1]],cn:D.F[i][2],pl:D.F[i][3]};
 const kBa=p=>p[0],kGe=p=>p[4]<0?'Diversos':D.G[D.F[p[4]][1]],kFu=p=>p[4];
-function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),b:new Set(),P:[],pz:0,pw:0});g.v+=p[5];g.a+=p[6];if(p[4]>=0)g.f.add(p[4]);g.b.add(p[0]);g.P.push(p);const a=prazo(p[3]);if(a!=null&&p[5]>0){g.pz+=a*p[5];g.pw+=p[5]}}return[...m.values()]}
+function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),b:new Set(),P:[],pz:0,pw:0});g.v+=p[5];g.a+=p[6];if(p[4]>=0)g.f.add(p[4]);g.b.add(p[0]);g.P.push(p);const a=prazo(p[3]);if(a!=null&&a<=30&&p[5]>0){g.pz+=a*p[5];g.pw+=p[5]}}return[...m.values()]}
 const pz=g=>g.pw>0?g.pz/g.pw:null;
-let PF;
+let PF;const TOTF=()=>D.P.reduce((s,p)=>s+(st.tp.has(p[1])&&st.ix.has(p[2])?p[5]:0),0);
 function kpis(){const g=agrupa(PF,()=>0)[0]||{v:0,a:0,pw:0,pz:0};
   const nb=new Set(PF.map(kBa)).size,ng=new Set(PF.filter(p=>p[4]>=0).map(kGe)).size,nfu=new Set(PF.filter(p=>p[4]>=0).map(kFu)).size,p=pz(g);
-  $('#kpis').innerHTML=[[f2(g.v/1000)+' bi',`Em fundos em ${mesBR(D.ref)}`,''],[sg(g.v-g.a)+' mi',`Variação sobre ${mesBR(D.ant)}`,cl(g.v-g.a)],[ni.format(nb),'Bancos emissores',''],[ni.format(ng),'Assets',''],[ni.format(nfu),'Fundos',''],[p==null?'–':nf.format(p)+' anos','Prazo médio até o vencimento','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  $('#kpis').innerHTML=[[f2(g.v/1000)+' bi',`Em fundos em ${mesBR(D.ref)}`,''],[sg(g.v-g.a)+' mi',`Variação sobre ${mesBR(D.ant)}`,cl(g.v-g.a)],st.ba!==''?[nf.format(g.v/(TOTF()||1)*100)+'%',`de todos os ativos bancários nos fundos`,'']:[ni.format(nb),'Bancos emissores',''],[ni.format(ng),'Assets',''],[ni.format(nfu),'Fundos',''],[p==null?'–':nf.format(p)+' anos','Prazo médio até o vencimento','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
   const s=D.sigilo[D.recente];
   $('#kref').innerHTML=`Valores em R$. Carteira de ${mesBR(D.ref)}, a mais recente sem posições sob sigilo.`+(D.recente!==D.ref&&s?` A de ${mesBR(D.recente)} ainda tem R$ ${f2(s)} mi em ativos bancários sob sigilo, sem o banco identificado.`:'')}
 function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
@@ -188,6 +191,9 @@ function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
   t.tBodies[0].innerHTML=rows.slice(0,st.n).map((r,i)=>`<tr data-i="${i}" tabindex="0" class="${st.sel!=null&&String(r.k)===String(st.sel)?'sel':''}">`+cols.map(c=>`<td class="${c.l?'l':''} ${c.c?c.c(r):''} ${c.m?'m-'+c.m:''}" data-l="${esc(c.h)}"${c.s?` data-s="${c.s}"`:''}>${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="l mut">Nada com esses filtros.</td></tr>`;
   t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
   t.tBodies[0].querySelectorAll('tr[data-i]').forEach(tr=>{const r=rows[+tr.dataset.i];const go=()=>{st.sel=r.k;ficha(r);t.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel')};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('#ord').innerHTML=cols.filter(c=>!c.l&&c.k!=='lf').map(c=>`<option value="${c.k}" ${c.k===k?'selected':''}>${esc(c.h.replace(/ \(.*\)$/,''))}</option>`).join('');
+  $('#ord').onchange=e=>{st.sort=[e.target.value,-1];tabelaVis()};
+  $('#lgd').innerHTML=T.map((x,i)=>st.tp.has(i)&&temT.has(i)?`<span><i style="background:${CORES[i]};height:10px;width:10px;border-radius:2px"></i>${x}</span>`:'').join('');
   $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
 const Vcol={k:'v',m:'v',h:'Em fundos (R$ mi)',f:r=>f2(r.v)},Dcol={k:'d',m:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)},PZcol={k:'pzm',h:'Prazo médio (anos)',f:r=>r.pzm==null?'–':nf.format(r.pzm)};
 const mix=r=>{const v=T.map(()=>0);for(const p of r.P)v[p[1]]+=p[5];const s=v.reduce((a,b)=>a+b,0)||1;return`<span class="mix" title="${T.map((t,i)=>v[i]?t+' '+nf.format(v[i]/s*100)+'%':'').filter(Boolean).join(' · ')}">${v.map((x,i)=>x>0?`<i style="width:${x/s*100}%;background:${CORES[i]}"></i>`:'').join('')}</span>`};
@@ -220,11 +226,12 @@ function ficha(r){const el=$('#ficha');let aviso='';
     h=`<h3>${esc(b[0])}</h3><p class="mut sm">${b[1]?'CNPJ raiz '+b[1].split(',').map(x=>x.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1.$2.$3')).join(', ')+' · ':''}${resumo}, em ${r.f.size} fundos.</p>`+quad(`<h3 class="fh">Por asset (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k,20),tot)}`,bt(),bp,bi)+tf}
   else if(st.vis==='ge'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">${resumo}, em ${r.b.size} ${r.b.size===1?'banco':'bancos'}, por ${r.f.size} ${r.f.size===1?'fundo':'fundos'}.</p>${aviso}`+quad(`<h3 class="fh">Por banco (R$ mi · % da carteira bancária)</h3>${barras(top(P,kBa,k=>B[k][0],25),tot)}`,bt(),bp,bi)+tf}
   else{const f=fundo(r.k);h=`<h3>${esc(curto(f.n))}</h3><p class="mut sm">${esc(f.g)}${f.cn?' · CNPJ '+cnpjF(f.cn):''}${f.pl?' · PL R$ '+f2(f.pl)+' mi':''} · ${resumo}${f.pl?', '+nf.format(tot/f.pl*100)+'% do PL':''}.</p>${aviso}`+quad(`<h3 class="fh">Por banco (R$ mi · % do total)</h3>${barras(top(P,kBa,k=>B[k][0]),tot)}`,bt(),bp,bi)+tf}
-  el.innerHTML=`<section class="ficha2" id="f2">${h}</section>`;
+  el.innerHTML=`<section class="ficha2" id="f2"><button class="fx" id="fx" type="button" aria-label="Fechar ficha">✕</button>${h}</section>`;
+  $('#fx').onclick=()=>{el.innerHTML='';st.sel=null;$('#tb').querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));$('#tb').scrollIntoView({behavior:'smooth',block:'start'})};
   $('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
 function tudo(){const b=st.ba===''?-1:+st.ba;PF=D.P.filter(p=>st.tp.has(p[1])&&st.ix.has(p[2])&&(b<0||p[0]===b));kpis();tabelaVis();$('#ficha').innerHTML=''}
 let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.n=50;tabelaVis()},150)};
-$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, bloco de depósitos a prazo e outros títulos de instituição financeira, valor de mercado no fim do mês. Bancos agrupados pela raiz do CNPJ do emissor, com nome comercial; asset = gestora do fundo no cadastro da CVM. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(D.ref)} menos valor em ${mesBR(D.ant)}: inclui compras, vendas, marcação, juros e vencimentos. Prazo médio ponderado pelo valor, contado de ${mesBR(D.ref)} até o vencimento. Taxa média ponderada pelo valor, como informada pelo fundo. Posições menores que R$ 100 mil nos dois meses aparecem somadas. Dados de ${new Date(D.gen).toLocaleDateString('pt-BR')}.`;
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, bloco de depósitos a prazo e outros títulos de instituição financeira, valor de mercado no fim do mês. Bancos agrupados pela raiz do CNPJ do emissor, com nome comercial; asset = gestora do fundo no cadastro da CVM. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(D.ref)} menos valor em ${mesBR(D.ant)}: inclui compras, vendas, marcação, juros e vencimentos. Prazo médio ponderado pelo valor, contado de ${mesBR(D.ref)} até o vencimento. Prazos acima de 30 anos (LFs perpétuas) ficam fora do prazo médio. Taxa média ponderada pelo valor, como informada pelo fundo. A CVM não separa LF subordinada da sênior: todas aparecem como LF. "Outros" = títulos que o fundo classificou como outros no bloco de instituição financeira. Posições menores que R$ 100 mil nos dois meses aparecem somadas. Dados de ${new Date(D.gen).toLocaleDateString('pt-BR')}.`;
 tudo();
 })();
 </script>
