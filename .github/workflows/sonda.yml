@@ -1,0 +1,27 @@
+name: sonda-mercado
+on:
+  push:
+    branches: [claude/project-thread-0limq8]
+    paths: ['.github/workflows/sonda.yml']
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          for u in \
+           'https://query1.finance.yahoo.com/v8/finance/chart/%5EBVSP?interval=15m&range=1d' \
+           'https://query2.finance.yahoo.com/v7/finance/spark?symbols=%5EBVSP,BRL%3DX,DX-Y.NYB,%5EGSPC&range=1d&interval=15m' \
+           'https://stooq.com/q/l/?s=%5Espx+usdbrl+%5Ebvp&f=sd2t2ohlcvn&h&e=csv' \
+           'https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL' \
+           'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT' \
+           'https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=.BVSP%7C.SPX%7C.DXY&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json' \
+           'https://www.tesourodireto.com.br/json/br/com/b3/tesourodireto/service/api/treasurybondsinfo.json' \
+           'https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS' \
+           'https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda=%27USD%27&@dataInicial=%2712-01-2026%27&@dataFinalCotacao=%2712-11-2026%27&$format=json' \
+           'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd' \
+           'https://scanner.tradingview.com/symbol?symbol=BMFBOVESPA:IBOV&fields=close,change' \
+          ; do
+            echo "=== $u"
+            curl -sS -m 20 -A "$UA" -H 'Origin: https://pedrorbraga110.github.io' -D /tmp/h -o /tmp/b "$u"; head -1 /tmp/h; grep -i 'access-control-allow-origin' /tmp/h; head -c 600 /tmp/b; echo
+          done
