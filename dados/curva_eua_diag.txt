@@ -1,0 +1,24 @@
+daily_treasury_yield_curve 2020: 251 dias
+daily_treasury_yield_curve 2021: 251 dias
+daily_treasury_yield_curve 2022: 249 dias
+daily_treasury_yield_curve 2023: 250 dias
+daily_treasury_yield_curve 2024: 250 dias
+daily_treasury_yield_curve 2025: 249 dias
+daily_treasury_yield_curve cabeçalho: ['Date', '1 Mo', '1.5 Month', '2 Mo', '3 Mo', '4 Mo', '6 Mo', '1 Yr', '2 Yr', '3 Yr', '5 Yr', '7 Yr', '10 Yr', '20 Yr', '30 Yr']
+daily_treasury_yield_curve 2026: 236 dias
+daily_treasury_real_yield_curve 2020: 251 dias
+daily_treasury_real_yield_curve 2021: 251 dias
+daily_treasury_real_yield_curve 2022: 249 dias
+daily_treasury_real_yield_curve 2023: 250 dias
+daily_treasury_real_yield_curve 2024: 250 dias
+daily_treasury_real_yield_curve 2025: 249 dias
+daily_treasury_real_yield_curve cabeçalho: ['Date', '5 YR', '7 YR', '10 YR', '20 YR', '30 YR']
+daily_treasury_real_yield_curve 2026: 236 dias
+SOFR NY Fed: 1734 dias
+datas 1737 (2020-01-02 a 2026-12-11)
+prazos UST (meses): [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 12, 24, 36, 60, 84, 120, 240, 360]
+prazos TIPS (meses): [60, 84, 120, 240, 360]
+último dia UST: None
+último dia TIPS: None
+último dia SOFR: [None, 3.94574, 3.91317, 3.79806]
+tamanho 246544
