@@ -1,4 +1,4 @@
-name: Curva de juros (Tesouro)
+name: Curva de juros (Tesouro, Treasuries e SOFR)
 on:
   schedule:
     - cron: '15 11 * * 1-5'   # dias úteis, 08h15 em Brasília
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['coleta/curva.py', '.github/workflows/curva.yml']
+    paths: ['coleta/curva.py', 'coleta/curva_eua.py', '.github/workflows/curva.yml']
 permissions:
   contents: write
 concurrency: {group: curva, cancel-in-progress: false}
@@ -19,11 +19,14 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: python coleta/curva.py
+      - name: Juros nos EUA (Treasuries e SOFR)
+        run: python coleta/curva_eua.py || echo '::warning::curva dos EUA falhou'
       - name: Grava no repositorio
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add dados/curva.json dados/curva_diag.txt
+          git add dados/curva_eua.json dados/curva_eua_diag.txt 2>/dev/null || true
           git commit -m "Curva de juros $(date -u +%F)" || exit 0
           git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
           git push origin HEAD:${GITHUB_REF_NAME}
