@@ -1,0 +1,123 @@
+colunas cda_fi_BLC_5_202605.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
+amostra cda_fi_BLC_5_202605.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '00.322.699/0001-06', 'DENOM_SOCIAL': 'BRADESCO H FIF - CLASSE DE INVESTIMENTO RF REFERENCIADA DI CRED PRIV LP EXECUTIVO - RESP LIMITADA', 'DT_COMPTC': '2026-05-31', 'TP_APLIC': 'Depósitos a prazo e outros títulos de IF', 'TP_ATIVO': 'DPGE', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '18.000000', 'VL_MERC_POS_FINAL': '24189025.68', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '2026-08-29', 'CNPJ_EMISSOR': '61.186.680/0001-74', 'EMISSOR': 'BMG', 'DT_VENC': '2026-09-11', 'TITULO_POSFX': 'S', 'CD_INDEXADOR_POSFX': 'DI1', 'DS_INDEXADOR_POSFX': 'DI de um dia', 'PR_INDEXADOR_POSFX': '100.000000', 'PR_CUPOM_POSFX': '0.439976', 'PR_TAXA_PREFX': '', 'RISCO_EMISSOR': 'N', 'AG_RISCO': '', 'DT_RISCO': '', 'GRAU_RISCO': ''}
+202605: 25719 fundos com PL, 53805 posições bancárias, identificado R$ 898.0 bi, sigiloso R$ 0.0 bi
+tipos em 202605 (R$ bi):
+  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 718.76
+  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 139.14
+  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 30.85
+  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 9.12
+  ('Depósitos a prazo e outros títulos de IF', 'CDB Vinculado', 'CDB/RDB') 0.15
+  ('Títulos ligados ao agronegócio', 'LCA', 'LCI/LCA') 0.01
+  ('Depósitos a prazo e outros títulos de IF', 'Letra de Câmbio/ Letra Hipotecária/ Letra Imobiliária', 'Outros') 0.01
+  ('Depósitos a prazo e outros títulos de IF', 'Título Privado', 'Outros') 0.00
+indexadores em 202605 (linhas):
+  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 80365
+  ('DI DE UM DIA', 'pi>0', '', '') 4501
+  ('', '', '', 'pre>0') 3364
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 2144
+  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 1211
+  ('TAXA SELIC', 'pi>0', 'cp>0', '') 738
+  ('OUTROS', 'pi>0', 'cp>0', '') 439
+  ('TAXA SELIC', 'pi>0', '', '') 197
+  ('TAXA DE JURO PREFIXADA', 'pi>0', '', '') 133
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 90
+  ('', '', '', '') 75
+  ('DI DE UM DIA', '', '', '') 18
+  ('DOLAR COMERCIAL', 'pi>0', 'cp>0', '') 2
+  ('OUTROS', 'pi>0', '', '') 1
+  ('TAXA REFERENCIAL', 'pi>0', 'cp>0', '') 1
+202606: 26271 fundos com PL, 54135 posições bancárias, identificado R$ 920.8 bi, sigiloso R$ 0.0 bi
+202607: 25633 fundos com PL, 54099 posições bancárias, identificado R$ 924.1 bi, sigiloso R$ 0.0 bi
+202608: 25646 fundos com PL, 53867 posições bancárias, identificado R$ 941.1 bi, sigiloso R$ 0.1 bi
+202609: 25634 fundos com PL, 25255 posições bancárias, identificado R$ 472.5 bi, sigiloso R$ 481.9 bi
+202610: 25536 fundos com PL, 25183 posições bancárias, identificado R$ 478.1 bi, sigiloso R$ 480.4 bi
+colunas cda_fi_BLC_5_202611.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
+amostra cda_fi_BLC_5_202611.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '00.598.452/0001-17', 'DENOM_SOCIAL': 'MERCANTIL PLENO RENDA FIXA REFERENCIADO DI LONGO PRAZO  FIF - RESPONSABILIDADE LIMITADA', 'DT_COMPTC': '2026-11-30', 'TP_APLIC': 'Depósitos a prazo e outros títulos de IF', 'TP_ATIVO': 'CDB/ RDB', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '0.000000', 'VL_VENDA_NEGOC': '0.00', 'QT_AQUIS_NEGOC': '0.000000', 'VL_AQUIS_NEGOC': '0.00', 'QT_POS_FINAL': '500.000000', 'VL_MERC_POS_FINAL': '517461.66', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '', 'CNPJ_EMISSOR': '13.220.493/0001-17', 'EMISSOR': 'BR PARTNERS BAN', 'DT_VENC': '2027-02-22', 'TITULO_POSFX': 'S', 'CD_INDEXADOR_POSFX': 'DI1', 'DS_INDEXADOR_POSFX': 'DI de um dia', 'PR_INDEXADOR_POSFX': '102.000000', 'PR_CUPOM_POSFX': '0.000000', 'PR_TAXA_PREFX': '', 'RISCO_EMISSOR': 'N', 'AG_RISCO': '', 'DT_RISCO': '', 'GRAU_RISCO': ''}
+202611: 18935 fundos com PL, 20935 posições bancárias, identificado R$ 426.4 bi, sigiloso R$ 368.7 bi
+tipos em 202611 (R$ bi):
+  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 318.18
+  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 90.73
+  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 14.28
+  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 3.15
+  ('Títulos ligados ao agronegócio', 'LCA', 'LCI/LCA') 0.02
+  ('Depósitos a prazo e outros títulos de IF', 'Letra de Câmbio/ Letra Hipotecária/ Letra Imobiliária', 'Outros') 0.02
+indexadores em 202611 (linhas):
+  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 24249
+  ('DI DE UM DIA', 'pi>0', '', '') 1710
+  ('', '', '', 'pre>0') 1635
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 825
+  ('OUTROS', 'pi>0', 'cp>0', '') 322
+  ('DI DE UM DIA', '', '', '') 162
+  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 132
+  ('TAXA SELIC', 'pi>0', 'cp>0', '') 114
+  ('TAXA SELIC', 'pi>0', '', '') 85
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', '', '', '') 11
+  ('TAXA DE JURO PREFIXADA', 'pi>0', '', '') 8
+  ('TAXA SELIC', '', '', '') 5
+  ('', '', '', '') 4
+  ('TAXA DE JURO PREFIXADA', '', '', '') 2
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 2
+referência 202608, anterior 202607
+bancos 214, fundos 3147, gestores 258, posições 56050; total R$ 941.15 bi
+maiores bancos (R$ bi):
+  Bradesco | 60746948,33147315 160.72
+  Caixa | 00360305 97.28
+  BTG Pactual | 30306294,59281253,15073274,20800902 88.69
+  Santander | 90400888,05707616,61472676,33517640,51014223 71.79
+  Banco do Brasil | 00000000 63.99
+  Itaú | 60872504,60701190,22048558 52.47
+  Safra | 58160789,03017677 51.65
+  BV | 59588111 43.48
+  Daycoval | 62232889 23.29
+  XP | 33264668,16838421,02332886 21.40
+  Volkswagen | 59109165,59104422 21.21
+  Sicredi | 01181521,70241658 18.07
+  ABC Brasil | 28195667 16.94
+  Nubank | 30680829,18236120 14.59
+  Mercantil | 17184037,33040601,06018000 12.04
+  Stellantis | 62237425,03502961 11.81
+  Concórdia | 10264663 10.77
+  C6 Bank | 61348538,31872495,46895696 10.03
+  Mercado Pago | 37679449 9.79
+  Agibank | 10664513,13660104 9.24
+  RCI (Renault) | 62307848,61784278 9.23
+  Banco GM | 59274605 8.46
+  Banrisul | 92702067,15570431 7.61
+  Porto Bank | 04862600,02149205 7.33
+  Stone | 53505601,16501555 7.28
+  Paraná Banco | 14388334 6.43
+  Citi | 33479023,33042953 5.72
+  Toyota | 03215790,02977348 5.66
+  Mercedes-Benz | 60814191 5.45
+  Sicoob | 02038232 5.07
+  CNH | 02992446 5.04
+  Scania | 11417016 3.89
+  BR Partners | 13220493,11353770,10739356 3.79
+  BMG | 61186680 3.54
+  Scotiabank | 29030467 3.26
+  Pan | 59285411 3.07
+  Bocom BBM | 15114366 3.06
+  Inter | 00416968,18945670 2.90
+  Rabobank | 01023570 2.67
+  Goldman Sachs | 04332281,09605581 2.65
+  Banco Industrial | 31895683 2.47
+  Honda | 03634220 2.39
+  DLL | 05040481 2.17
+  Carrefour (CSF) | 08357240 2.06
+  J.P. Morgan | 02801938,33172537,07764558 1.80
+  John Deere | 91884981,89674782 1.77
+  Deutsche Bank | 62331228,23511655 1.70
+  Traton | 52067630 1.49
+  Yamaha | 10371492 1.32
+  Rodobens | 33603457,67010660 1.00
+  HSBC | 53518684,01701201 0.95
+  Inbursa | 04866275 0.81
+  Crédit Agricole | 75647891 0.78
+  CCB Brasil | 07450604 0.73
+  Haitong | 34111187,33894445 0.66
+  BNB | 07237373 0.63
+  Sumitomo Mitsui | 60518222 0.58
+  BDMG | 38486817 0.51
+  Randon | 11476673,89086144 0.51
+  Pine | 62144175 0.43
+tamanho 2745694

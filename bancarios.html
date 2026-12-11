@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
+<title>CreditDash · Ativos bancários</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
+<meta name="claude:search" content="Visão de ativos bancários do CreditDash: LF, CDB, DPGE e letras que os fundos carregam, por banco emissor, gestor e fundo, com evolução mensal, prazos e indexadores, a partir da carteira mensal (CDA) entregue à CVM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: mesa de gráficos de jornal financeiro; sóbrio, preciso.
+   IDEA: o livro de registro de quem tem cada papel, como a lista de maiores credores de um prospecto.
+   PICTURE: a tabela de emissores na primeira tela e, ao tocar, a ficha com barras de quem carrega.
+   COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
+   LAYOUT: faixa marinha, seletor de visão e filtros numa linha, KPIs, tabela, ficha embaixo. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+:root{--px:max(5vw,16px)}@media(min-width:1000px){:root{--px:clamp(20px,2.6vw,44px)}}
+.band{padding:clamp(24px,4vw,56px) var(--px);max-width:1720px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:clamp(22px,3.5vw,40px) var(--px) 22px}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
+.hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
+.mut{color:var(--mut)}.sm{font-size:13px}
+nav.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-top:14px;flex-wrap:wrap}
+nav.tabs a{padding:10px 16px;font-weight:600;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--gold)}
+@media(max-width:600px){nav.tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{padding:10px 12px;white-space:nowrap;flex:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:20px 0 6px}
+.kpis div{background:var(--bg);padding:12px 14px}.kpis b{display:block;font:600 clamp(22px,2.6vw,28px)/1.1 'Space Grotesk',Inter,sans-serif;white-space:nowrap}.kpis span{font-size:13px;color:var(--mut)}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);flex:1;min-width:220px;max-width:420px}
+button,.chip{font:inherit;font-size:14px;min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+:root[data-theme=dark] .chip[aria-pressed=true],:root:not([data-theme=light]) .chip[aria-pressed=true]{background:light-dark(#1F2F44,#8EB3DF);color:light-dark(#fff,#1F2F44);border-color:transparent}
+button:focus-visible,.chip:focus-visible,input:focus-visible,tr:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th{position:sticky;top:0;background:light-dark(#1F2F44,#1a2738);color:light-dark(#fff,#8EB3DF);font:600 12px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.03em;padding:10px 8px;text-align:right;border-bottom:2px solid var(--gold);cursor:pointer;user-select:none;white-space:nowrap}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+th[aria-sort=ascending]::after{content:' ▲'}th[aria-sort=descending]::after{content:' ▼'}
+td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td.l{white-space:normal;min-width:150px}
+tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{background:light-dark(#fdf6dc,#2a2414)!important}
+.cod{font-weight:600;font-family:'Space Grotesk',Inter,sans-serif}
+.up{color:var(--red)}.dn{color:var(--grn)}
+.pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
+.pill.g{background:var(--gold);color:#1F2F44}
+.more{display:block;margin:12px auto 0}
+.ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
+.ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
+.fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lgd{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut)}.lgd i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:6px}.lgd i.dot{width:10px;height:10px;border-radius:50%;background:var(--gold);border:2px solid var(--navy)}
+.empty{padding:22px;border:1px dashed var(--line);border-radius:10px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
+a{color:var(--acc)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+@media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+tbody tr{cursor:pointer}
+.bars{display:grid;gap:6px;margin:10px 0 4px}
+.bar{display:grid;grid-template-columns:minmax(0,13em) minmax(40px,1fr) 10.5em;gap:10px;align-items:center;font-size:14px}
+.bar .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .t{height:14px;background:var(--soft);border-radius:3px;overflow:hidden}.bar .t i{display:block;height:100%;background:var(--gold);border-radius:0 3px 3px 0}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ficha2{border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:22px;scroll-margin-top:16px}
+.ficha2 h3{margin:0 0 4px}.ficha2 h3.fh{margin-top:14px}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.pos{color:var(--grn)}.neg{color:var(--red)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
+.ctl{gap:12px 20px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,9em) minmax(30px,1fr) 9.5em;font-size:13px;gap:8px}}
+</style>
+<style>/* CreditDash: barra de marca comum a todas as visões */
+.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
+.brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
+.brand .logo svg{width:30px;height:30px;flex:none}.brand .logo b{color:#F9C113;font-weight:700}
+.brand .tag{color:#8EB3DF;font-size:13px;letter-spacing:.02em;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
+.brand~.hero,.brand~section>.hero:first-child{margin-top:0}
+.brand~.hero{padding-top:clamp(20px,3vw,34px)}
+.hero{box-shadow:0 0 0 100vmax #1F2F44;clip-path:inset(0 -100vmax)}.brand{background:#18263a;box-shadow:0 0 0 100vmax #18263a;clip-path:inset(0 -100vmax)}
+button.tema{margin:0 0 0 auto;display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 14px 0 11px;border-radius:99px;border:1px solid rgba(249,193,19,.55);background:transparent;color:#F9C113;font:600 13px/1 Inter,sans-serif;text-transform:none;letter-spacing:0;cursor:pointer}
+button.tema:hover{background:rgba(249,193,19,.12)}button.tema:focus-visible{outline:3px solid #F9C113;outline-offset:2px}
+button.tema svg{width:17px;height:17px}button.tema .tema-l{color:#fff}
+:root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}
+.foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.foot b{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+@media(max-width:600px){.brand .tag{display:none}button.tema .tema-l{display:none}button.tema{width:40px;padding:0;justify-content:center}}
+button.tema.fmt+button.tema{margin-left:8px}
+:root[data-formato=desk] button.fmt .ico-pc,:root[data-formato=cel] button.fmt .ico-cel{display:none}
+:root[data-formato=cel]:not([data-estreito]){--px:16px}
+:root[data-formato=cel]:not([data-estreito]) .band{max-width:440px;box-shadow:0 0 0 1px var(--line)}
+@media print{button.tema{display:none}}
+@media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
+select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:280px}
+
+@media(max-width:600px){
+#tb tr:hover td,#tb tr.sel td{background:none!important}#tb tr:hover,#tb tr.sel{background:var(--soft)}#tb tr.sel{background:light-dark(#fdf6dc,#2a2414)}
+.bar .n{grid-column:1/-1;white-space:normal;overflow:visible}.bar{grid-template-columns:minmax(0,1fr) auto!important;gap:2px 10px!important}
+#tb tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 14px;padding:12px 2px}
+#tb td{display:none;padding:0;border:0;text-align:start}#tb td::before{display:none}
+#tb td.m-nm,#tb td.m-v,#tb td.m-d,#tb td.m-sub,#tb td.m-mix{display:block}
+#tb td.m-nm{font-weight:600;font-size:15px;line-height:1.3;grid-column:1;grid-row:1}
+#tb td.m-v{grid-column:2;grid-row:1;text-align:end;font:600 16px/1.3 'Space Grotesk',Inter,sans-serif}#tb td.m-v::after{content:' mi';font-weight:500;color:var(--mut);font-size:13px}
+#tb td.m-sub{grid-column:1;grid-row:2;font-size:13px;color:var(--mut);line-height:1.35}#tb td.m-sub::after{content:attr(data-s)}
+#tb td.m-d{grid-column:2;grid-row:2;text-align:end;font-size:13px}#tb td.m-d::after{content:' no mês';color:var(--mut)}
+#tb td.m-mix{grid-column:1/-1;grid-row:3;margin-top:4px}#tb .mix{width:100%;height:8px;margin:0}
+#tb td.m-nm .sm{font-weight:400}
+.seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding-bottom:2px}.seg::-webkit-scrollbar{display:none}.seg .chip{flex:none}
+.ctl{gap:10px}select{max-width:none;flex:1}
+}
+.bar.hl .n{font-weight:700;color:var(--ink)}.bar.hl .t i{background:var(--acc)}
+.tbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin:14px 0 8px}.ord select{min-height:36px;font-size:14px}
+.ficha2{position:relative}.ficha2>h3:first-of-type{padding-right:48px}.fx{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%;font-size:16px}
+.mix{display:flex;width:120px;height:12px;border-radius:3px;overflow:hidden;background:var(--soft);margin-left:auto}.mix i{display:block;height:100%}
+</style></head>
+<body>
+<div class="band">
+  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
+  <div class="hero"><h1>Ativos bancários</h1>
+  <p id="sub">Letras financeiras, CDBs, DPGEs e outros títulos de banco que os fundos carregam, por banco emissor, pela carteira mensal que os fundos entregam à CVM.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="morning.html">Morning</a><a href="curva.html">Curva</a><a href="ofertas.html">Ofertas</a><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="mercado.html">Mercado</a><a href="#" class="on" aria-current="page">Ativos bancários</a></nav>
+  <div class="ctl">
+    <div class="seg" id="fvis"><span>Ver por</span></div>
+    <input type="search" id="q" placeholder="Asset, banco ou fundo" aria-label="Buscar asset, banco ou fundo">
+  </div>
+  <div class="ctl">
+    <label class="seg"><span>Banco</span><select id="fba" aria-label="Filtrar por banco emissor"><option value="">Todos os bancos</option></select></label>
+    <div class="seg" id="ftp"><span>Tipo</span></div>
+    <div class="seg" id="fix"><span>Indexador</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <p class="mut sm" id="kref"></p>
+  <div class="tbar"><div class="lgd" id="lgd"></div><label class="seg ord"><span>Ordenar por</span><select id="ord" aria-label="Ordenar a lista"></select></label></div>
+  <div class="scroll"><table class="stack" id="tb"><thead><tr></tr></thead><tbody></tbody></table></div>
+  <button class="more" id="more" hidden>Mostrar mais</button>
+  <div id="ficha"></div>
+  <p class="note" id="note"></p>
+<footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
+</div>
+<script>
+(async()=>{
+const $=s=>document.querySelector(s);
+const curto=s=>s.replace(/FUNDO INCENTIVADO DE INVESTIMENTO (FINANCEIRO )?EM (INFRAESTRUTURA|INFRA)/g,'FI-Infra').replace(/FUNDO DE INVESTIMENTO FINANCEIRO/g,'FIF').replace(/FUNDO DE INVESTIMENTO/g,'FI').replace(/CLASSE DE INVESTIMENTO/g,'CI').replace(/RENDA FIXA/g,'RF').replace(/CRÉDITO PRIVADO/g,'CP').replace(/LONGO PRAZO/g,'LP').replace(/\s+/g,' ');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),ni=new Intl.NumberFormat('pt-BR');
+const f2=v=>ni.format(Math.round(v)||0),sg=v=>{const r=Math.round(v)||0;return(r>0?'+':'')+ni.format(r)},cl=v=>v>0.005?'pos':v<-0.005?'neg':'';
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'],mesBR=m=>m?MES[+String(m).slice(4)-1]+'/'+String(m).slice(2,4):'';
+let D;
+try{D=window.__BANC__||await fetch('dados/bancarios.json',{cache:'no-cache'}).then(r=>r.json())}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar os dados.</p>';return}
+const T=D.T,IX=D.IX,B=D.B;
+const CORES=['var(--acc)','#F9C113','#707971','light-dark(#b8c9dd,#4f6a8c)','light-dark(#494849,#b9b8b9)','light-dark(#c3cbd5,#3a4656)'];
+const cnpjF=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
+const taxa=(ix,t)=>!t?IX[ix]:ix===0?nf.format(t)+'% CDI':ix===1?'CDI + '+nf.format(t)+'%':ix===2?'IPCA + '+nf.format(t)+'%':ix===3?nf.format(t)+'% a.a.':IX[ix]+' '+nf.format(t);
+const vencBR=v=>v?mesBR(v):'–';
+const ref=D.ref,refM=Math.floor(ref/100)*12+ref%100-1;
+const prazo=v=>v?(Math.floor(v/100)*12+v%100-1-refM)/12:null;
+const FAIXAS=['Até 1 ano','1 a 2 anos','2 a 3 anos','3 a 5 anos','5 a 10 anos','10 a 30 anos','Acima de 30 anos (perpétuas)','Sem data'];
+const faixa=v=>{const a=prazo(v);return a==null?7:a<=1?0:a<=2?1:a<=3?2:a<=5?3:a<=10?4:a<=30?5:6};
+const st={vis:'ge',ba:'',tp:new Set(T.map((_,i)=>i)),ix:new Set(IX.map((_,i)=>i)),q:'',n:50,sort:['v',-1],sel:null};
+try{const o=JSON.parse(localStorage.getItem('bancarios-v2')||'null');if(o){if(['ba','ge','fu'].includes(o.vis))st.vis=o.vis;if(Array.isArray(o.tp)&&o.tp.length)st.tp=new Set(o.tp.filter(i=>i<T.length))}}catch(e){}
+const salva=()=>{try{localStorage.setItem('bancarios-v2',JSON.stringify({vis:st.vis,tp:[...st.tp]}))}catch(e){}};
+const chip=(el,txt,on,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=()=>fn(b);el.append(b);return b};
+const VIS=[['ge','Asset'],['ba','Banco'],['fu','Fundo']];
+const vb=VIS.map(([v,t])=>chip($('#fvis'),t,st.vis===v,()=>{st.vis=v;st.sel=null;st.n=50;st.sort=['v',-1];vb.forEach((b,i)=>b.setAttribute('aria-pressed',VIS[i][0]===v));salva();tudo()}));
+// só mostra tipos e indexadores que existem na base
+const temT=new Set(D.P.map(p=>p[1])),temI=new Set(D.P.map(p=>p[2]));
+T.forEach((t,i)=>{if(temT.has(i))chip($('#ftp'),t,st.tp.has(i),b=>{if(st.tp.has(i)){if(st.tp.size===1)return;st.tp.delete(i)}else st.tp.add(i);b.setAttribute('aria-pressed',st.tp.has(i));salva();tudo()})});
+IX.forEach((t,i)=>{if(temI.has(i))chip($('#fix'),t,true,b=>{if(st.ix.has(i)){if(st.ix.size===1)return;st.ix.delete(i)}else st.ix.add(i);b.setAttribute('aria-pressed',st.ix.has(i));tudo()})});
+if(temI.size<2)$('#fix').hidden=true;
+{const tb=new Map();for(const p of D.P)tb.set(p[0],(tb.get(p[0])||0)+p[5]);
+ $('#fba').innerHTML+=[...tb].sort((a,b)=>b[1]-a[1]).map(([b,v])=>`<option value="${b}">${esc(B[b][0])} (R$ ${f2(v)} mi)</option>`).join('');
+ $('#fba').onchange=e=>{st.ba=e.target.value;st.sel=null;st.n=50;tudo()}}
+const fundo=i=>i<0?{n:'Posições menores que R$ 100 mil (somadas)',g:'Diversos'}:{n:D.F[i][0],g:D.G[D.F[i][1]],cn:D.F[i][2],pl:D.F[i][3]};
+const kBa=p=>p[0],kGe=p=>p[4]<0?'Diversos':D.G[D.F[p[4]][1]],kFu=p=>p[4];
+function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),b:new Set(),P:[],pz:0,pw:0});g.v+=p[5];g.a+=p[6];if(p[4]>=0)g.f.add(p[4]);g.b.add(p[0]);g.P.push(p);const a=prazo(p[3]);if(a!=null&&a<=30&&p[5]>0){g.pz+=a*p[5];g.pw+=p[5]}}return[...m.values()]}
+const pz=g=>g.pw>0?g.pz/g.pw:null;
+let PF;const TOTF=()=>D.P.reduce((s,p)=>s+(st.tp.has(p[1])&&st.ix.has(p[2])?p[5]:0),0);
+function kpis(){const g=agrupa(PF,()=>0)[0]||{v:0,a:0,pw:0,pz:0};
+  const nb=new Set(PF.map(kBa)).size,ng=new Set(PF.filter(p=>p[4]>=0).map(kGe)).size,nfu=new Set(PF.filter(p=>p[4]>=0).map(kFu)).size,p=pz(g);
+  $('#kpis').innerHTML=[[f2(g.v/1000)+' bi',`Em fundos em ${mesBR(D.ref)}`,''],[sg(g.v-g.a)+' mi',`Variação sobre ${mesBR(D.ant)}`,cl(g.v-g.a)],st.ba!==''?[nf.format(g.v/(TOTF()||1)*100)+'%',`de todos os ativos bancários nos fundos`,'']:[ni.format(nb),'Bancos emissores',''],[ni.format(ng),'Assets',''],[ni.format(nfu),'Fundos',''],[p==null?'–':nf.format(p)+' anos','Prazo médio até o vencimento','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  const s=D.sigilo[D.recente];
+  $('#kref').innerHTML=`Valores em R$. Carteira de ${mesBR(D.ref)}, a mais recente sem posições sob sigilo.`+(D.recente!==D.ref&&s?` A de ${mesBR(D.recente)} ainda tem R$ ${f2(s)} mi em ativos bancários sob sigilo, sem o banco identificado.`:'')}
+function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
+function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
+  rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
+  t.tHead.rows[0].innerHTML=cols.map(c=>`<th class="${c.l?'l':''}" data-k="${c.k}" ${c.k===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}>${c.h}</th>`).join('');
+  t.tBodies[0].innerHTML=rows.slice(0,st.n).map((r,i)=>`<tr data-i="${i}" tabindex="0" class="${st.sel!=null&&String(r.k)===String(st.sel)?'sel':''}">`+cols.map(c=>`<td class="${c.l?'l':''} ${c.c?c.c(r):''} ${c.m?'m-'+c.m:''}" data-l="${esc(c.h)}"${c.s?` data-s="${c.s}"`:''}>${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="l mut">Nada com esses filtros.</td></tr>`;
+  t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
+  t.tBodies[0].querySelectorAll('tr[data-i]').forEach(tr=>{const r=rows[+tr.dataset.i];const go=()=>{st.sel=r.k;ficha(r);t.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel')};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
+  $('#ord').innerHTML=cols.filter(c=>!c.l&&c.k!=='lf').map(c=>`<option value="${c.k}" ${c.k===k?'selected':''}>${esc(c.h.replace(/ \(.*\)$/,''))}</option>`).join('');
+  $('#ord').onchange=e=>{st.sort=[e.target.value,-1];tabelaVis()};
+  $('#lgd').innerHTML=T.map((x,i)=>st.tp.has(i)&&temT.has(i)?`<span><i style="background:${CORES[i]};height:10px;width:10px;border-radius:2px"></i>${x}</span>`:'').join('');
+  $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
+const Vcol={k:'v',m:'v',h:'Em fundos (R$ mi)',f:r=>f2(r.v)},Dcol={k:'d',m:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)},PZcol={k:'pzm',h:'Prazo médio (anos)',f:r=>r.pzm==null?'–':nf.format(r.pzm)};
+const mix=r=>{const v=T.map(()=>0);for(const p of r.P)v[p[1]]+=p[5];const s=v.reduce((a,b)=>a+b,0)||1;return`<span class="mix" title="${T.map((t,i)=>v[i]?t+' '+nf.format(v[i]/s*100)+'%':'').filter(Boolean).join(' · ')}">${v.map((x,i)=>x>0?`<i style="width:${x/s*100}%;background:${CORES[i]}"></i>`:'').join('')}</span>`};
+const topB=r=>{const m=new Map();for(const p of r.P)m.set(p[0],(m.get(p[0])||0)+p[5]);return[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([b,v])=>`${esc(B[b][0])} <span class="mut">${f2(v)}</span>`).join(' · ')};
+const topG=r=>{const m=new Map();for(const p of r.P){const g=kGe(p);m.set(g,(m.get(g)||0)+p[5])}return[...m].sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,v])=>`${esc(g)} <span class="mut">${f2(v)}</span>`).join(' · ')};
+const MIXcol={k:'lf',m:'mix',h:'Composição por tipo',f:mix};
+function tabelaVis(){
+  if(st.vis==='ba'){const rows=filtraQ(agrupa(PF,kBa),r=>B[r.k][0]+' '+B[r.k][1]).map(r=>({...r,ta:topG(r),n:B[r.k][0],nf:r.f.size,d:r.v-r.a,pzm:pz(r),lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}));
+    tabela([{k:'n',m:'nm',h:'Banco',l:1},{k:'ta',m:'sub',h:'Maiores assets (R$ mi)',l:1,f:r=>r.ta},Vcol,Dcol,MIXcol,PZcol,NFcol],rows)}
+  else if(st.vis==='ge'){const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>D.F[i][0]).join(' ')+' '+[...r.b].map(b=>B[b][0]).join(' ')).map(r=>({...r,tb:topB(r),nf:r.f.size,nb:r.b.size,d:r.v-r.a,pzm:pz(r),lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}));
+    if(st.ba!==''){const tg=new Map();for(const p of D.P)if(st.tp.has(p[1])&&st.ix.has(p[2])){const g=kGe(p);tg.set(g,(tg.get(g)||0)+p[5])}rows.forEach(r=>r.pc=tg.get(r.k)>0?r.v/tg.get(r.k)*100:null);
+      tabela([{k:'k',m:'nm',h:'Asset',l:1},{k:'v',m:'v',h:`Em ${esc(B[+st.ba][0])} (R$ mi)`,f:r=>f2(r.v)},Dcol,{k:'pc',m:'sub',s:' da carteira bancária da asset',h:'% da carteira bancária da asset',f:r=>r.pc==null?'–':nf.format(r.pc)+'%'},MIXcol,PZcol,NFcol],rows)}
+    else tabela([{k:'k',m:'nm',h:'Asset',l:1},Vcol,Dcol,{k:'tb',m:'sub',h:'Maiores bancos (R$ mi)',l:1,f:r=>r.tb},{k:'nb',h:'Bancos',f:r=>ni.format(r.nb)},MIXcol,PZcol,NFcol],rows)}
+  else{const rows=filtraQ(agrupa(PF,kFu),r=>{const f=fundo(r.k);return f.n+' '+f.g+' '+(f.cn||'')}).map(r=>{const f=fundo(r.k);return{...r,n:f.n,g:f.g,nb:r.b.size,d:r.v-r.a,pzm:pz(r),pl:f.pl||0,ppl:f.pl>0?r.v/f.pl*100:null,lf:r.P.reduce((s,p)=>s+(p[1]<2?p[5]:0),0)/(r.v||1)}});
+    tabela([{k:'n',m:'nm',h:'Fundo',l:1,f:r=>`<span title="${esc(r.n)}">${esc(curto(r.n))}</span><br><span class="mut sm">${esc(r.g)}</span>`},{k:'nb',h:'Bancos',f:r=>ni.format(r.nb)},Vcol,Dcol,{k:'ppl',m:'sub',s:' do PL em ativos bancários',h:'% do PL',f:r=>r.ppl==null||r.ppl>200?'–':nf.format(r.ppl)+'%'},MIXcol,PZcol],rows)}}
+function barras(items,tot){const mx=Math.max(...items.map(x=>x.v),1e-9);return`<div class="bars">${items.map(x=>`<div class="bar${st.ba!==''&&x.n===B[+st.ba][0]?' hl':''}"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="t"><i style="width:${Math.max(.5,x.v/mx*100)}%;${x.c?'background:'+x.c:''}"></i></span><span class="v">${f2(x.v)}${tot?` · ${nf.format(x.v/tot*100)}%`:''}</span></div>`).join('')}</div>`}
+const top=(P,key,name,n=12,cor)=>agrupa(P,key).sort((a,b)=>b.v-a.v).slice(0,n).map(g=>({n:name(g.k),v:g.v,c:cor&&cor(g.k)}));
+const porTipo=P=>top(P,p=>p[1],k=>T[k],9,k=>CORES[k]);
+const porIx=P=>agrupa(P,p=>p[2]).sort((a,b)=>b.v-a.v).map(g=>{let s=0,w=0;for(const p of g.P)if(p[7]&&p[5]>0){s+=p[7]*p[5];w+=p[5]}return{n:IX[g.k]+(w?' · média '+taxa(g.k,s/w):''),v:g.v}});
+const porPrazo=P=>{const v=FAIXAS.map(()=>0);for(const p of P)v[faixa(p[3])]+=p[5];return FAIXAS.map((n,i)=>({n,v:v[i]})).filter(x=>x.v>0.0005)};
+function ficha(r){const el=$('#ficha');let aviso='';
+  if(st.ba!==''&&st.vis!=='ba'){const P2=D.P.filter(p=>st.tp.has(p[1])&&st.ix.has(p[2])&&(st.vis==='ge'?kGe(p)===r.k:p[4]===r.k));r=agrupa(P2,()=>r.k)[0];aviso=`<p class="mut sm">Mostra toda a carteira bancária, não só ${esc(B[+st.ba][0])}, que aparece em destaque.</p>`}
+  const P=r.P,tot=r.v;let h='';
+  const linhas=P.slice().sort((a,b)=>b[5]-a[5]).slice(0,40).map(p=>{const f=fundo(p[4]);return`<tr>${st.vis!=='fu'?`<td class="l"><span title="${esc(f.n)}">${esc(curto(f.n))}</span><br><span class="mut sm">${esc(f.g)}</span></td>`:''}${st.vis!=='ba'?`<td class="l">${esc(B[p[0]][0])}</td>`:''}<td class="l">${esc(T[p[1]])}</td><td class="l">${esc(taxa(p[2],p[7]))}</td><td>${vencBR(p[3])}</td><td>${f2(p[5])}</td><td class="${cl(p[5]-p[6])}">${sg(p[5]-p[6])}</td></tr>`}).join('');
+  const tf=`<h3 class="fh">Maiores posições</h3><div class="scroll"><table><thead><tr>${st.vis!=='fu'?'<th class="l">Fundo</th>':''}${st.vis!=='ba'?'<th class="l">Banco</th>':''}<th class="l">Tipo</th><th class="l">Taxa</th><th>Vencimento</th><th>R$ mi</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div>`;
+  const quad=(a,b,c,d)=>`<div class="cols"><div>${a}</div><div>${b}</div></div><div class="cols"><div>${c}</div><div>${d}</div></div>`;
+  const bt=x=>`<h3 class="fh">Por tipo (R$ mi · % do total)</h3>${barras(porTipo(P),tot)}`,bp=`<h3 class="fh">Por prazo até o vencimento (R$ mi · % do total)</h3>${barras(porPrazo(P),tot)}`,bi=`<h3 class="fh">Por indexador (R$ mi · % do total)</h3>${barras(porIx(P),tot)}`;
+  const resumo=`R$ ${f2(tot)} mi em ${mesBR(D.ref)} (${sg(tot-r.a)} mi no mês)`+(pz(r)!=null?`, prazo médio de ${nf.format(pz(r))} anos`:'');
+  if(st.vis==='ba'){const b=B[r.k];
+    h=`<h3>${esc(b[0])}</h3><p class="mut sm">${b[1]?'CNPJ raiz '+b[1].split(',').map(x=>x.replace(/^(\d{2})(\d{3})(\d{3})$/,'$1.$2.$3')).join(', ')+' · ':''}${resumo}, em ${r.f.size} fundos.</p>`+quad(`<h3 class="fh">Por asset (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k,20),tot)}`,bt(),bp,bi)+tf}
+  else if(st.vis==='ge'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">${resumo}, em ${r.b.size} ${r.b.size===1?'banco':'bancos'}, por ${r.f.size} ${r.f.size===1?'fundo':'fundos'}.</p>${aviso}`+quad(`<h3 class="fh">Por banco (R$ mi · % da carteira bancária)</h3>${barras(top(P,kBa,k=>B[k][0],25),tot)}`,bt(),bp,bi)+tf}
+  else{const f=fundo(r.k);h=`<h3>${esc(curto(f.n))}</h3><p class="mut sm">${esc(f.g)}${f.cn?' · CNPJ '+cnpjF(f.cn):''}${f.pl?' · PL R$ '+f2(f.pl)+' mi':''} · ${resumo}${f.pl?', '+nf.format(tot/f.pl*100)+'% do PL':''}.</p>${aviso}`+quad(`<h3 class="fh">Por banco (R$ mi · % do total)</h3>${barras(top(P,kBa,k=>B[k][0]),tot)}`,bt(),bp,bi)+tf}
+  el.innerHTML=`<section class="ficha2" id="f2"><button class="fx" id="fx" type="button" aria-label="Fechar ficha">✕</button>${h}</section>`;
+  $('#fx').onclick=()=>{el.innerHTML='';st.sel=null;$('#tb').querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));$('#tb').scrollIntoView({behavior:'smooth',block:'start'})};
+  $('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
+function tudo(){const b=st.ba===''?-1:+st.ba;PF=D.P.filter(p=>st.tp.has(p[1])&&st.ix.has(p[2])&&(b<0||p[0]===b));kpis();tabelaVis();$('#ficha').innerHTML=''}
+let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.n=50;tabelaVis()},150)};
+$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, bloco de depósitos a prazo e outros títulos de instituição financeira, valor de mercado no fim do mês. Bancos agrupados pela raiz do CNPJ do emissor, com nome comercial; asset = gestora do fundo no cadastro da CVM. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(D.ref)} menos valor em ${mesBR(D.ant)}: inclui compras, vendas, marcação, juros e vencimentos. Prazo médio ponderado pelo valor, contado de ${mesBR(D.ref)} até o vencimento. Prazos acima de 30 anos (LFs perpétuas) ficam fora do prazo médio. Taxa média ponderada pelo valor, como informada pelo fundo. A CVM não separa LF subordinada da sênior: todas aparecem como LF. "Outros" = títulos que o fundo classificou como outros no bloco de instituição financeira. Posições menores que R$ 100 mil nos dois meses aparecem somadas. Dados de ${new Date(D.gen).toLocaleDateString('pt-BR')}.`;
+tudo();
+})();
+</script>
+<script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
+<script>(function(){var b=document.getElementById('formato'),d=document.documentElement,n=!!d.dataset.estreito,K='raiox-formato';
+function regras(f){for(var s of document.styleSheets){var rs;try{rs=s.cssRules}catch(e){continue}for(var r of rs){if(!(r instanceof CSSMediaRule))continue;if(r._o==null)r._o=r.media.mediaText;var o=r._o,v=o;if(f==='cel'&&!n){if(/max-width/.test(o))v='all';else if(/min-width/.test(o))v='not all'}if(r.media.mediaText!==v)r.media.mediaText=v}}}
+function aplica(f){d.dataset.formato=f;if(n){var m=document.querySelector('meta[name=viewport]');m.setAttribute('content',f==='desk'?'width=1280':'width=device-width, initial-scale=1')}else regras(f);var t=f==='desk'?'Mudar para formato celular':'Mudar para formato computador';b.title=t;b.setAttribute('aria-label',t);b.querySelector('.tema-l').textContent=f==='desk'?'Celular':'Computador';dispatchEvent(new Event('resize'))}
+b.addEventListener('click',function(){var f=d.dataset.formato==='desk'?'cel':'desk';try{localStorage.setItem(K,f)}catch(e){}aplica(f)});aplica(d.dataset.formato)})()</script>
+</body>
+</html>

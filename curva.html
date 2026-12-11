@@ -78,7 +78,6 @@ tbody tr{cursor:default}
 
 .tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:8px}@media(max-width:1100px){.tri{grid-template-columns:1fr 1fr}.tri section:last-child{grid-column:1/-1}}@media(max-width:640px){.tri{grid-template-columns:1fr}}.tri h2{margin-bottom:0}.tri p{margin:0 0 6px}
 .quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:8px}@media(max-width:1300px){.quad{grid-template-columns:1fr 1fr}}@media(max-width:640px){.quad{grid-template-columns:1fr}}.quad h3{margin:18px 0 0}.quad p{margin:0 0 6px}
-#kpis-eua{grid-template-columns:repeat(5,minmax(0,1fr))}#kpis-eua>div>span{display:block}@media(max-width:720px){#kpis-eua{grid-template-columns:1fr 1fr}#kpis-eua>div:last-child{grid-column:1/-1}}
 .fig.sm{height:250px}.lgd i.tr{background:none!important;border-top:2px dashed;height:0;width:16px;border-radius:0}
 :root{--gray:light-dark(#707971,#a6a5a6)}.kpis em{font-style:normal;color:var(--ink);white-space:nowrap}
 #kpis{grid-template-columns:repeat(5,minmax(0,1fr))}#kpis>div>span{display:block}
@@ -114,8 +113,8 @@ button.tema.fmt+button.tema{margin-left:8px}
 <div class="band">
   <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Curva de juros</h1>
-  <p id="sub">Juro pré, juro real e inflação implícita pelos títulos públicos, por prazo (duration), e os juros nos EUA (Treasuries, TIPS e SOFR), com comparação no tempo.</p></div>
-  <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="#" class="on" aria-current="page">Curva</a><a href="morning.html">Morning</a></nav>
+  <p id="sub">Juro pré, juro real e inflação implícita pelos títulos públicos, por prazo (duration), com comparação no tempo. Os juros nos EUA (Treasuries, TIPS e SOFR) estão na aba <a href="mercado.html" style="color:#F9C113">Mercado</a>; o histórico deles segue aqui embaixo.</p></div>
+  <nav class="tabs" aria-label="Visões"><a href="morning.html">Morning</a><a href="#" class="on" aria-current="page">Curva</a><a href="ofertas.html">Ofertas</a><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="mercado.html">Mercado</a><a href="bancarios.html">Ativos bancários</a></nav>
 
   <div class="ctl">
     <div class="seg"><label for="fdia" style="font-size:13px;color:var(--mut)">Data</label><input type="date" id="fdia"></div>
@@ -130,15 +129,6 @@ button.tema.fmt+button.tema{margin-left:8px}
     <section><h2>Inflação implícita</h2><p class="mut sm">Pré na mesma duration de cada NTN-B, % ao ano</p><div class="lgd" id="lgd-imp"></div><div class="fig sm" id="g-imp" role="img" aria-label="Inflação implícita por duration"></div></section>
   </div>
 
-  <div id="eua"><h2 style="margin-top:48px">Juros nos EUA</h2>
-  <p class="mut sm" id="eref"></p>
-  <div class="kpis" id="kpis-eua"></div>
-  <div class="quad">
-    <section><h3>Treasuries</h3><p class="mut sm">Par yield nominal, % ao ano</p><div class="lgd" id="lgd-ust"></div><div class="fig sm" id="g-ust" role="img" aria-label="Curva dos Treasuries por prazo"></div></section>
-    <section><h3>Juro real (TIPS)</h3><p class="mut sm">Par yield real, % ao ano</p><div class="lgd" id="lgd-tips"></div><div class="fig sm" id="g-tips" role="img" aria-label="Curva de juro real dos TIPS por prazo"></div></section>
-    <section><h3>Inflação implícita EUA</h3><p class="mut sm">Treasury contra TIPS no mesmo prazo, % ao ano</p><div class="lgd" id="lgd-bei"></div><div class="fig sm" id="g-bei" role="img" aria-label="Inflação implícita nos EUA por prazo"></div></section>
-    <section><h3>SOFR</h3><p class="mut sm">Overnight e médias de 30, 90 e 180 dias, % ao ano</p><div class="lgd" id="lgd-sofr"></div><div class="fig sm" id="g-sofr" role="img" aria-label="SOFR overnight e médias"></div></section>
-  </div></div>
 
   <h2>Histórico por prazo</h2>
   <div class="ctl"><div class="seg" id="fcur"><span>Curva</span></div><div class="seg" id="fver"><span>Prazo</span></div><div class="seg" id="fjan"><span>Período</span></div></div>
@@ -161,7 +151,6 @@ const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','de
 let D;
 try{D=(window.__CURVAP__&&await window.__CURVAP__)||await (await fetch('dados/curva.json',{cache:'no-cache'})).json()}catch(e){$('#kpis').outerHTML='<p class="empty">Não foi possível carregar a curva.</p>';return}
 let E=null;try{E=(window.__CURVAEP__&&await window.__CURVAEP__)||await (await fetch('dados/curva_eua.json',{cache:'no-cache'})).json();if(!E||!E.datas||!E.datas.length)E=null}catch(e){E=null}
-if(!E)$('#eua').hidden=true;
 const T=D.T.map(([t,v])=>({t,v,pre:t==='LTN'||t==='NTN-F',cup:t==='NTN-F'?Math.sqrt(1.1)-1:t==='NTN-B'?Math.sqrt(1.06)-1:0}));
 const N=D.datas.length, ult=D.datas[N-1];
 const tD=s=>Date.parse(s+'T00:00:00Z')/864e5;
@@ -235,7 +224,7 @@ function tabela(c,b){const rows=[...c.pre,...c.real].sort((p,q)=>(p.b.pre===q.b.
     return`<tr>${cells.join('')}</tr>`}).join('')}
 function tudo(){const i=D.datas.indexOf(st.dia);const j=iCmp(i);const c=curva(i),b=j!=null?curva(j):null;
   grafCurva('#g-pre','#lgd-pre',c.pre,b&&b.pre,c.d,b&&b.d);grafCurva('#g-real','#lgd-real',c.real,b&&b.real,c.d,b&&b.d);grafCurva('#g-imp','#lgd-imp',c.imp,b&&b.imp,c.d,b&&b.d);
-  kpis(c,b);tabela(c,b);if(E)eua(c.d,b&&b.d);hist()}
+  kpis(c,b);tabela(c,b);hist()}
 
 // ---- Juros nos EUA (Treasuries, TIPS, SOFR) ----
 const EN=E?E.datas.length:0;
@@ -249,24 +238,6 @@ function curvaE(i){if(i==null)return null;if(ecache.has(i))return ecache.get(i);
   const o={d:E.datas[i],ust,tips,bei};ecache.set(i,o);return o}
 function sofrE(i){if(i==null)return null;const r=E.sofr.R[i];return{d:E.datas[i],pts:[0,1,3,6].map((m,k)=>r[k]==null?null:{k:m,du:m,tx:r[k],b:{cup:1},m}).filter(Boolean)}}
 const ptsIn=(P,x)=>interp(P,x);
-function eua(dA,dB){
-  const iu=iE(dA,'ust'),it=iE(dA,'tips'),is=iE(dA,'sofr');
-  const ju=dB?iE(dB,'ust'):null,jt=dB?iE(dB,'tips'):null,js=dB?iE(dB,'sofr'):null;
-  const cu=curvaE(iu),ct=curvaE(it),bu=curvaE(ju),bt=curvaE(jt);
-  // implícita só onde os dois estão no mesmo dia
-  const ci=iu!=null&&iu===it?cu:null,bi=ju!=null&&ju===jt?bu:null;
-  const so=sofrE(is),sb=sofrE(js);
-  const nU=p=>pz(p.m),nS=p=>['SOFR overnight','Média 30 dias','Média 90 dias','Média 180 dias'][[0,1,3,6].indexOf(p.m)];
-  const ox={xl:'prazo (anos)',nome:p=>'Prazo '+nU(p)};
-  if(cu)grafCurva('#g-ust','#lgd-ust',cu.ust,bu&&bu.ust,cu.d,bu&&bu.d,{...ox,nome:p=>'Treasury '+nU(p)});
-  if(ct)grafCurva('#g-tips','#lgd-tips',ct.tips,bt&&bt.tips,ct.d,bt&&bt.d,{...ox,nome:p=>'TIPS '+nU(p)});
-  if(ci)grafCurva('#g-bei','#lgd-bei',ci.bei,bi&&bi.bei,ci.d,bi&&bi.d,{...ox,nome:p=>'Implícita '+nU(p),extra:p=>`<tr><td>Treasury</td><td>${f2(p.nom)}%</td></tr><tr><td>TIPS</td><td>${f2(p.rea)}%</td></tr>`});else $('#g-bei').innerHTML='<p class="empty">Sem dados nesta data.</p>';
-  if(so)grafCurva('#g-sofr','#lgd-sofr',so.pts,sb&&sb.pts,so.d,sb&&sb.d,{xl:'janela (meses)',nome:nS});
-  const kv=(c,b,cur,x)=>{if(!c)return[null,null];const p=interp(c[cur],x),q=b?interp(b[cur],x):null;return[p,p!=null&&q!=null?p-q:null]};
-  const sv=so&&so.pts.find(p=>p.m===0),sq=sb&&sb.pts.find(p=>p.m===0);
-  const K=[[sv?sv.tx:null,sv&&sq?sv.tx-sq.tx:null,'SOFR overnight'],[...kv(cu,bu,'ust',2),'Treasury 2 anos'],[...kv(cu,bu,'ust',10),'Treasury 10 anos'],[...kv(ct,bt,'tips',10),'TIPS 10 anos'],[...kv(ci,bi,'bei',10),'Implícita EUA 10 anos']];
-  $('#kpis-eua').innerHTML=K.map(([p,dv,t])=>`<div><b>${p==null?'–':f2(p)+'%'}</b><span>${t}</span>${dv!=null?`<span><em>${vr(dv)} p.p.</em></span>`:''}</div>`).join('');
-  $('#eref').textContent=cu?`Treasuries de ${dBR(cu.d)}${so?', SOFR de '+dBR(so.d):''}${bu?', variação desde '+dBR(bu.d):''}. Prazos fixos interpolados linearmente. Datas de dia útil nos EUA, a última disponível até a data escolhida.`:'Sem dados dos EUA até esta data.'}
 const hcache=new Map();
 function serie(cur,x){if(cur==='sofr')x=0;const k=cur+'|'+x;if(hcache.has(k))return hcache.get(k);const s=[];
   if(EUA.has(cur)){for(let i=0;i<EN;i++){if(cur==='sofr'){const r=E.sofr.R[i];s.push(r?r[0]:null);continue}const c=curvaE(i);s.push(cur==='bei'&&!(E.ust.R[i]&&E.tips.R[i])?null:interp(c[cur],x))}}

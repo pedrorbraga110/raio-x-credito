@@ -1,0 +1,30 @@
+name: Ativos bancários CVM
+on:
+  schedule:
+    - cron: '47 10 * * 1'   # segunda, 07h47 em Brasília (a carteira é mensal)
+  workflow_dispatch:
+  push:
+    paths: ['coleta/bancarios.py', '.github/workflows/bancarios.yml']
+permissions:
+  contents: write
+concurrency:
+  group: bancarios-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  bancarios:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python coleta/bancarios.py
+      - name: Grava no repositorio
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/bancarios.json dados/bancarios_hist.json.gz dados/bancarios_diag.txt
+          if git diff --cached --quiet -- dados/bancarios_hist.json.gz && ! python coleta/mudou.py dados/bancarios.json; then echo "sem dados novos"; exit 0; fi
+          git commit -m "Ativos bancários $(date -u +%F)" || exit 0
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
