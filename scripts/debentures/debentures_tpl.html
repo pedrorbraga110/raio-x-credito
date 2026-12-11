@@ -15,7 +15,7 @@
    PICTURE: a própria tabela de séries na primeira tela; no papel, a taxa indicativa contra os negócios.
    COLOUR and TYPE: paleta do time (marinho #1F2F44, ouro #F9C113, azul claro #8EB3DF, cinza-verde #707971, grafite #494849); Space Grotesk + Inter.
    LAYOUT: faixa marinha no topo, base em cima, histórico de negócios do papel embaixo. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
+:root{--golddk:light-dark(#9a7200,#F9C113);--neu:light-dark(#b9c0c8,#56606d)}:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e141c);--ink:light-dark(#121a26,#e8ecf2);--mut:light-dark(#494849,#a6a5a6);--line:light-dark(#dde3ea,#2a3546);--soft:light-dark(#eef3fa,#18222f);--acc:light-dark(#1F2F44,#8EB3DF);--navy:#1F2F44;--gold:#F9C113;--sky:#8EB3DF;--sage:#707971;--red:light-dark(#b42318,#ff8a80);--grn:light-dark(#1f7a4d,#6fd3a0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -50,7 +50,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{backg
 .up{color:var(--red)}.dn{color:var(--grn)}
 .pill{display:inline-block;font:600 11px/1 Inter,sans-serif;padding:3px 6px;border-radius:4px;background:var(--soft);color:var(--mut)}
 .pill.g{background:var(--gold);color:#1F2F44}
-.more{display:block;margin:12px auto 0}
+.more{display:block;margin:12px auto 0}.more[hidden]{display:none}
 .ficha{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:14px 0}
 .ficha div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.ficha b{white-space:normal!important;overflow-wrap:anywhere}.ficha .w1 b,.ficha .w2 b{font-size:14px}.ficha .w2{grid-column:span 2}.fh{font-size:15px;color:var(--mut);margin:18px 0 0;font-family:Inter,sans-serif;font-weight:600}@media(max-width:600px){.ficha{grid-template-columns:1fr 1fr}.ficha .w2{grid-column:1/-1}}.ficha span{display:block;font-size:12px;color:var(--mut)}.ficha b{font-weight:600}
 .fig{position:relative;height:300px;margin:8px 0 4px}.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -59,6 +59,18 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:var(--soft)}tr.sel td{backg
 .note{font-size:13px;color:var(--mut);margin-top:28px;border-top:1px solid var(--line);padding-top:12px;max-width:90ch}
 a{color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.fig{height:240px}}
+.seg{display:inline-flex;gap:0;margin:18px 0 0;border:1px solid var(--line);border-radius:99px;padding:3px;background:var(--soft)}
+.seg button{border:0;background:transparent;min-height:38px;padding:6px 18px;font-weight:600;color:var(--mut)}
+.seg button[aria-selected=true]{background:var(--navy);color:#fff}
+:root[data-theme=dark] .seg button[aria-selected=true]{background:#8EB3DF;color:#1F2F44}
+select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);max-width:100%}
+.fig.mx{height:min(520px,62vh);min-height:360px;margin-top:12px}
+.tip{position:absolute;z-index:3;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.16);padding:8px 10px;font-size:13px;line-height:1.45;width:max-content;max-width:280px}
+.tip b{font-family:'Space Grotesk',Inter,sans-serif}.tip .k{color:var(--mut)}
+.pill.c{background:var(--navy);color:#fff}:root[data-theme=dark] .pill.c{background:#8EB3DF;color:#1F2F44}
+#mtbody tr.sel td{background:light-dark(#fdf6dc,#2a2414)}
+.lgd svg{vertical-align:middle;margin-right:6px}
+@media(max-width:600px){.fig.mx{height:380px;min-height:0}.seg{display:flex}.seg button{flex:1;padding:6px 8px}}
 @media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>/* CreditDash: barra de marca comum a todas as visões */
 .brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
@@ -89,7 +101,9 @@ button.tema.fmt+button.tema{margin-left:8px}
   <p id="sub">Base de séries com a taxa indicativa e o histórico de negócios na B3 de cada papel, só com negócios intermediados.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="morning.html">Morning</a><a href="curva.html">Curva</a><a href="ofertas.html">Ofertas</a><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="#" class="on" aria-current="page">Debêntures</a><a href="fundos.html">Fundos</a><a href="detentores.html">Detentores</a><a href="mercado.html">Mercado</a><a href="bancarios.html">Ativos bancários</a></nav>
   <div class="kpis" id="kpis"></div>
+  <div class="seg" role="tablist" aria-label="Visões de debêntures"><button role="tab" id="tbBase" aria-selected="true" aria-controls="vBase">Base e negócios</button><button role="tab" id="tbMx" aria-selected="false" aria-controls="vMx">Spread × duration</button></div>
 
+  <div id="vBase" role="tabpanel" aria-labelledby="tbBase">
   <h2>Base de séries</h2>
   <p class="mut sm" id="bsub"></p>
   <div class="ctl">
@@ -103,6 +117,29 @@ button.tema.fmt+button.tema{margin-left:8px}
 
   <h2 id="hn">Histórico de negócios</h2>
   <div id="neg"></div>
+  </div>
+
+  <div id="vMx" role="tabpanel" aria-labelledby="tbMx" hidden>
+  <h2>Spread × duration: matrix pricing</h2>
+  <p class="mut sm" id="msub"></p>
+  <div class="ctl">
+    <div id="mix" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Indexador"></div>
+    <select id="mst" aria-label="Setor"></select>
+    <input type="search" id="mq" list="mdl" placeholder="Emissor ou código" aria-label="Buscar emissor ou código"><datalist id="mdl"></datalist>
+  </div>
+  <div class="ctl" style="margin-top:-4px">
+    <label class="sm mut">Pares <select id="mpar"><option value="st">Setor do papel</option><option value="mk">Mercado</option></select></label>
+    <label class="sm mut">Duration a partir de <select id="mdm"><option value="0">0 ano</option><option value="0.5" selected>0,50 ano</option><option value="1">1 ano</option><option value="2">2 anos</option></select></label>
+    <button class="chip" id="mlei" aria-pressed="false">Lei 12.431</button><button class="chip" id="mneg" aria-pressed="true">Negócios B3</button>
+  </div>
+  <div class="lgd" id="mlgd"></div>
+  <div class="fig mx" id="mfig"><svg id="msvg" role="img" aria-label="Spread contra duration de cada papel, com curvas ajustadas"></svg><div class="tip" id="mtip" hidden></div></div>
+  <p class="mut sm" id="mfit"></p>
+  <h3 style="margin-top:28px">Valor relativo: quem está barato e quem está caro</h3>
+  <p class="mut sm" id="mtsub"></p>
+  <div class="scroll"><table class="stack" id="mtb"><thead><tr id="mth"></tr></thead><tbody id="mtbody"></tbody></table></div>
+  <button class="more" id="mmore" hidden>Mostrar mais</button>
+  </div>
 
   <p class="note" id="note"></p>
 <footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
@@ -200,10 +237,135 @@ function chart(b,ts){
  Object.entries(by).forEach(([d,l])=>l.forEach((t,i)=>{const r=4+8*Math.sqrt(t.vol/vm);const off=(i-(l.length-1)/2)*Math.min(14,iw/Math.max(days.length,1)/(l.length+1));g+=`<circle cx="${X(d)+off}" cy="${Y(t.t)}" r="${r}" fill="var(--gold)" stroke="#1F2F44" stroke-width="1.5"><title>${esc(t.d+' '+t.h)}: ${nf(t.t,2)}%${t.sp!=null&&b.ix==='IPCA SPREAD'?' (spread)':''} · ${esc(brl(t.vol))}</title></circle>`}));
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
 }
-$('#note').textContent=`Fontes: planilha de preços de debêntures (formato ANBIMA), características do SND e tabela "Negócio a negócio" do Boletim Diário da B3, baixadas manualmente. Negócio válido = duas pontas do mesmo papel, mesma quantidade e mesmo dia, com taxas a 1 bp de cada lado (diferença de 2 bp), e volume a partir de R$ 1 milhão; a taxa mostrada é a do meio. Todo o resto (pontas sem par, pares com a mesma taxa ou com outra diferença) é tratado como passagem e descartado. Cadastro e estoque vêm da planilha de características do SND (debentures.com.br); estoque = quantidade em mercado × VNA atual. Por padrão a base mostra só papéis com taxa ANBIMA ou com negócio; desligue o filtro para ver todas as séries em circulação. Spread sobre NTN-B (só papéis IPCA+): na base, taxa indicativa contra a NTN-B de referência do mesmo dia; nos negócios, ((1 + taxa do negócio) ÷ (1 + taxa indicativa ANBIMA da NTN-B de referência em D-1) − 1), em %; a NTN-B de referência é a da planilha ANBIMA ou, se não houver, o vencimento mais próximo da duration do papel. Var. positiva em vermelho = taxa subiu (preço caiu).`;
+$('#note').textContent=`Fontes: planilha de preços de debêntures (formato ANBIMA), características do SND e tabela "Negócio a negócio" do Boletim Diário da B3, baixadas manualmente. Negócio válido = duas pontas do mesmo papel, mesma quantidade e mesmo dia, com taxas a 1 bp de cada lado (diferença de 2 bp), e volume a partir de R$ 1 milhão; a taxa mostrada é a do meio. Todo o resto (pontas sem par, pares com a mesma taxa ou com outra diferença) é tratado como passagem e descartado. Cadastro e estoque vêm da planilha de características do SND (debentures.com.br); estoque = quantidade em mercado × VNA atual. Por padrão a base mostra só papéis com taxa ANBIMA ou com negócio; desligue o filtro para ver todas as séries em circulação. Spread sobre NTN-B (só papéis IPCA+): na base, taxa indicativa contra a NTN-B de referência do mesmo dia; nos negócios, ((1 + taxa do negócio) ÷ (1 + taxa indicativa ANBIMA da NTN-B de referência em D-1) − 1), em %; a NTN-B de referência é a da planilha ANBIMA ou, se não houver, o vencimento mais próximo da duration do papel. Var. positiva em vermelho = taxa subiu (preço caiu). Spread × duration (matrix pricing): cada série com taxa indicativa ANBIMA entra como ponto (IPCA+ em spread s/ NTN-B; DI+ em spread s/ DI; % DI em % do DI). A curva de pares é spread = a + b × ln(duration), ajustada por mínimos quadrados com até três rodadas tirando pontos a mais de 2,5 desvios robustos. A curva de um setor só é ajustada com seis papéis ou mais e pelo menos 1,5 ano de diferença de duration; com menos, é a curva do mercado deslocada pela mediana do setor. A curva do emissor segue a mesma regra (quatro papéis e dois anos). Barato/caro = prêmio fora de ± 1 desvio robusto (1,4826 × desvio absoluto mediano, mínimo de 0,05 p.p.) em torno da curva de pares.`;
+// ===== Spread × duration (matrix pricing) =====
+const MXN={'IPCA SPREAD':['IPCA +','Spread s/ NTN-B','% a.a. sobre a NTN-B'],'DI SPREAD':['DI +','Spread s/ DI','% a.a. sobre o DI'],'DI PERCENTUAL':['% DI','Taxa (% do DI)','% do DI']};
+const ML=innerWidth<600?20:60,MX={ix:'IPCA SPREAD',st:'',q:'',lei:false,neg:true,dm:.5,par:'st',sort:'r',dir:-1,lim:ML,sel:null};
+const yv=b=>b.ix==='IPCA SPREAD'?(b.spi!=null?b.spi/100:null):b.ti;
+const ty=(t,b)=>b.ix==='IPCA SPREAD'?(t.sp!=null?t.sp/100:null):t.t;
+const med=v=>{const a=v.slice().sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0};
+const rsd=v=>{const m=med(v);return 1.4826*med(v.map(x=>Math.abs(x-m)))};
+const cv=(f,x)=>f.a+f.b*Math.log(Math.max(x,.1));
+const nrm=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function fit(P){let Q=P,f=null;
+ for(let k=0;k<4;k++){if(Q.length<3)break;const lx=Q.map(p=>Math.log(Math.max(p.x,.1))),mx=lx.reduce((s,v)=>s+v,0)/lx.length,my=Q.reduce((s,p)=>s+p.y,0)/Q.length;let sxx=0,sxy=0;Q.forEach((p,i)=>{sxx+=(lx[i]-mx)**2;sxy+=(lx[i]-mx)*(p.y-my)});const b=sxx>1e-9?sxy/sxx:0;f={a:my-b*mx,b,own:1};
+  const s=rsd(P.map(p=>p.y-cv(f,p.x))),Q2=P.filter(p=>Math.abs(p.y-cv(f,p.x))<=2.5*Math.max(s,.05));if(Q2.length===Q.length)break;Q=Q2}
+ if(f){f.s=rsd(P.map(p=>p.y-cv(f,p.x)));f.n=P.length}return f}
+function shift(f,P){const g={a:f.a+med(P.map(p=>p.y-cv(f,p.x))),b:f.b,own:0,n:P.length};g.s=P.length>2?rsd(P.map(p=>p.y-cv(g,p.x))):f.s;return g}
+const span=P=>P.length?Math.max(...P.map(p=>p.x))-Math.min(...P.map(p=>p.x)):0;
+function curveFor(P,base,nmin,smin){if(!base)return fit(P);const own=P.length>=nmin&&span(P)>=smin?fit(P):null;return own&&own.b>-3&&own.b<3?own:shift(base,P)}
+const SEM='Sem setor';
+let MD=null;
+function mxData(){
+ const U=B.filter(b=>!b.sa&&b.ix===MX.ix&&b.durA!=null&&b.durA>=MX.dm&&yv(b)!=null&&(!MX.lei||b.lei)).map(b=>({b,x:b.durA,y:yv(b),st:b.st||SEM}));
+ const FM=fit(U);const G={};U.forEach(p=>(G[p.st]=G[p.st]||[]).push(p));
+ const FS={};if(FM)for(const k in G)FS[k]=curveFor(G[k],FM,6,1.5);
+ U.forEach(p=>{p.f=MX.par==='st'&&FS[p.st]?FS[p.st]:FM;p.fy=p.f?cv(p.f,p.x):null;p.r=p.fy!=null?p.y-p.fy:null;p.tol=p.f?Math.max(p.f.s||0,.05):0;p.k=p.r==null?0:p.r>p.tol?1:p.r<-p.tol?-1:0;
+  const ts=(TB[p.b.c]||[]).map(t=>({t,y:ty(t,p.b)})).filter(o=>o.y!=null);p.ts=ts;p.lt=ts[0]||null});
+ const q=nrm(MX.q).trim();
+ const V=U.filter(p=>(!MX.st||p.st===MX.st)&&(!q||nrm(p.b.c+' '+p.b.n+' '+(p.b.rs||'')).includes(q)));
+ const ems=[...new Set(V.map(p=>p.b.n))];const em=q&&ems.length===1?ems[0]:null;
+ let FE=null,EP=[];if(em){EP=U.filter(p=>p.b.n===em);const ref=EP[0].f||FM;if(ref)FE=curveFor(EP,ref,4,2)}
+ MD={U,FM,FS,V,em,FE,EP};return MD}
+function nice(lo,hi,n){const r=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p,st=(m<1.5?1:m<3?2:m<4?2.5:m<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
+const pr=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),2);const mfmt=v=>nf(v,2)+(MX.ix==='DI PERCENTUAL'?'% DI':'%');
+let mxPts=[];
+function mxChart(){
+ const s=$('#msvg'),W=s.clientWidth,H=s.clientHeight;if(!W||!MD)return;const {U,FM,FS,V,em,FE,EP}=MD;
+ if(!U.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)">Nenhum papel com esses filtros.</text>`;mxPts=[];return}
+ const xs=U.map(p=>p.x),ysA=U.map(p=>p.y).concat(MX.neg?U.flatMap(p=>p.ts.map(o=>o.y)):[]).sort((a,b)=>a-b);
+ const q=f=>ysA[Math.min(ysA.length-1,Math.max(0,Math.round(f*(ysA.length-1))))];
+ let y0=Math.min(q(.01),0),y1=q(.92);const ysV=V.map(p=>p.y).sort((a,b)=>a-b);if(ysV.length&&V.length<U.length){y1=Math.max(y1,Math.min(ysV[Math.floor((ysV.length-1)*.9)],q(.97)))}
+ if(MX.ix==='DI PERCENTUAL'){y0=Math.min(...ysA);y1=Math.max(...ysA)}MD.y1=y1;
+ const pd=(y1-y0)*.08||.5;y0-=pd;y1+=pd;const x1=Math.max(...xs)*1.03+.1;
+ const sm=W<520,L=sm?40:52,R=sm?10:20,Tp=26,Bt=40,iw=W-L-R,ih=H-Tp-Bt;
+ const X=v=>L+v/x1*iw,Y=v=>Tp+(1-(v-y0)/(y1-y0))*ih,cl=v=>Math.max(y0,Math.min(y1,v));
+ let g='';
+ nice(y0,y1,sm?4:6).forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${Math.abs(v)<1e-9?' stroke-width="1.5" stroke-dasharray="0"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf(v,2)}</text>`});
+ nice(0,x1,sm?4:8).forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp+ih}" y2="${Tp+ih+5}" stroke="var(--mut)"/><text x="${X(v)}" y="${Tp+ih+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${nf(v,v%1?1:0)}</text>`});
+ g+=`<text x="${L+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mut)">Duration (anos)</text><text x="${L-6}" y="12" font-size="12" fill="var(--mut)">${esc(MXN[MX.ix][2])}</text>`;
+ const path=(f,a,b)=>{let d='';for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(cl(cv(f,x))).toFixed(1)}return d};
+ const xr=P=>[Math.max(Math.min(...P.map(p=>p.x)),.1),Math.max(...P.map(p=>p.x))];
+ const SP=MX.st?U.filter(p=>p.st===MX.st):[];const FSs=MX.st?FS[MX.st]:null;
+ const bandF=MX.par==='mk'?FM:FSs;const bandP=MX.par==='mk'?U:SP;
+ g+=`<defs><clipPath id="mclip"><rect x="${L}" y="${Tp}" width="${iw}" height="${ih}"/></clipPath></defs><g clip-path="url(#mclip)">`;
+ if(bandF&&bandP.length>1){const [a,b]=xr(bandP),t=Math.max(bandF.s,.05);let up='',dn='';for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;up+=(i?'L':'M')+X(x)+','+Y(cv(bandF,x)+t);dn=`L${X(x)},${Y(cv(bandF,x)-t)}`+dn}g+=`<path d="${up}${dn}Z" fill="var(--sky)" opacity=".22"/>`}
+ if(FM)g+=`<path d="${path(FM,...xr(U))}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="6 5"/>`;
+ if(FSs&&SP.length)g+=`<path d="${path(FSs,...xr(SP))}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
+ if(FE&&EP.length)g+=`<path d="${path(FE,...(EP.length>1?xr(EP):[Math.max(EP[0].x-1,.1),EP[0].x+1]))}" fill="none" stroke="var(--golddk)" stroke-width="2.5"/>`;
+ g+='</g>';
+ const em_=new Set(EP.map(p=>p.b.c)),inV=new Set(V.map(p=>p.b.c));const foc=MX.st||MX.q;
+ const em2=Math.max(...U.map(p=>p.b.est||0),1);
+ const fill=k=>k>0?'var(--gold)':k<0?'var(--acc)':'var(--neu)';
+ const order=U.slice().sort((a,b)=>(inV.has(a.b.c)-inV.has(b.b.c))||(em_.has(a.b.c)-em_.has(b.b.c)));
+ mxPts=[];let tr='',pts='';
+ order.forEach(p=>{const on=!foc||inV.has(p.b.c),r=Math.max(4,Math.min(11,3.5+7*Math.sqrt((p.b.est||0)/em2))),cx=X(p.x),out=p.y>y1||p.y<y0,cy=Y(cl(p.y));
+  mxPts.push({p,cx,cy,r});
+  const op=on?1:.16,sel=MX.sel===p.b.c||em_.has(p.b.c);
+  if(MX.neg&&on&&p.ts.length)p.ts.forEach(o=>{const ty_=Y(cl(o.y));tr+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${ty_}" stroke="var(--golddk)" stroke-width="1.2" opacity=".7"/><path d="M${cx},${ty_-6}L${cx+6},${ty_}L${cx},${ty_+6}L${cx-6},${ty_}Z" fill="var(--bg)" stroke="var(--golddk)" stroke-width="2"/>`});
+  pts+=out?`<path d="M${cx-r},${cy+(p.y>y1?r:-r)}L${cx+r},${cy+(p.y>y1?r:-r)}L${cx},${cy+(p.y>y1?-r:r)}Z" fill="${fill(p.k)}" stroke="var(--bg)" stroke-width="2" opacity="${op}"/>`
+   :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill(p.k)}" stroke="${sel?'var(--ink)':'var(--bg)'}" stroke-width="${sel?2.5:1.5}" opacity="${op}"/>`});
+ g+=pts+tr;
+ // rótulos: emissor buscado, ou os 3 mais baratos e 3 mais caros do recorte
+ let lab=em?EP.filter(p=>p.r!=null).sort((a,b)=>b.r-a.r):(foc?V:U).filter(p=>p.r!=null).sort((a,b)=>b.r-a.r);lab=lab.length>6?lab.slice(0,3).concat(lab.slice(-3)):lab;if(!em)lab=lab.filter(p=>p.k);
+ if(MX.sel&&!lab.some(p=>p.b.c===MX.sel)){const p=U.find(p=>p.b.c===MX.sel);if(p)lab.push(p)}
+ const used=[];lab.slice(0,14).forEach(p=>{const m=mxPts.find(o=>o.p===p);let lx=m.cx+m.r+4,ly=m.cy+4,an='start';if(lx>W-R-60){lx=m.cx-m.r-4;an='end'}
+  while(used.some(u=>Math.abs(u[0]-lx)<56&&Math.abs(u[1]-ly)<13))ly+=13;used.push([lx,ly]);
+  g+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${esc(p.b.c)}</text>`});
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+}
+function mxTip(p,cx,cy){const t=$('#mtip'),b=p.b;
+ t.innerHTML=`<b>${esc(b.c)}</b> · ${esc(b.n)}<br><span class="k">${esc(p.st)} · venc. ${esc(b.v||'–')}</span><br>Duration <b>${nf(p.x,2)}</b> anos<br>${esc(MXN[MX.ix][1])} <b>${mfmt(p.y)}</b><br>Curva de pares ${p.fy!=null?mfmt(p.fy):'–'} · prêmio <b>${p.r!=null?pr(p.r)+' p.p.':'–'}</b><br>${p.lt?`Último negócio ${esc(p.lt.t.d.slice(0,5))}: <b>${mfmt(p.lt.y)}</b> · ${esc(brl(p.lt.t.vol))}<br>`:''}<span class="k">Estoque ${esc(brl(b.est))}</span>`;
+ t.hidden=false;const W=$('#mfig').clientWidth,tw=t.offsetWidth,th=t.offsetHeight;let x=cx+14,y=cy-th-10;if(x+tw>W)x=cx-tw-14;if(x<0)x=Math.max(0,W-tw);if(y<0)y=cy+14;t.style.left=x+'px';t.style.top=y+'px'}
+function near(e){const r=$('#msvg').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;const foc=MX.st||MX.q,inV=new Set(MD.V.map(p=>p.b.c));
+ mxPts.forEach(m=>{if(foc&&!inV.has(m.p.b.c))return;const d=Math.hypot(m.cx-x,m.cy-y);if(d<bd&&d<Math.max(16,m.r+6)){bd=d;best=m}});return best}
+$('#msvg').addEventListener('pointermove',e=>{const m=near(e);if(m)mxTip(m.p,m.cx,m.cy);else $('#mtip').hidden=true});
+$('#msvg').addEventListener('pointerleave',()=>$('#mtip').hidden=true);
+$('#msvg').addEventListener('click',e=>{const m=near(e);if(!m)return;MX.sel=m.p.b.c;MX.q=m.p.b.n;$('#mq').value=MX.q;MX.lim=ML;mx();mxTip(m.p,m.cx,m.cy)});
+const MCOLS=[['c','Código','l'],['n','Emissor','l'],['st','Setor','l'],['x','Duration'],['y','Spread'],['fy','Curva de pares'],['r','Prêmio (p.p.)'],['k','Leitura'],['est','Estoque'],['lt','Último negócio']];
+const mval=(p,k)=>k==='est'?p.b.est:k==='lt'?(p.lt?p.lt.y:null):k==='c'||k==='n'?p.b[k]:p[k];
+function mxTable(){const {V,U}=MD;
+ $('#mth').innerHTML=MCOLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col"${MX.sort===k?` aria-sort="${MX.dir>0?'ascending':'descending'}"`:''}>${k==='y'?esc(MXN[MX.ix][1]):l}</th>`).join('');
+ const R=V.slice().sort((a,b)=>{const x=mval(a,MX.sort),y=mval(b,MX.sort);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*MX.dir});
+ const kl=k=>k>0?'<span class="pill g">Barato</span>':k<0?'<span class="pill c">Caro</span>':'<span class="pill">Em linha</span>';
+ $('#mtbody').innerHTML=R.slice(0,MX.lim).map(p=>`<tr data-c="${esc(p.b.c)}" tabindex="0" class="${MX.sel===p.b.c?'sel':''}"><td class="cod"><a href="#${esc(p.b.c.toLowerCase())}" title="Ver ficha e negócios">${esc(p.b.c)}</a></td><td class="l">${esc(p.b.n)}</td><td class="l">${esc(p.st)}</td><td>${nf(p.x,2)}</td><td><b>${mfmt(p.y)}</b></td><td>${p.fy!=null?mfmt(p.fy):'–'}</td><td><b>${p.r!=null?pr(p.r):'–'}</b></td><td>${kl(p.k)}</td><td>${brl(p.b.est)}</td><td>${p.lt?mfmt(p.lt.y)+' <span class="mut sm">'+esc(p.lt.t.d.slice(0,5))+'</span>':''}</td></tr>`).join('')||`<tr><td colspan="10" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ $('#mmore').hidden=R.length<=MX.lim;$('#mmore').textContent=`Mostrar mais (${(R.length-MX.lim).toLocaleString('pt-BR')} restantes)`;
+ const nb=V.filter(p=>p.k>0).length,nc=V.filter(p=>p.k<0).length;
+ $('#mtsub').textContent=`${V.length.toLocaleString('pt-BR')} papéis${MX.st?' de '+MX.st:''}${MD.em?' de '+MD.em:''}: ${nb} baratos, ${nc} caros, ${V.length-nb-nc} em linha. Prêmio = spread do papel − curva de pares na mesma duration, em pontos percentuais; positivo paga mais que os pares (barato). Clique no código para abrir a ficha e os negócios.`}
+function mx(){mxData();
+ const {U,FM,FS,em,FE,EP}=MD,lab=MXN[MX.ix];
+ $('#msub').textContent=`Cada ponto é uma série ${lab[0]} com taxa indicativa ANBIMA de ${M.base}: ${lab[1].replace(/^S/,"s").replace("Taxa","taxa")} no eixo vertical e duration no horizontal; o tamanho é o estoque em mercado. A curva de pares é ajustada aos pontos (spread = a + b × ln duration). Acima dela, o papel paga mais que os pares (barato); abaixo, paga menos (caro).`;
+ const sw=(c,dash)=>`<svg width="22" height="10" aria-hidden="true"><line x1="1" x2="21" y1="5" y2="5" stroke="${c}" stroke-width="2.5"${dash?' stroke-dasharray="5 4"':''}/></svg>`,dot=c=>`<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="${c}"/></svg>`;
+ $('#mlgd').innerHTML=`<span>${dot('var(--gold)')}Barato</span><span>${dot('var(--neu)')}Em linha (± 1 desvio dos pares)</span><span>${dot('var(--acc)')}Caro</span><span>${sw('var(--mut)',1)}Curva do mercado</span>${MX.st?`<span>${sw('var(--acc)')}Curva de ${esc(MX.st)}</span>`:''}${em?`<span>${sw('var(--golddk)')}Curva de ${esc(em)}</span>`:''}${MX.neg?`<span><svg width="14" height="14" aria-hidden="true"><path d="M7,1L13,7L7,13L1,7Z" fill="none" stroke="var(--golddk)" stroke-width="2"/></svg>Negócio B3 válido</span>`:''}`;
+ const fd=(f,nm,P)=>f?`${nm}: ${nf(f.a,2).replace('-','−')} ${f.b<0?'−':'+'} ${nf(Math.abs(f.b),2)} × ln(duration)${f.own?'':' (curva do mercado deslocada, poucos papéis)'}, desvio ${nf(f.s,2)} p.p., ${P} papéis`:'';
+ $('#mfit').textContent=[fd(FM,'Mercado',U.length),MX.st&&FS[MX.st]?fd(FS[MX.st],MX.st,U.filter(p=>p.st===MX.st).length):'',em&&FE?fd(FE,em,EP.length):''].filter(Boolean).join(' · ');
+ mxChart();mxTable();const ac=(MX.st||MX.q?MD.V:U).filter(p=>p.y>MD.y1).length;if(ac)$('#mfit').textContent+=` · ${ac} ${ac>1?"papéis":"papel"} acima do topo do gráfico (▲); veja na tabela.`}
+// controles
+$('#mix').innerHTML=Object.keys(MXN).map(x=>`<button class="chip" data-ix="${esc(x)}" aria-pressed="${x===MX.ix}">${esc(MXN[x][0])}</button>`).join('');
+$('#mix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;MX.ix=b.dataset.ix;$('#mix').querySelectorAll('[data-ix]').forEach(c=>c.setAttribute('aria-pressed',c===b));MX.sel=null;MX.lim=ML;mxOpts();mx()});
+function mxOpts(){const C={};B.forEach(b=>{if(!b.sa&&b.ix===MX.ix&&yv(b)!=null){const k=b.st||SEM;C[k]=(C[k]||0)+1}});
+ if(MX.st&&!C[MX.st])MX.st='';
+ $('#mst').innerHTML='<option value="">Todos os setores</option>'+Object.keys(C).sort((a,b)=>a===SEM?1:b===SEM?-1:a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}"${k===MX.st?' selected':''}>${esc(k)} (${C[k]})</option>`).join('');
+ $('#mdl').innerHTML=[...new Set(B.filter(b=>!b.sa&&b.ix===MX.ix&&yv(b)!=null).map(b=>b.n))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option value="${esc(n)}">`).join('')}
+$('#mst').addEventListener('change',e=>{MX.st=e.target.value;MX.lim=ML;mx()});
+$('#mq').addEventListener('input',e=>{MX.q=e.target.value;MX.sel=null;MX.lim=ML;mx()});
+$('#mpar').addEventListener('change',e=>{MX.par=e.target.value;mx()});
+$('#mdm').addEventListener('change',e=>{MX.dm=+e.target.value;mx()});
+$('#mlei').addEventListener('click',e=>{MX.lei=!MX.lei;e.currentTarget.setAttribute('aria-pressed',MX.lei);mx()});
+$('#mneg').addEventListener('click',e=>{MX.neg=!MX.neg;e.currentTarget.setAttribute('aria-pressed',MX.neg);mx()});
+$('#mmore').addEventListener('click',()=>{MX.lim+=200;mxTable()});
+$('#mth').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;MX.dir=MX.sort===k?-MX.dir:(['c','n','st'].includes(k)?1:-1);MX.sort=k;mxTable()});
+const mrow=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-c]');if(!tr)return;const p=MD.U.find(p=>p.b.c===tr.dataset.c);MX.sel=p.b.c;MX.q=p.b.n;$('#mq').value=MX.q;mx();$('#mfig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
+$('#mtbody').addEventListener('click',mrow);$('#mtbody').addEventListener('keydown',e=>{if(e.key==='Enter')mrow(e)});
+new ResizeObserver(()=>{if(!$('#vMx').hidden)mxChart()}).observe($('#mfig'));
+let mxInit=false;
+function view(v,push){const m=v==='mx';$('#vBase').hidden=m;$('#vMx').hidden=!m;$('#tbBase').setAttribute('aria-selected',!m);$('#tbMx').setAttribute('aria-selected',m);
+ if(push)history.replaceState(null,'',m?'#matriz':(S.sel?'#'+S.sel.toLowerCase():location.pathname));
+ if(m){if(!mxInit){mxInit=true;mxOpts()}mx()}}
+$('#tbBase').addEventListener('click',()=>view('base',1));$('#tbMx').addEventListener('click',()=>view('mx',1));
 render();
-const h0=location.hash.slice(1).toUpperCase();pick(BY[h0]?h0:null,false);
-addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(BY[h]&&h!==S.sel)pick(h,true)});
+const h0=location.hash.slice(1).toUpperCase();if(h0==='MATRIZ'){pick(null,false);history.replaceState(null,'','#matriz');view('mx')}else{view('base');pick(BY[h0]?h0:null,false)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(h==='MATRIZ')view('mx');else if(BY[h]){view('base');if(h!==S.sel)pick(h,true);else $('#hn').scrollIntoView()}});
 })().catch(e=>{document.querySelector('#kpis').textContent='Não foi possível carregar os dados: '+e.message});
 </script>
 <script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
