@@ -1,19 +1,3 @@
-202501: 25654 fundos com PL, 47647 posições bancárias, identificado R$ 713.9 bi, sigiloso R$ 0.0 bi
-202502: 26072 fundos com PL, 49771 posições bancárias, identificado R$ 750.5 bi, sigiloso R$ 0.0 bi
-202503: 25860 fundos com PL, 50617 posições bancárias, identificado R$ 762.6 bi, sigiloso R$ 0.0 bi
-202504: 25395 fundos com PL, 51485 posições bancárias, identificado R$ 765.9 bi, sigiloso R$ 0.0 bi
-202505: 25344 fundos com PL, 52361 posições bancárias, identificado R$ 783.4 bi, sigiloso R$ 0.0 bi
-202506: 25883 fundos com PL, 53432 posições bancárias, identificado R$ 792.5 bi, sigiloso R$ 0.0 bi
-202507: 25207 fundos com PL, 53933 posições bancárias, identificado R$ 807.8 bi, sigiloso R$ 0.0 bi
-202508: 25648 fundos com PL, 54506 posições bancárias, identificado R$ 830.8 bi, sigiloso R$ 0.0 bi
-202509: 25550 fundos com PL, 54784 posições bancárias, identificado R$ 846.6 bi, sigiloso R$ 0.0 bi
-202510: 25305 fundos com PL, 55394 posições bancárias, identificado R$ 838.2 bi, sigiloso R$ 0.0 bi
-202511: 25397 fundos com PL, 56057 posições bancárias, identificado R$ 846.8 bi, sigiloso R$ 0.0 bi
-202512: 26029 fundos com PL, 56234 posições bancárias, identificado R$ 861.4 bi, sigiloso R$ 0.0 bi
-202601: 25510 fundos com PL, 56928 posições bancárias, identificado R$ 866.6 bi, sigiloso R$ 0.0 bi
-202602: 26015 fundos com PL, 56680 posições bancárias, identificado R$ 881.6 bi, sigiloso R$ 0.0 bi
-202603: 26006 fundos com PL, 56181 posições bancárias, identificado R$ 893.3 bi, sigiloso R$ 0.0 bi
-202604: 25667 fundos com PL, 54564 posições bancárias, identificado R$ 888.7 bi, sigiloso R$ 0.0 bi
 colunas cda_fi_BLC_5_202605.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
 amostra cda_fi_BLC_5_202605.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '00.322.699/0001-06', 'DENOM_SOCIAL': 'BRADESCO H FIF - CLASSE DE INVESTIMENTO RF REFERENCIADA DI CRED PRIV LP EXECUTIVO - RESP LIMITADA', 'DT_COMPTC': '2026-05-31', 'TP_APLIC': 'Depósitos a prazo e outros títulos de IF', 'TP_ATIVO': 'DPGE', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '18.000000', 'VL_MERC_POS_FINAL': '24189025.68', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '2026-08-29', 'CNPJ_EMISSOR': '61.186.680/0001-74', 'EMISSOR': 'BMG', 'DT_VENC': '2026-09-11', 'TITULO_POSFX': 'S', 'CD_INDEXADOR_POSFX': 'DI1', 'DS_INDEXADOR_POSFX': 'DI de um dia', 'PR_INDEXADOR_POSFX': '100.000000', 'PR_CUPOM_POSFX': '0.439976', 'PR_TAXA_PREFX': '', 'RISCO_EMISSOR': 'N', 'AG_RISCO': '', 'DT_RISCO': '', 'GRAU_RISCO': ''}
 202605: 25719 fundos com PL, 53805 posições bancárias, identificado R$ 898.0 bi, sigiloso R$ 0.0 bi
@@ -74,7 +58,7 @@ indexadores em 202611 (linhas):
   ('TAXA DE JURO PREFIXADA', '', '', '') 2
   ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 2
 referência 202608, anterior 202607
-bancos 217, fundos 3147, gestores 258, posições 56050; total R$ 941.15 bi
+bancos 214, fundos 3147, gestores 258, posições 56050; total R$ 941.15 bi
 maiores bancos (R$ bi):
   Bradesco | 60746948,33147315 160.72
   Caixa | 00360305 97.28
@@ -90,7 +74,8 @@ maiores bancos (R$ bi):
   Sicredi | 01181521,70241658 18.07
   ABC Brasil | 28195667 16.94
   Nubank | 30680829,18236120 14.59
-  Mercantil | 17184037,06018000 12.02
+  Mercantil | 17184037,33040601,06018000 12.04
+  Stellantis | 62237425,03502961 11.81
   Concórdia | 10264663 10.77
   C6 Bank | 61348538,31872495,46895696 10.03
   Mercado Pago | 37679449 9.79
@@ -100,14 +85,12 @@ maiores bancos (R$ bi):
   Banrisul | 92702067,15570431 7.61
   Porto Bank | 04862600,02149205 7.33
   Stone | 53505601,16501555 7.28
-  Stellantis | 03502961 6.94
   Paraná Banco | 14388334 6.43
   Citi | 33479023,33042953 5.72
   Toyota | 03215790,02977348 5.66
   Mercedes-Benz | 60814191 5.45
   Sicoob | 02038232 5.07
   CNH | 02992446 5.04
-  Fidis (Stellantis) | 62237425 4.88
   Scania | 11417016 3.89
   BR Partners | 13220493,11353770,10739356 3.79
   BMG | 61186680 3.54
@@ -134,6 +117,7 @@ maiores bancos (R$ bi):
   Haitong | 34111187,33894445 0.66
   BNB | 07237373 0.63
   Sumitomo Mitsui | 60518222 0.58
-  DE Desenv | 38486817 0.51
+  BDMG | 38486817 0.51
   Randon | 11476673,89086144 0.51
-tamanho 2745959
+  Pine | 62144175 0.43
+tamanho 2745693
