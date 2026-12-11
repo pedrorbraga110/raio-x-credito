@@ -2,14 +2,28 @@ name: sonda-mercado
 on:
   push:
     branches: [claude/project-thread-0limq8]
-    paths: ['.github/workflows/sonda.yml']
+    paths: ['.github/workflows/sonda.yml', 'mercado.html', 'teste_tv.html']
 jobs:
   s:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          S='.BVSP|BRL=|.DXY|.SPX|.NDX|.DJI|.VIX|.GDAXI|.FTSE|.N225|.HSI|@LCO.1|@CL.1|@GC.1|@SI.1|@HG.1|@S.1|@NG.1|US2Y|US5Y|US10Y|US30Y|BR10Y|BR2Y|BR5Y|DE10Y|JP10Y|MX10Y|EUR=|JPY=|GBP=|MXN=|CLP=|CNY=|EURBRL=|BTC.CM=|.IBX|.SMLL|IFIX|IMAB11-BR|@DX.1|BRAZIL5YCDS|BR5YCDS=|@SB.1|.IBXX|@IBOV.1|DOL.1'
-          E=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$S")
-          curl -sS -H 'Origin: https://pedrorbraga110.github.io' -D /tmp/h "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=$E&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json" -o /tmp/b; grep -i access-control /tmp/h
-          echo "JSON $(cat /tmp/b)"
+          npm i playwright@1 >/dev/null 2>&1 && npx playwright install --with-deps chromium >/dev/null 2>&1
+          python3 -m http.server 8765 >/dev/null 2>&1 &
+          sleep 1
+          cat > s.js <<'JS'
+          const {chromium}=require('playwright');
+          const PAGES=JSON.parse(process.env.PAGES);
+          (async()=>{const b=await chromium.launch();
+          for(const [w,h,n,th,pg,sel] of PAGES){
+          const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:1});
+          await p.addInitScript(t=>{localStorage.setItem('raiox-tema',t)},th);
+          await p.goto('http://localhost:8765/'+pg);await p.waitForTimeout(15000);
+          if(sel){await p.evaluate(s=>document.querySelector(s).scrollIntoView(),sel);await p.waitForTimeout(500);}
+          await p.screenshot({path:`shot-${n}.png`,fullPage:false});}
+          await b.close()})();
+          JS
+          PAGES='[[1440,1100,"teste","dark","teste_tv.html",""]]' node s.js
+          for f in shot-*.png; do echo "B64START $f"; base64 -w 0 $f; echo; echo "B64END"; done
