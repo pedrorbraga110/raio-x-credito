@@ -120,4 +120,4 @@ maiores bancos (R$ bi):
   BDMG | 38486817 0.51
   Randon | 11476673,89086144 0.51
   Pine | 62144175 0.43
-tamanho 2745693
+tamanho 2745694
