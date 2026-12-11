@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script>/* tema: claro/escuro, lembra a escolha; sem escolha segue o sistema */(function(){var d=document.documentElement,k='raiox-tema',m=matchMedia('(prefers-color-scheme: dark)');function s(){var t=null;try{t=localStorage.getItem(k)}catch(e){}d.dataset.theme=(t==='light'||t==='dark')?t:(m.matches?'dark':'light')}s();if(m.addEventListener)m.addEventListener('change',s);addEventListener('storage',function(e){if(e.key===k)s()});window.temaAplica=s})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
 <title>CreditDash · Fundos de crédito</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
 <meta name="claude:search" content="Visão de fundos de crédito privado do CreditDash: captação líquida diária, semanal e mensal dos fundos de debêntures incentivadas (Lei 12.431), crédito livre e high grade, patrimônio líquido por categoria, ranking de gestores e de fundos, a partir do informe diário e do cadastro de fundos da CVM. Paleta marinho e ouro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -18,8 +19,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
-.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 22px}
+:root{--px:max(5vw,16px)}@media(min-width:1000px){:root{--px:clamp(20px,2.6vw,44px)}}
+.band{padding:clamp(24px,4vw,56px) var(--px);max-width:1720px;margin:0 auto}
+.hero{background:var(--navy);color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:clamp(22px,3.5vw,40px) var(--px) 22px}
 h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4vw,46px);color:#fff}h2{font-size:26px;margin:40px 0 6px}h3{font-size:20px}
 .hero p{color:#cfd9e6;margin:8px 0 0;max-width:70ch}
@@ -75,7 +77,7 @@ input[type=range]{accent-color:var(--gold);width:180px;min-height:40px}.seg outp
 tbody tr{cursor:default}
 </style>
 <style>/* CreditDash: barra de marca comum a todas as visões */
-.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*max(5vw,16px)) 0;padding:12px max(5vw,16px)}
+.brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
 .brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
 .brand .logo svg{width:30px;height:30px;flex:none}.brand .logo b{color:#F9C113;font-weight:700}
 .brand .tag{color:#8EB3DF;font-size:13px;letter-spacing:.02em;padding-left:14px;border-left:1px solid rgba(255,255,255,.18)}
@@ -88,12 +90,16 @@ button.tema svg{width:17px;height:17px}button.tema .tema-l{color:#fff}
 :root[data-theme=dark] button.tema .lua,:root:not([data-theme=dark]) button.tema .sol{display:none}
 .foot{margin:48px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:12px;display:flex;flex-wrap:wrap;gap:6px 16px}.foot b{font-family:'Space Grotesk',Inter,sans-serif;color:var(--ink)}
 @media(max-width:600px){.brand .tag{display:none}button.tema .tema-l{display:none}button.tema{width:40px;padding:0;justify-content:center}}
+button.tema.fmt+button.tema{margin-left:8px}
+:root[data-formato=desk] button.fmt .ico-pc,:root[data-formato=cel] button.fmt .ico-cel{display:none}
+:root[data-formato=cel]:not([data-estreito]){--px:16px}
+:root[data-formato=cel]:not([data-estreito]) .band{max-width:440px;box-shadow:0 0 0 1px var(--line)}
 @media print{button.tema{display:none}}
 @media(max-width:600px){.kpis>div:last-child:nth-child(odd){grid-column:1/-1}}
 </style></head>
 <body>
 <div class="band">
-  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
+  <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Fundos de crédito: captação e patrimônio</h1>
   <p id="sub">Quanto dinheiro entra e sai dos fundos master de crédito privado, pelo informe diário e pela carteira mensal entregues à CVM.</p></div>
   <nav class="tabs" aria-label="Visões"><a href="index.html">Companhias</a><a href="index.html#cmp">Comparar</a><a href="debentures.html">Debêntures</a><a href="#" class="on" aria-current="page">Fundos</a><a href="detentores.html">Detentores</a><a href="curva.html">Curva</a></nav>
@@ -247,5 +253,9 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{g1();g
 })();
 </script>
 <script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
+<script>(function(){var b=document.getElementById('formato'),d=document.documentElement,n=!!d.dataset.estreito,K='raiox-formato';
+function regras(f){for(var s of document.styleSheets){var rs;try{rs=s.cssRules}catch(e){continue}for(var r of rs){if(!(r instanceof CSSMediaRule))continue;if(r._o==null)r._o=r.media.mediaText;var o=r._o,v=o;if(f==='cel'&&!n){if(/max-width/.test(o))v='all';else if(/min-width/.test(o))v='not all'}if(r.media.mediaText!==v)r.media.mediaText=v}}}
+function aplica(f){d.dataset.formato=f;if(n){var m=document.querySelector('meta[name=viewport]');m.setAttribute('content',f==='desk'?'width=1280':'width=device-width, initial-scale=1')}else regras(f);var t=f==='desk'?'Mudar para formato celular':'Mudar para formato computador';b.title=t;b.setAttribute('aria-label',t);b.querySelector('.tema-l').textContent=f==='desk'?'Celular':'Computador';dispatchEvent(new Event('resize'))}
+b.addEventListener('click',function(){var f=d.dataset.formato==='desk'?'cel':'desk';try{localStorage.setItem(K,f)}catch(e){}aplica(f)});aplica(d.dataset.formato)})()</script>
 </body>
 </html>
