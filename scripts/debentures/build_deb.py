@@ -173,6 +173,8 @@ for a, b in pp_:
     T.append(dict(c=a['Código IF'], d=a['Data negócio'], h=max(a['Horário negócio'], b['Horário negócio']), q=q,
         t=round((ta + tb) / 2, 4), tvd=br(hi['Taxa negócio']), tcp=br(lo['Taxa negócio']), pu=round(pu, 6), vol=round(q * pu, 2),
         o=a['Origem negócio']))
+VOL_MIN = 1_000_000  # regra do Pedro: só negócios a partir de R$ 1 milhão entram na amostra
+abaixo = sum(1 for t in T if t['vol'] < VOL_MIN); T = [t for t in T if t['vol'] >= VOL_MIN]
 T.sort(key=lambda t: (dkey(t['d']), t['h']), reverse=True)
 desc = collections.Counter(n['Código IF'] for n in sobras)
 ndates = sorted({n['Data negócio'] for n in N}, key=dkey)
@@ -196,7 +198,7 @@ for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência d
         b['hs'] = [[d, sx(x, pdate(d))] for d, x in b['h'] if v in NB.get(pdate(d), {})]
         cur = NB.get(pdate(d1), {})
         if v in cur and b.get('imin') is not None: b['smin'], b['smax'] = sx(b['imin'], pdate(d1)), sx(b['imax'], pdate(d1))
-meta = dict(nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
+meta = dict(vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'papéis', len(T), 'negócios válidos de', len(N), '| ligados à CVM:', sum(1 for b in B.values() if b['cd']))
