@@ -1,7 +1,9 @@
 name: Fundos de crédito CVM
 on:
   schedule:
-    - cron: '0 10 * * 1-6'   # 07h00 em Brasília, de segunda a sábado
+    # O GitHub atrasa ou pula agendamentos em horário cheio (ex.: 10/12/2026, 17 h de atraso).
+    # Por isso roda várias vezes ao dia, em minutos quebrados; se nada mudou, não grava.
+    - cron: '23 9,12,15,18,21,23 * * *'   # 06h23, 09h23, 12h23, 15h23, 18h23 e 20h23 em Brasília
   workflow_dispatch:
   push:
     branches: [main]
@@ -24,6 +26,8 @@ jobs:
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git add dados/fundos.json dados/fundos_diag.txt dados/cda_resumo.json.gz dados/cda_diag.txt
+          # só grava se os dados mudaram (o carimbo de horário sozinho não conta)
+          if git diff --cached --quiet -- dados/cda_resumo.json.gz && ! python coleta/mudou.py dados/fundos.json; then echo "sem dados novos"; exit 0; fi
           git commit -m "Fundos de crédito $(date -u +%F)" || exit 0
           git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
           git push origin HEAD:${GITHUB_REF_NAME}
