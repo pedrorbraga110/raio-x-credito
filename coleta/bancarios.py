@@ -130,8 +130,8 @@ def le_mes(z, diag, cnt=None):
                 raiz = ec[:8] if len(ec) >= 8 else ('N:' + sa(en)[:30] if en else 'N:SEM EMISSOR')
                 if en:
                     emn[raiz][en] += v
-                dv = (r.get('DT_VENC') or '').strip()[:4]
-                ano = int(dv) if dv.isdigit() else 0
+                dv = re.sub(r'\D', '', (r.get('DT_VENC') or '').strip()[:7])
+                ano = int(dv) if len(dv) == 6 else 0  # aaaamm do vencimento
                 p = pos[(cn, raiz, t, ix, ano)]
                 p[0] += v; p[1] += num(r.get('QT_POS_FINAL')); p[2] += tx * v
     return pos, nome, pl, sig, emn
@@ -228,7 +228,7 @@ def main():
     out = {'gen': datetime.datetime.utcnow().isoformat(timespec='seconds') + 'Z', 'ref': ref, 'ant': ant, 'recente': ok[-1],
            'T': TIPOS, 'IX': IXS, 'B': bancos, 'G': gl, 'F': fundos,
            'Fcols': ['nome', 'gestor', 'cnpj', 'pl', 'sigiloso bancário'],
-           'Pcols': ['banco', 'tipo', 'indexador', 'ano venc (0 = sem)', 'fundo (-1 = posições pequenas somadas)', 'valor', 'valor_ant', 'taxa média', '(nº de posições somadas)'],
+           'Pcols': ['banco', 'tipo', 'indexador', 'vencimento aaaamm (0 = sem)', 'fundo (-1 = posições pequenas somadas)', 'valor', 'valor_ant', 'taxa média', '(nº de posições somadas)'],
            'P': P, 'M': [int(m) for m in meses], 'Scols': ['mês', 'banco', 'tipo', 'indexador', 'valor'], 'S': S,
            'sigilo': {m: hist['m'][m]['s'] for m in meses}}
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
