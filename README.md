@@ -18,3 +18,7 @@ Quem carrega cada debênture, por emissor, papel ou gestor, com a variação sob
 ## Curva de juros (`curva.html`)
 
 Juro pré (LTN, NTN-F), juro real (NTN-B, NTN-B Principal) e inflação implícita por duration, com comparação entre datas, histórico por prazo fixo e tabela de títulos. `coleta/curva.py` roda no GitHub Actions (`.github/workflows/curva.yml`, dias úteis às 08h15 e 18h30) e grava `dados/curva.json` com as taxas do Tesouro Direto publicadas no Tesouro Transparente (dados abertos), desde 2020.
+
+## Morning (`morning.html`)
+
+As notícias de crédito privado do dia selecionadas pelo clipping diário (repositório privado `clipping-credito`, que manda o clipping no Telegram): destaque, macro, setores, empresas e documentos da CVM, com links para as matérias, filtro de watchlist e busca nos últimos 120 dias. A tarefa agendada das 06h04 dispara o clipping e, quando ele termina, filtra o arquivo do dia com `coleta/morning.jq` (só curadoria, títulos e links, sem o texto das matérias), compacta (gzip + base64) e dispara `.github/workflows/morning.yml`, que roda `coleta/morning.py` e grava `dados/morning.json`.
