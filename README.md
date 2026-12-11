@@ -2,7 +2,8 @@
 
 Painel de crédito privado (antes chamado Raio-X de Crédito CVM) das companhias abertas brasileiras: DFP 2021–2026 e ITR 2026 de 861 companhias, a partir dos dados abertos da CVM (DFP, ITR, FRE, cadastro), cotações da B3 (COTAHIST) e descrições públicas.
 
-- `index.html`: o painel inteiro num único arquivo (dados embutidos). É o que o GitHub Pages serve.
+- `index.html`: Início, "o que mudou hoje" (KPIs, spreads que mais andaram, negócios do dia, manchetes do Morning, ofertas novas, eventos da semana, fluxo dos fundos e favoritos com alertas). Gerado por `scripts/home.py` a partir de `scripts/home_body.html`.
+- `companhias.html`: financeiros das companhias abertas num único arquivo (dados embutidos), com a ficha única do emissor na aba "Visão geral" (`companhias.html#c-<código CVM>`; emissor sem DFP em `#e-<CNPJ>`). Links antigos `index.html#c-...` são redirecionados.
 - `scripts/`: rotinas que montam a base (padronização das contas, LTM, correção de escala, setores, nomes comerciais, currículos resumidos) e geram o `index.html`.
 
 Métricas: LTM = último exercício + acumulado do ano − mesmo acumulado do ano anterior. EBITDA = EBIT + D&A da DVA. Dívida = empréstimos, financiamentos e debêntures, sem arrendamento. Números não ajustados por itens não recorrentes.
@@ -30,3 +31,9 @@ O Radar de Ofertas (repositório `radar-de-ofertas`, link próprio do time em ht
 ## Mercado (`mercado.html`)
 
 Monitor de cotações no estilo da planilha de mercado da mesa. Os quadros (bolsa, juros futuros DI1, dólar e real, moedas, bolsas lá fora e commodities) e a fita do topo são widgets gratuitos do TradingView, carregados no navegador de quem abre a página: a B3 aparece com cerca de 15 minutos de atraso e nada é gravado no repositório. Selic meta, CDI, IPCA 12 meses e PTAX vêm da API pública do Banco Central (SGS e PTAX), também lidas no navegador. As tabelas de títulos públicos e de juros nos EUA reaproveitam `dados/curva.json` e `dados/curva_eua.json` (ver Curva de juros). Para trocar ou incluir ativos, edite as listas `GR` (quadros) e `TAPE` (fita) no script da página; nem todo símbolo é liberado nos widgets gratuitos (taxas de títulos de governo em tempo real e minério de ferro não são).
+
+## Padrão comum (`cd.js` e `cd.css`)
+
+Toda aba carrega `cd.js` e `cd.css`: menu em seções (Hoje, Mercado, Primário, Secundário, Emissor e alocação; gerado por `scripts/nav.py`), busca global com Ctrl+K ou ⌘K (índice em `dados/busca.json`, gerado por `scripts/busca.py`; rodar de novo quando entrarem companhias, debêntures ou fundos novos), favoritos guardados no aparelho, data dos dados no canto do título, botão Excel (.xlsx) acima de toda tabela e números alinhados à direita. `#q=texto` no endereço preenche a busca da aba (ex.: `detentores.html#q=Vibra`).
+
+Spread, rating e negócios das debêntures continuam só na área com senha: o Início e a ficha leem a base da aba Debêntures com a chave que ela guarda no aparelho depois da senha ("Lembrar neste aparelho"); sem a chave, esses blocos ficam fechados.

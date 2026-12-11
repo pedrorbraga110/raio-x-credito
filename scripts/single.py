@@ -25,5 +25,5 @@ h=h.replace("function notas(){return NOTAS?Promise.resolve(NOTAS):fetch('notas.j
 h=h.replace("Promise.all([fetch('data.json').then(r=>{if(!r.ok)throw 0;return r.json();}),fetch('equity.json').then(r=>r.json()).catch(()=>({})),fetch('names.json').then(r=>r.json()).then(j=>{NM=j;}).catch(()=>{})])","Promise.all([unb('b-data'),unb('b-eq').catch(()=>({})),unb('b-nm').then(j=>{NM=j;}).catch(()=>{}),unb('b-desc').then(j=>{DESC=j;}).catch(()=>{})])")
 assert "fetch(" not in h.split('<script>')[-1].replace("fetch('dados/fatos.json'","")
 i=h.rindex('<script>'); h=h[:i]+blob+h[i:]
-open('/home/user/single/index.html','w').write(h)
+open('/home/user/single/companhias.html','w').write(h)
 print(len(h))
