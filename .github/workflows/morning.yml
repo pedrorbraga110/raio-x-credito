@@ -1,0 +1,41 @@
+name: Morning (clipping diário)
+# Disparado pela rotina das 06h04 depois que o clipping do Telegram sai.
+# O pacote vem compactado (gzip + base64) e já filtrado por coleta/morning.jq:
+# só a curadoria, títulos e links, sem o texto das matérias.
+on:
+  workflow_dispatch:
+    inputs:
+      data:
+        description: "Dia do clipping (AAAA-MM-DD)"
+        required: true
+        type: string
+      pacote:
+        description: "Clipping compacto (gzip + base64)"
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency: {group: morning, cancel-in-progress: false}
+jobs:
+  morning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Monta dados/morning.json
+        env:
+          DATA: ${{ inputs.data }}
+          MORNING_PACOTE: ${{ inputs.pacote }}
+        run: python coleta/morning.py "$DATA"
+      - name: Grava no repositorio
+        env:
+          DATA: ${{ inputs.data }}
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add dados/morning.json
+          git commit -m "Morning $DATA" || exit 0
+          git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
+          git push origin HEAD:${GITHUB_REF_NAME}
