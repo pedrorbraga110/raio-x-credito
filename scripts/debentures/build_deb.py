@@ -155,12 +155,15 @@ for (c, d), r in P.items():
 N = {}
 for f in sorted(glob.glob(os.path.join(ent, '*.csv'))):
     L = open(f, encoding='utf-8-sig').read().splitlines()
-    i = [k for k, l in enumerate(L) if l.startswith('Instrumento financeiro;')][0]
+    i = [k for k, l in enumerate(L) if l.startswith('Instrumento financeiro;') or ';Instrumento financeiro;' in l][0]  # alguns arquivos trazem 'Data negócio' na 1ª coluna
     R = list(csv.reader(L[i:], delimiter=';')); h = R[0]
     for r in R[1:]:
-        if len(r) != len(h) or r[0] != 'DEB': continue
-        n = dict(zip(h, r)); N[n['Cód. identificador do negócio']] = n
-N = [n for n in N.values() if n['Situação negócio'] != 'Cancelado']
+        if len(r) != len(h): continue
+        n = dict(zip(h, r))
+        if n.get('Instrumento financeiro') != 'DEB': continue
+        # o código identificador se repete em alguns arquivos: chave = id + papel + quantidade + preço + horário + data
+        N[tuple(n[k] for k in ('Cód. identificador do negócio', 'Código IF', 'Quantidade negociada', 'Preço negócio', 'Horário negócio', 'Data negócio'))] = n
+N = [n for n in N.values() if 'Cancelado' not in n['Situação negócio']]
 pp_, sobras = pares(N)
 T = []
 for a, b in pp_:
