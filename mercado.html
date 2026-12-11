@@ -173,7 +173,7 @@ function tv(el,tipo,cfg){
   const s=document.createElement('script');s.src=`https://s3.tradingview.com/external-embedding/embed-widget-${tipo}.js`;s.async=true;s.type='text/javascript';
   s.textContent=JSON.stringify(Object.assign({colorTheme:tema(),isTransparent:true,locale:'br'},cfg));c.append(s);el.append(c)}
 const mq=$('#mq');
-mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${12+L.length*60}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
+mq.innerHTML=GR.map(([t,s,L],i)=>`<section class="card"><h3>${esc(t)}${s?`<small>${esc(s)}</small>`:''}</h3><div class="tvw" id="tv${i}" style="height:${44+L.length*60}px"></div><div class="tvc"><a href="https://br.tradingview.com/" rel="noopener nofollow" target="_blank">Cotações por TradingView</a></div></section>`).join('');
 function widgets(){
   tv($('#tape'),'ticker-tape',{symbols:TAPE.map(([p,t])=>({proName:p,title:t})),showSymbolLogo:false,displayMode:'adaptive'});
   // lista do market-overview sem gráfico: valor inteiro, variação % e absoluta, sem coluna cortada
