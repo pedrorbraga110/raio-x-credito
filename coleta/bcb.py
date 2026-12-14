@@ -18,11 +18,15 @@ try:
 except Exception:
     pass
 ok = 0
-for n, k in ((432, 20), (4389, 20), (13522, 13)):
+for n, k in ((432, 90), (4389, 20), (13522, 13)):
     try:
         L = get(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{n}/dados/ultimos/{k}?formato=json')
         if isinstance(L, list) and L:
-            out['sgs'][str(n)] = L; ok += 1
+            # a API pode vir em ordem decrescente e, na Selic meta, com datas futuras (até a próxima reunião do Copom)
+            dt = lambda x: datetime.datetime.strptime(x['data'], '%d/%m/%Y').date()
+            L = sorted((x for x in L if dt(x) <= hoje), key=dt)
+            if L:
+                out['sgs'][str(n)] = L; ok += 1
     except Exception as e:
         print('SGS', n, e, file=sys.stderr)
 f = lambda d: d.strftime('%m-%d-%Y')

@@ -94,7 +94,7 @@ const bcbVivo=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort
 CD.bcbRes=()=>CD.json('dados/bcb.json');
 /* lista do SGS no formato da API ([{data,valor}]); sem a API, a reserva */
 CD.sgs=async(n,k)=>{try{const L=await bcbVivo(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);if(!Array.isArray(L)||!L.length)throw 0;return L}
-  catch(e){const R=await CD.bcbRes();const L=R&&R.sgs&&R.sgs[n];if(!L||!L.length)throw e;CD.bcbReserva=R.gen;return L.slice(-k)}};
+  catch(e){const R=await CD.bcbRes();const hj=new Date().toISOString().slice(0,10),di=x=>x.data.split('/').reverse().join('-');const L=(R&&R.sgs&&R.sgs[n]||[]).filter(x=>di(x)<=hj).sort((a,b)=>di(a)<di(b)?-1:1);if(!L.length)throw e;CD.bcbReserva=R.gen;return L.slice(-k)}};
 /* itens da PTAX (OData CotacaoMoedaPeriodo, campo value); sem a API, a reserva */
 CD.ptax=async u=>{try{const j=await bcbVivo(u);if(!j||!j.value||!j.value.length)throw 0;return j.value}
   catch(e){const R=await CD.bcbRes();if(!R||!R.ptax||!R.ptax.length)throw e;CD.bcbReserva=R.gen;return R.ptax}};
