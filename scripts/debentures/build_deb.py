@@ -248,6 +248,15 @@ for f in sorted(glob.glob(os.path.join(ent, 'rating*.xlsx')) + glob.glob(os.path
                 e = (ag, nt, str(r[i]).strip(), dt)
                 if ic is not None and r[ic]: RT.setdefault(str(r[ic]).strip().upper(), []).append(e)
                 elif ij is not None and r[ij]: RT_CNPJ.setdefault(re.sub(r'\D', '', str(r[ij])).zfill(14), []).append(e)
+# comunicados de rating que as próprias companhias entregam à CVM (coleta/ratings_cvm.py, no Actions): complementa a planilha
+DADOS = os.environ.get('CREDITDASH_DADOS') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'dados')
+fr = os.path.join(DADOS, 'ratings_cvm.json'); ncvm = 0
+if os.path.exists(fr):
+    J = json.load(open(fr, encoding='utf-8')); ix = {c: i for i, c in enumerate(J['cols'])}
+    for r in J['r']:
+        if not r[ix['nota']]: continue
+        RT_CNPJ.setdefault(r[ix['cnpj']], []).append((r[ix['agencia']], r[ix['nota']], r[ix['nota_raw']] + ' [CVM]', r[ix['data']])); ncvm += 1
+print('ratings da CVM (comunicados):', ncvm)
 nrt = 0
 for b in B.values():
     L = RT.get(b['c'], []) + RT_CNPJ.get(re.sub(r'\D', '', (b.get('s') or {}).get('cnpj') or '').zfill(14), [])
@@ -316,7 +325,20 @@ for b in B.values():
         for rx, st in REGRAS:
             if re.search(rx, t): b['stbbi'] = b.get('st'); b['st'] = st; naj['regra'] += 1; break
 print('setor ajustado:', dict(naj))
-meta = dict(vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
+# ---- marcação nos fundos (carteira CDA da CVM, dados/holders.json): PU = valor a mercado / quantidade de cada fundo
+fh = os.path.join(DADOS, 'holders.json'); npf = 0; pfref = None
+if os.path.exists(fh):
+    H = json.load(open(fh, encoding='utf-8')); pfref = H['ref']; PUS = collections.defaultdict(list)
+    for cod, fu, v, _, q in H['P']:
+        if fu >= 0 and q and q > 0 and v > 0: PUS[H['C'][cod]].append(v * 1e6 / q)
+    for b in B.values():
+        L = sorted(PUS.get(b['c'], []))
+        if not L: continue
+        md = L[len(L) // 2] if len(L) % 2 else (L[len(L) // 2 - 1] + L[len(L) // 2]) / 2
+        L = [x for x in L if 0.5 * md <= x <= 1.5 * md]  # tira quantidade/valor inconsistentes
+        b['pf'] = dict(m=pfref, pu=round(md, 6), mn=round(L[0], 6), mx=round(L[-1], 6), n=len(L)); npf += 1
+print('PU nos fundos (CDA', pfref, '):', npf, 'papéis')
+meta = dict(pfref=pfref, vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'papéis', len(T), 'negócios válidos de', len(N), '| ligados à CVM:', sum(1 for b in B.values() if b['cd']))
