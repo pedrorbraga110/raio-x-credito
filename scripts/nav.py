@@ -11,7 +11,7 @@ MENU = [
     ('Hoje', [('inicio', 'index.html', 'Início')]),
     ('Mercado', [('morning', 'morning.html', 'Morning'), ('curva', 'curva.html', 'Curva'), ('mercado', 'mercado.html', 'Mercado')]),
     ('Primário', [('ofertas', 'ofertas.html', 'Ofertas')]),
-    ('Secundário', [('debentures', 'debentures.html', 'Debêntures'), ('matriz', 'debentures.html#matriz', 'Spread × duration'),
+    ('Secundário', [('debentures', 'debentures.html', 'Debêntures'),
                     ('bancarios', 'bancarios.html', 'Ativos bancários')]),
     ('Emissor e alocação', [('companhias', 'companhias.html', 'Companhias'), ('comparar', 'companhias.html#cmp', 'Comparar'),
                             ('fundos', 'fundos.html', 'Fundos'), ('detentores', 'detentores.html', 'Detentores')]),

@@ -79,6 +79,41 @@ select{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border:1px s
 .lgd svg{vertical-align:middle;margin-right:6px}
 @media(max-width:600px){.fig.mx{height:380px;min-height:0}.seg{display:flex}.seg button{flex:1;padding:6px 8px}}
 @media(prefers-reduced-motion:no-preference){tr.sel td{transition:background .3s}}
+
+/* revisão de UX (14/12): barra de filtros única, ficha ao lado da tabela, precificação na matriz */
+:root{--bar:light-dark(#2f6fb5,#8EB3DF);--car:light-dark(#c8610f,#f0a35a)}
+.fbar{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin:8px 0 0;border-bottom:1px solid var(--line)}
+.fbar input[type=search]{max-width:340px}
+.fdur{display:inline-flex;align-items:center;gap:6px}.fdur input{width:70px;font:inherit;font-size:14px;min-height:34px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.alvo{display:inline-flex;align-items:center;gap:6px;padding:3px 4px 3px 10px;border:2px solid var(--gold);border-radius:99px;font-weight:600;font-size:13px}.alvo[hidden]{display:none}
+.alvo button{min-height:26px;padding:0 8px;border:0;background:transparent;font-size:15px;line-height:1}
+.alvo a{font-weight:500;font-size:12.5px}
+.seg.mini{margin:0}.seg.mini button{min-height:30px;padding:3px 12px;font-size:13px}
+.split{display:block}
+.sr{min-width:0}
+@media(min-width:1200px){.split.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,32%);gap:20px;align-items:start}
+ .split.on .sr{position:sticky;top:64px;max-height:calc(100vh - 72px);overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 14px 14px;background:var(--bg)}
+ .split.on .sr h2{margin-top:12px}
+ .split.on .sr .ficha{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ficha.px div{padding:6px 9px}.ficha.px span{font-size:12px;color:var(--mut)}.ficha.px b{font-size:15px}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 18px;margin:6px 0 10px;font-size:13px}
+.kv div{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);padding:3px 0}.kv span{color:var(--mut);white-space:nowrap}.kv b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.pstar{min-height:30px;padding:2px 10px;font-size:13px}.pstar[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1F2F44}
+.pill.bb{background:var(--bar);color:#fff}.pill.cc{background:var(--car);color:#fff}
+:root[data-theme=dark] .pill.bb,:root[data-theme=dark] .pill.cc{color:#0e141c}
+#msvg{user-select:none;-webkit-user-select:none}.mxg{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:1100px){.mxg{grid-template-columns:minmax(0,1fr) 320px;align-items:start}}
+.pre{border:1px solid var(--acc);border-radius:10px;padding:12px 14px;margin-top:12px}
+.pre h3{font-size:16px;margin:0 0 8px}
+.prei{display:grid;grid-template-columns:1fr 1fr;gap:8px}.prei .w{grid-column:1/-1}
+.prei label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mut)}
+.prei input,.prei select{font:inherit;font-size:15px;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+.pout{margin-top:10px;font-size:13px}.pout .big{font:600 24px/1.1 'Space Grotesk',Inter,sans-serif;color:var(--ink)}
+.pout table{font-size:12.5px;margin-top:6px}.pout td,.pout th{padding:3px 5px!important}
+.zbox{position:absolute;border:1px dashed var(--acc);background:color-mix(in srgb,var(--sky) 20%,transparent);pointer-events:none}.zbox[hidden]{display:none}
+#msvg{cursor:crosshair}
+td.fora{font-weight:700}
+.ng-z{font-weight:700}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><style>/* CreditDash: barra de marca comum a todas as visões */
 .brand{display:flex;align-items:center;gap:14px;background:#1F2F44;color:#fff;margin:calc(-1*clamp(24px,4vw,56px)) calc(-1*var(--px)) 0;padding:12px var(--px)}
 .brand .logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 21px/1 'Space Grotesk',Inter,sans-serif;letter-spacing:-.01em}
@@ -106,36 +141,44 @@ button.tema.fmt+button.tema{margin-left:8px}
   <header class="brand"><a class="logo" href="index.html" aria-label="CreditDash, início"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F9C113"/><rect x="7" y="17" width="4" height="8" rx="1" fill="#1F2F44"/><rect x="14" y="12" width="4" height="13" rx="1" fill="#1F2F44"/><rect x="21" y="7" width="4" height="18" rx="1" fill="#1F2F44"/></svg><span>Credit<b>Dash</b></span></a><span class="tag">crédito privado no Brasil</span><button id="formato" class="tema fmt" type="button" aria-label="Alternar formato celular e computador"><svg class="ico-pc" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20.5h8M12 16.5v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><svg class="ico-cel" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 18h2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tema-l"></span></button><button id="tema" class="tema" type="button" aria-label="Alternar modo claro e escuro"><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" fill="currentColor"/></svg><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg><span class="tema-l"></span></button></header>
   <div class="hero"><h1>Debêntures: taxas indicativas e negócios</h1>
   <p id="sub">Base de séries com a taxa indicativa e o histórico de negócios na B3 de cada papel, só com negócios intermediados.</p></div>
-  <nav class="tabs gnav" aria-label="Visões"><div class="grp"><span class="gl">Hoje</span><div class="gk"><a href="index.html" data-k="inicio">Início</a></div></div><div class="grp"><span class="gl">Mercado</span><div class="gk"><a href="morning.html" data-k="morning">Morning</a><a href="curva.html" data-k="curva">Curva</a><a href="mercado.html" data-k="mercado">Mercado</a></div></div><div class="grp"><span class="gl">Primário</span><div class="gk"><a href="ofertas.html" data-k="ofertas">Ofertas</a></div></div><div class="grp"><span class="gl">Secundário</span><div class="gk"><a href="debentures.html" data-k="debentures" class="on" aria-current="page">Debêntures</a><a href="debentures.html#matriz" data-k="matriz">Spread × duration</a><a href="bancarios.html" data-k="bancarios">Ativos bancários</a></div></div><div class="grp"><span class="gl">Emissor e alocação</span><div class="gk"><a href="companhias.html" data-k="companhias">Companhias</a><a href="companhias.html#cmp" data-k="comparar">Comparar</a><a href="fundos.html" data-k="fundos">Fundos</a><a href="detentores.html" data-k="detentores">Detentores</a></div></div></nav>
+  <nav class="tabs gnav" aria-label="Visões"><div class="grp"><span class="gl">Hoje</span><div class="gk"><a href="index.html" data-k="inicio">Início</a></div></div><div class="grp"><span class="gl">Mercado</span><div class="gk"><a href="morning.html" data-k="morning">Morning</a><a href="curva.html" data-k="curva">Curva</a><a href="mercado.html" data-k="mercado">Mercado</a></div></div><div class="grp"><span class="gl">Primário</span><div class="gk"><a href="ofertas.html" data-k="ofertas">Ofertas</a></div></div><div class="grp"><span class="gl">Secundário</span><div class="gk"><a href="debentures.html" data-k="debentures" class="on" aria-current="page">Debêntures</a><a href="bancarios.html" data-k="bancarios">Ativos bancários</a></div></div><div class="grp"><span class="gl">Emissor e alocação</span><div class="gk"><a href="companhias.html" data-k="companhias">Companhias</a><a href="companhias.html#cmp" data-k="comparar">Comparar</a><a href="fundos.html" data-k="fundos">Fundos</a><a href="detentores.html" data-k="detentores">Detentores</a></div></div></nav>
   <div class="lock" id="lock" hidden><form><h2>Área restrita</h2><p class="mut sm">Digite a senha para ver as debêntures.</p><input type="password" inputmode="numeric" autocomplete="current-password" aria-label="Senha" required><label class="sm"><input type="checkbox" id="lrem" checked> Lembrar neste aparelho</label><button type="submit" class="chip" aria-pressed="true">Entrar</button><p class="lerr sm" role="alert"></p></form></div>
   <div class="kpis" id="kpis"></div>
-  <div class="seg" role="tablist" aria-label="Visões de debêntures"><button role="tab" id="tbBase" aria-selected="true" aria-controls="vBase">Base</button><button role="tab" id="tbNg" aria-selected="false" aria-controls="vNg">Negócios</button><button role="tab" id="tbMx" aria-selected="false" aria-controls="vMx">Spread × duration</button></div>
+  <div class="seg" role="tablist" aria-label="Visões de debêntures"><button role="tab" id="tbBase" aria-selected="true" aria-controls="vBase" title="Tecla 1">Base</button><button role="tab" id="tbNg" aria-selected="false" aria-controls="vNg" title="Tecla 2">Negócios</button><button role="tab" id="tbMx" aria-selected="false" aria-controls="vMx" title="Tecla 3">Spread × duration</button></div>
+  <div class="ctl fbar" id="fbar" role="group" aria-label="Filtros (valem para as três visões)">
+    <input type="search" id="q" list="qdl" placeholder="Emissor, código ou razão social  ( / )" aria-label="Buscar emissor ou código" autocomplete="off"><datalist id="qdl"></datalist>
+    <div id="ix" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Indexador"></div>
+    <select id="fst" aria-label="Setor"></select><select id="frt" aria-label="Rating"></select>
+    <button class="chip" id="fl" aria-pressed="false">Lei 12.431</button>
+    <label class="sm mut fdur">Duration <input type="number" id="fd0" min="0" max="40" step="0.5" placeholder="de" aria-label="Duration mínima (anos)"> a <input type="number" id="fd1" min="0" max="40" step="0.5" placeholder="até" aria-label="Duration máxima (anos)"></label>
+    <span class="alvo" id="alvo" hidden></span>
+    <button class="chip" id="fclr" title="Limpar filtros (Esc)">Limpar</button>
+  </div>
 
   <div id="vBase" role="tabpanel" aria-labelledby="tbBase">
-  <h2>Base de séries</h2>
-  <p class="mut sm" id="bsub"></p>
-  <div class="ctl">
-    <input type="search" id="q" placeholder="Emissor, código ou razão social" aria-label="Buscar emissor ou código">
-    <div id="ix" style="display:flex;flex-wrap:wrap;gap:6px"></div>
-    <select id="fst" aria-label="Setor"></select><select id="frt" aria-label="Rating"></select>
-    <button class="chip" id="fa" aria-pressed="true">Com taxa ANBIMA</button><button class="chip" id="fl" aria-pressed="false">Lei 12.431</button>
-    <button class="chip" id="fn" aria-pressed="false">Com negócios</button>
+  <div class="split" id="split">
+  <div class="sl">
+  <div class="ctl" style="margin-top:4px">
+    <button class="chip" id="fa" aria-pressed="true">Com taxa ANBIMA</button><button class="chip" id="fn" aria-pressed="false">Com negócios</button>
+    <label class="sm mut">Var. desde <select id="fvar" aria-label="Janela da variação"></select></label>
+    <span class="mut sm" id="bsub"></span>
   </div>
-  <div class="scroll"><table class="stack" id="tb"><thead><tr id="th"></tr></thead><tbody id="tbody"></tbody></table></div>
+  <div class="scroll tbl"><table class="stack" id="tb"><thead><tr id="th"></tr></thead><tbody id="tbody"></tbody></table></div>
   <button class="more" id="more" hidden>Mostrar mais</button>
-
+  </div>
+  <aside class="sr" id="fpanel" aria-label="Ficha do papel">
   <h2 id="hn">Ficha do papel</h2>
   <div id="neg"></div>
+  </aside>
+  </div>
   </div>
 
   <div id="vNg" role="tabpanel" aria-labelledby="tbNg" hidden>
-  <h2 id="nh">Negócios na B3, boleta a boleta</h2>
+  <h2 id="nh">Negócios na B3</h2>
   <p class="mut sm" id="nsub"></p>
   <div class="ctl">
-    <input type="search" id="nq" list="nql" placeholder="Código do papel ou emissor" aria-label="Buscar papel" autocomplete="off"><datalist id="nql"></datalist>
-    <div id="nix" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Indexador"></div>
-    <select id="nst" aria-label="Setor"></select><select id="nrt" aria-label="Rating"></select>
-    <button class="chip" id="nl" aria-pressed="false">Lei 12.431</button><button class="chip" id="nv" aria-pressed="false">Só na amostra</button>
+    <div class="seg mini" role="group" aria-label="Modo"><button id="nmf" aria-selected="true">Fora da curva</button><button id="nmp" aria-selected="false">Por papel</button></div>
+    <button class="chip" id="nv" aria-pressed="false">Só na amostra</button>
     <div id="nd" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Dia"></div>
   </div>
   <div id="nbody"></div>
@@ -144,25 +187,33 @@ button.tema.fmt+button.tema{margin-left:8px}
   <div id="vMx" role="tabpanel" aria-labelledby="tbMx" hidden>
   <h2>Spread × duration: matrix pricing</h2>
   <p class="mut sm" id="msub"></p>
-  <div class="ctl mxc">
-    <div id="mix" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Indexador"></div>
-    <select id="mst" aria-label="Setor"></select><select id="mrt" aria-label="Rating" hidden></select>
-    <input type="search" id="mq" list="mdl" placeholder="Emissor ou código" aria-label="Buscar emissor ou código"><datalist id="mdl"></datalist>
-  </div>
-  <div class="ctl mxc mxc2" style="margin-top:-4px">
-    <label class="sm mut">Pares <select id="mpar"><option value="st">Setor do papel</option><option value="rt" hidden>Rating</option><option value="sr" hidden>Setor e rating</option><option value="mk">Mercado</option></select></label>
+  <div class="ctl mxc mxc2">
+    <div id="mix" style="display:flex;flex-wrap:wrap;gap:6px" role="group" aria-label="Indexador do gráfico"></div>
+    <label class="sm mut">Pares <select id="mpar"><option value="ss">Subsetor e rating</option><option value="sr">Setor e rating</option><option value="st">Setor do papel</option><option value="rt">Rating</option><option value="mk">Mercado</option></select></label>
     <label class="sm mut">Duration a partir de <select id="mdm"><option value="0">0 ano</option><option value="0.5" selected>0,50 ano</option><option value="1">1 ano</option><option value="2">2 anos</option></select></label>
-    <span class="mxchips"><button class="chip" id="mlei" aria-pressed="false">Lei 12.431</button><button class="chip" id="mneg" aria-pressed="true">Negócios B3</button></span>
+    <span class="mxchips"><button class="chip" id="mneg" aria-pressed="true">Negócios B3</button><button class="chip" id="mstr" aria-pressed="true" title="Tira do ajuste das curvas os papéis com spread mais de 3 p.p. acima da curva do mercado (continuam no gráfico)">Ajuste sem estressados</button><button class="chip" id="mzr" hidden>Tirar zoom</button></span>
   </div>
+  <div class="mxg">
+  <div class="mxl">
   <div class="lgd" id="mlgd"></div>
-  <div class="fig mx" id="mfig"><svg id="msvg" role="img" aria-label="Spread contra duration de cada papel, com curvas ajustadas"></svg><div class="tip" id="mtip" hidden></div></div>
+  <div class="fig mx" id="mfig"><svg id="msvg" role="img" aria-label="Spread contra duration de cada papel, com curvas ajustadas"></svg><div class="tip" id="mtip" hidden></div><div class="zbox" id="mzb" hidden></div></div>
   <p class="mut sm" id="mfit"></p>
-  <h3 style="margin-top:28px">Valor relativo: quem está barato e quem está caro</h3>
+  </div>
+  <form class="pre" id="mpre" autocomplete="off">
+    <h3>Precificar emissão nova <span class="mut sm">(tecla P)</span></h3>
+    <div class="prei">
+      <label>Duration (anos)<input type="number" id="pdur" min="0.1" max="30" step="0.1" placeholder="ex.: 6,5"></label>
+      <label>Rating<select id="prt"></select></label>
+      <label class="w">Setor / subsetor<select id="pst"></select></label>
+    </div>
+    <div id="pout" class="pout mut sm">Informe a duration para ver o spread justo pela curva de pares, a faixa de ± 1 desvio e os papéis mais próximos.</div>
+  </form>
+  </div>
+  <h3 style="margin-top:22px">Valor relativo: quem está barato e quem está caro</h3>
   <p class="mut sm" id="mtsub"></p>
-  <div class="scroll"><table class="stack" id="mtb"><thead><tr id="mth"></tr></thead><tbody id="mtbody"></tbody></table></div>
+  <div class="scroll tbl"><table class="stack" id="mtb"><thead><tr id="mth"></tr></thead><tbody id="mtbody"></tbody></table></div>
   <button class="more" id="mmore" hidden>Mostrar mais</button>
   </div>
-
   <p class="note" id="note"></p>
 <footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
 </div>
@@ -182,10 +233,10 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=(v,d=2)=>v==null||isNaN(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=v=>v==null?'–':nf(v,2)+'%';
-const brl=v=>{if(v==null)return'–';const a=Math.abs(v);return a>=1e10?'R$ '+nf(v/1e9,0)+' bi':a>=1e7?'R$ '+nf(v/1e6,0)+' mi':a>=1e4?'R$ '+nf(v/1e3,0)+' mil':'R$ '+nf(v,0)};
+const brl=v=>{if(v==null)return'–';const a=Math.abs(v),g=v<0?'−':'';return g+(a>=1e10?'R$ '+nf(a/1e9,0)+' bi':a>=1e6?'R$ '+nf(a/1e6,0)+' mi':a>=1e3?'R$ '+nf(a/1e3,0)+' mil':'R$ '+nf(a,0))};
 const dk=s=>s?s.split('/').reverse().join(''):'';
 const IXN={'IPCA SPREAD':'IPCA +','DI SPREAD':'DI +','DI PERCENTUAL':'% DI','PREFIXADO':'Pré','IGP-M':'IGP-M','SEM-ÍNDICE':'Sem índice','DOLAR':'Dólar','TR':'TR'};
-const M=D.meta,B=D.B,T=D.T,BY={};if(window.CD)CD.asofData(M.base,'Taxas ANBIMA de');B.forEach(b=>BY[b.c]=b);
+const M=D.meta,B=D.B,T=D.T,BY={};if(window.CD)CD.asofData(M.base,'Taxas ANBIMA de');B.forEach(b=>BY[b.c]=b);{const SU={};B.forEach(b=>{if(b.sub){const k=b.sub.toLowerCase();if(!SU[k]||(/[A-Z]/.test(SU[k].slice(1))&&!/[A-Z]/.test(b.sub.slice(1))))SU[k]=b.sub}});B.forEach(b=>{if(b.sub)b.sub=SU[b.sub.toLowerCase()]})}
 const TB={};T.forEach(t=>(TB[t.c]=TB[t.c]||[]).push(t));
 const BL=D.BL||{},BLo=(D.BLo||[]).map(o=>o.replace(/^Pre-registro - /,'').replace(/^Negociacao - /,'')),BLs=D.BLs||[],BLd=D.BLd||[];
 const d0=M.bdates[0];
@@ -197,57 +248,101 @@ const est=B.reduce((a,b)=>a+(b.est||0),0);
 $('#kpis').innerHTML=[[B.filter(b=>b.s&&b.s.qm>0).length.toLocaleString('pt-BR'),'séries em circulação (SND)'],[brl(est),'estoque em mercado'],[B.filter(b=>!b.sa).length.toLocaleString('pt-BR'),'séries com taxa ANBIMA'],
  [T.length.toLocaleString('pt-BR'),`negócios válidos (de ${M.ntot.toLocaleString('pt-BR')})`],[brl(vv),'volume dos negócios válidos']]
  .map(([a,b])=>`<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join('');
-$('#bsub').textContent=`Posição de ${M.base}. Variação da taxa desde ${d0}, em bps. Duration em anos (dias úteis ÷ 252). Clique num papel para ver a ficha; as boletas ficam na aba Negócios.`;
-// filtros
-const S={st:'',rt:'',q:'',ix:new Set(),anb:true,lei:false,neg:false,sort:'nn',dir:-1,lim:100,sel:null};
+// ===== filtros comuns às três visões (lembrados no aparelho; o papel-alvo vai no endereço) =====
+const nrmq=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const FK='creditdash-deb-f',F={q:'',ix:new Set(),st:'',rt:'',lei:false,d0:null,d1:null,alvo:null};
+try{const v=JSON.parse(localStorage.getItem(FK)||'null');if(v){F.q=v.q||'';F.ix=new Set(v.ix||[]);F.st=v.st||'';F.rt=v.rt||'';F.lei=!!v.lei;F.d0=v.d0??null;F.d1=v.d1??null}}catch(e){}
+const fsave=()=>{try{localStorage.setItem(FK,JSON.stringify({q:F.q,ix:[...F.ix],st:F.st,rt:F.rt,lei:F.lei,d0:F.d0,d1:F.d1}))}catch(e){}};
+const alias=(o,m)=>{for(const[k,g,st]of m)Object.defineProperty(o,k,{get:g,set:st||(()=>{}),enumerable:true});return o};
+const S=alias({anb:true,neg:false,sort:'nn',dir:-1,lim:Infinity,vw:'d1'},[['st',()=>F.st],['rt',()=>F.rt],['q',()=>nrmq(F.q)],['ix',()=>F.ix],['lei',()=>F.lei],['sel',()=>F.alvo,v=>{F.alvo=v}]]);
+const durOk=b=>(F.d0==null||(b.durA!=null&&b.durA>=F.d0))&&(F.d1==null||(b.durA!=null&&b.durA<=F.d1));
 const ixs=['IPCA SPREAD','DI SPREAD','DI PERCENTUAL'];
 $('#ix').innerHTML=ixs.map(x=>`<button class="chip" aria-pressed="false" data-ix="${esc(x)}">${esc(IXN[x]||x)}</button>`).join('');
-$('#ix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;const x=b.dataset.ix;S.ix.has(x)?S.ix.delete(x):S.ix.add(x);b.setAttribute('aria-pressed',S.ix.has(x));S.lim=100;render()});
-$('#fa').addEventListener('click',e=>{S.anb=!S.anb;e.currentTarget.setAttribute('aria-pressed',S.anb);S.lim=100;render()});
-$('#fl').addEventListener('click',e=>{S.lei=!S.lei;e.currentTarget.setAttribute('aria-pressed',S.lei);S.lim=100;render()});
-$('#fn').addEventListener('click',e=>{S.neg=!S.neg;e.currentTarget.setAttribute('aria-pressed',S.neg);S.lim=100;render()});
-$('#q').addEventListener('input',e=>{S.q=e.target.value.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();S.lim=100;render()});
-$('#more').addEventListener('click',()=>{S.lim+=200;render()});
 const RKB=['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-'],rkb=b=>b.rt?(RKB.includes(b.rt)?b.rt:'BB+ ou abaixo'):'Sem rating';
 {const C={},R={};B.forEach(b=>{const k=b.st||'Sem setor';C[k]=(C[k]||0)+1;const r=rkb(b);R[r]=(R[r]||0)+1});
  $('#fst').innerHTML='<option value="">Todos os setores</option>'+Object.keys(C).sort((a,b)=>a==='Sem setor'?1:b==='Sem setor'?-1:a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}">${esc(k)} (${C[k]})</option>`).join('');
  $('#frt').innerHTML='<option value="">Todos os ratings</option>'+[...RKB,'BB+ ou abaixo','Sem rating'].filter(k=>R[k]).map(k=>`<option value="${esc(k)}">${esc(k)} (${R[k]})</option>`).join('')}
-$('#fst').addEventListener('change',e=>{S.st=e.target.value;S.lim=100;render()});$('#frt').addEventListener('change',e=>{S.rt=e.target.value;S.lim=100;render()});
-const COLS=[['c','Código','l'],['n','Emissor','l'],['st','Setor','l'],['ix','Indexador'],['te','Taxa de emissão'],['vk','Vencimento'],['gar','Garantia'],['rti','Rating'],['est','Estoque'],['ti','Taxa indic.'],['var','Var. (bps)'],['spi','Spread s/ NTN-B'],['durA','Duration'],['par','% PU par'],['nn','Negócios']];
+$('#qdl').innerHTML=[...new Set(B.filter(b=>!b.sa||b.nn).map(b=>b.n))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option value="${esc(n)}">`).join('');
+let VIEW='base';
+function fui(){$('#q').value=F.q;$('#ix').querySelectorAll('[data-ix]').forEach(c=>c.setAttribute('aria-pressed',F.ix.has(c.dataset.ix)));$('#fst').value=F.st;$('#frt').value=F.rt;$('#fl').setAttribute('aria-pressed',F.lei);$('#fd0').value=F.d0??'';$('#fd1').value=F.d1??'';
+ const a=$('#alvo');if(F.alvo&&BY[F.alvo]){a.hidden=false;a.innerHTML=`Alvo <b>${esc(F.alvo)}</b> <a href="#${esc(F.alvo.toLowerCase())}">ficha</a>${BL[F.alvo]?` <a href="#negocios-${esc(F.alvo.toLowerCase())}">boletas</a>`:''} <button type="button" aria-label="Tirar o papel-alvo">×</button>`}else{a.hidden=true;a.innerHTML=''}}
+function fchange(){fsave();fui();if(VIEW==='base')render();else if(VIEW==='ng'){NG.lim=300;if(NG.c&&!ngOk(BY[NG.c]||{}))NG.c=null;ngRender()}else{if(F.ix.size){const x=ixs.find(i=>F.ix.has(i));if(x&&x!==MX.ix){MX.ix=x;mxOpts()}}mx()}}
+$('#ix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;const x=b.dataset.ix;if(VIEW==='mx'){F.ix=new Set([x])}else F.ix.has(x)?F.ix.delete(x):F.ix.add(x);fchange()});
+$('#fl').addEventListener('click',()=>{F.lei=!F.lei;fchange()});
+$('#q').addEventListener('input',e=>{F.q=e.target.value;const v=F.q.trim().toUpperCase();if(VIEW==='ng'&&BL[v]){ngPick(v);return}fchange()});
+$('#fst').addEventListener('change',e=>{F.st=e.target.value;fchange()});$('#frt').addEventListener('change',e=>{F.rt=e.target.value;fchange()});
+const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
+$('#fd0').addEventListener('change',e=>{F.d0=num(e.target.value);fchange()});$('#fd1').addEventListener('change',e=>{F.d1=num(e.target.value);fchange()});
+$('#alvo').addEventListener('click',e=>{if(e.target.closest('button'))pick(null,false)});
+function flimpa(){const tinha=F.q||F.ix.size||F.st||F.rt||F.lei||F.d0!=null||F.d1!=null;F.q='';F.ix=new Set();F.st='';F.rt='';F.lei=false;F.d0=null;F.d1=null;if(!tinha&&F.alvo){pick(null,false);return}fchange()}
+$('#fclr').addEventListener('click',flimpa);addEventListener('cd-esc',flimpa);
+// atalhos: 1 2 3 trocam a visão, P vai para a precificação
+if(window.CD&&CD.atalhos)CD.atalhos([['1 2 3','Base, Negócios, Spread × duration'],['P','precificar emissão nova (Spread × duration)'],['↑ ↓ na Base','troca o papel-alvo']]);
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||''))return;
+ if(e.key==='1')view('base',1);else if(e.key==='2')view('ng',1);else if(e.key==='3')view('mx',1);else if(e.key==='p'||e.key==='P'){e.preventDefault();view('mx',1);setTimeout(()=>$('#pdur').focus(),50)}});
+// variação da taxa: D-1, 5 pregões ou desde o início da base
+const BD=M.bdates||[];
+$('#fvar').innerHTML=[['d1',BD.length>1?`D-1 (${BD.at(-2).slice(0,5)})`:'D-1'],['d5',BD.length>5?`5 pregões (${BD.at(-6).slice(0,5)})`:''],['ini',`${(BD[0]||'').slice(0,5)} (início da base)`]].filter(o=>o[1]).map(([v,l])=>`<option value="${v}">${esc(l)}</option>`).join('');
+function setVar(){const ref=S.vw==='d1'?BD.at(-2):S.vw==='d5'?BD.at(-6):BD[0];B.forEach(b=>{const a=(b.h||[]).find(x=>x[0]===ref);b.var=(a&&b.ti!=null&&ref!==M.base)?Math.round((b.ti-a[1])*100)/100:null});
+ $('#bsub').textContent=`Posição de ${M.base}. Var. = taxa indicativa contra ${ref||'–'}, em p.p.; vermelho = taxa subiu (preço caiu). Duration em anos (dias úteis ÷ 252). ↑ ↓ trocam o papel; Shift + clique marca linhas para copiar.`}
+$('#fvar').addEventListener('change',e=>{S.vw=e.target.value;setVar();render()});setVar();
+$('#fa').addEventListener('click',e=>{S.anb=!S.anb;e.currentTarget.setAttribute('aria-pressed',S.anb);render()});
+$('#fn').addEventListener('click',e=>{S.neg=!S.neg;e.currentTarget.setAttribute('aria-pressed',S.neg);render()});
+$('#more').addEventListener('click',()=>{S.lim+=200;render()});
+const COLS=[['c','Código','l'],['n','Emissor','l'],['st','Setor','l'],['ix','Indexador'],['te','Taxa de emissão'],['vk','Vencimento'],['gar','Garantia'],['rti','Rating'],['est','Estoque'],['ti','Taxa indic.'],['var','Var. (p.p.)'],['spi','Spread s/ NTN-B'],['durA','Duration'],['par','% PU par'],['nn','Negócios']];
 $('#th').innerHTML=COLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col">${l}</th>`).join('');
 $('#th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;S.dir=S.sort===k?-S.dir:(['c','n','st','ix','vk','gar','rti'].includes(k)?1:-1);S.sort=k;render()});
-function rows(){const q=S.q;return B.filter(b=>(!S.st||(b.st||'Sem setor')===S.st)&&(!S.rt||rkb(b)===S.rt)&&(!S.anb||!b.sa||b.nn)&&(!S.ix.size||S.ix.has(b.ix))&&(!S.lei||b.lei)&&(!S.neg||b.nn)&&(!q||(b.c+' '+b.n+' '+(b.rs||'')+' '+(b.s?b.s.isin+' '+b.s.cnpj:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)))
+function rows(){const q=S.q;return B.filter(b=>(!S.st||(b.st||'Sem setor')===S.st)&&(!S.rt||rkb(b)===S.rt)&&(!S.anb||!b.sa||b.nn)&&(!S.ix.size||S.ix.has(b.ix))&&(!S.lei||b.lei)&&(!S.neg||b.nn)&&durOk(b)&&(!q||(b.c+' '+b.n+' '+(b.rs||'')+' '+(b.s?b.s.isin+' '+b.s.cnpj:'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(q)))
  .sort((a,b)=>{const x=a[S.sort],y=b[S.sort];if(x==null&&y==null)return a.c<b.c?-1:1;if(x==null)return 1;if(y==null)return -1;return (x<y?-1:x>y?1:0)*S.dir||(a.c<b.c?-1:1)})}
-const sg=v=>v==null?'–':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':''}${nf(v,2)}</span>`;
+const sg=v=>v==null?'–':`<span class="${v>0?'up':v<0?'dn':''}">${v>0?'+':v<0?'−':''}${nf(Math.abs(v),2)}</span>`;
+const txi=(v,b)=>v==null?'–':b&&b.ix==='DI PERCENTUAL'?nf(v,2)+'% DI':b&&b.ix==='DI SPREAD'?'DI + '+pct(v):b&&b.ix==='IPCA SPREAD'?'IPCA + '+pct(v):pct(v);
+const oTx=b=>`Taxa indicativa ANBIMA de ${M.base}`+(b.imin!=null?` · intervalo ${nf(b.imin,2)} – ${nf(b.imax,2)}`:'')+(b.tc!=null?` · compra/venda ${nf(b.tc,2)} / ${nf(b.tv,2)}`:'');
+const oSp=b=>b.spi==null?'':`(1 + ${nf(b.ti,2)}%) ÷ (1 + NTN-B ${b.ntnb||''} ${b.nbx!=null?nf(b.nbx,2)+'%':''}) − 1 · NTN-B ANBIMA de ${M.base}`;
 function render(){
  const R=rows();
  $('#th').querySelectorAll('th').forEach(th=>{if(th.dataset.k===S.sort)th.setAttribute('aria-sort',S.dir>0?'ascending':'descending');else th.removeAttribute('aria-sort')});
- $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}${b.lei?' <span class="pill g" title="Incentivada (Lei 12.431)">12.431</span>':''}${window.CD&&b.ix==='IPCA SPREAD'?' '+CD.sinal(((CD.matriz(D)||{}).R||{})[b.c]?.k):''}</td><td class="l" title="${esc(b.n)}">${esc(b.n)}${b.fora?' <span class="pill">fora do SND</span>':''}</td><td class="l">${esc(b.st||'–')}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${b.te!=null?b.te.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'–'}</td><td>${esc(b.v||'–')}</td><td>${esc(b.gar||'–')}</td><td title="${esc(b.rtx||'')}">${esc(b.rt||'–')}</td><td>${brl(b.est)}</td><td>${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td>${b.spi!=null?pct(b.spi/100):'–'}</td><td>${nf(b.durA,2)}</td><td>${nf(b.par,2)}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="15" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ $('#tbody').innerHTML=R.slice(0,S.lim).map(b=>`<tr data-c="${esc(b.c)}" tabindex="0" class="${S.sel===b.c?'sel':''}"><td class="cod">${esc(b.c)}${b.lei?' <span class="pill g" title="Incentivada (Lei 12.431)">12.431</span>':''}${window.CD&&b.ix==='IPCA SPREAD'?' '+CD.sinal(((CD.matriz(D)||{}).R||{})[b.c]?.k):''}</td><td class="l" title="${esc(b.n)}">${esc(b.n)}${b.fora?' <span class="pill">fora do SND</span>':''}</td><td class="l" title="${esc(b.sub&&b.sub!==b.st?'Subsetor: '+b.sub:'')}">${esc(b.st||'–')}</td><td>${esc(IXN[b.ix]||b.ix||'–')}</td><td>${b.te!=null?b.te.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%':'–'}</td><td>${esc(b.v||'–')}</td><td>${esc(b.gar||'–')}</td><td title="${esc(b.rtx||'')}">${esc(b.rt||'–')}</td><td>${brl(b.est)}</td><td title="${esc(b.ti!=null?oTx(b):'')}">${b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)}</td><td>${sg(b.var)}</td><td title="${esc(oSp(b))}">${b.spi!=null?pct(b.spi/100):'–'}</td><td>${nf(b.durA,2)}</td><td>${nf(b.par,2)}</td><td>${b.nn?`<b>${b.nn}</b>`:''}</td></tr>`).join('')||`<tr><td colspan="15" class="l mut">Nenhum papel com esses filtros${(F.q||F.ix.size||F.st||F.rt||F.lei||F.d0!=null||F.d1!=null)?' (Esc limpa os filtros)':''}.</td></tr>`;
  $('#more').hidden=R.length<=S.lim;$('#more').textContent=`Mostrar mais (${(R.length-S.lim).toLocaleString('pt-BR')} restantes)`;
 }
-$('#tbody').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)});
+$('#tbody').addEventListener('click',e=>{if(e.shiftKey)return;const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)});
 $('#tbody').addEventListener('keydown',e=>{if(e.key==='Enter'){const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,true)}});
-function pick(c,go){S.sel=BY[c]?c:null;if(location.hash.slice(1)!==(S.sel||'').toLowerCase())history.replaceState(null,'',S.sel?'#'+S.sel.toLowerCase():location.pathname);render();neg();if(go&&S.sel)$('#hn').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+$('#tbody').addEventListener('cd-row',e=>{const tr=e.target.closest('tr[data-c]');if(tr){pick(tr.dataset.c,false,true)}});
+const lado=()=>matchMedia('(min-width:1200px)').matches;
+function pick(c,go,keep){S.sel=c&&BY[c]?c:null;if(location.hash.slice(1)!==(S.sel||'').toLowerCase()&&VIEW==='base')history.replaceState(null,'',S.sel?'#'+S.sel.toLowerCase():location.pathname);
+ $('#split').classList.toggle('on',!!S.sel);fui();
+ if(keep){$('#tbody').querySelectorAll('tr.sel').forEach(r=>r.classList.remove('sel'));const r=$('#tbody').querySelector(`tr[data-c="${CSS.escape(S.sel||'')}"]`);if(r)r.classList.add('sel')}else render();
+ neg();if(mxInit&&VIEW==='mx')mx();if(go&&S.sel&&!lado())$('#hn').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 // histórico de negócios
-const tcols='<tr><th class="l">Data</th><th>Hora</th><th>Quantidade</th><th>PU médio</th><th>Taxa (meio)</th><th>Ponta vendedora</th><th>Ponta compradora</th><th>Volume</th><th>vs. indicativa (bps)</th><th>NTN-B ref. (D-1)</th><th>Spread s/ NTN-B</th></tr>';
-function trow(t,b,withCode){const di=b&&b.ti!=null&&b.ix!=='DI PERCENTUAL'?Math.round((t.t-b.ti)*1e4)/100:null;
- return `<tr data-c="${esc(t.c)}"><td class="l">${withCode?`<span class="cod">${esc(t.c)}</span> · `:''}${esc(t.d)}</td><td>${esc(t.h)}</td><td>${t.q.toLocaleString('pt-BR')}</td><td>${nf(t.pu,2)}</td><td><b>${pct(t.t)}</b></td><td>${pct(t.tvd)}</td><td>${pct(t.tcp)}</td><td>${brl(t.vol)}</td><td>${sg(di)}</td><td>${t.nb?esc(t.nb.v.slice(-4))+' · '+nf(t.nb.x,2)+'%':'–'}</td><td>${t.sp!=null?'<b>'+pct(t.sp/100)+'</b>':'–'}</td></tr>`}
+const indDia=(b,d)=>{const h=b&&b.h;if(!h||!h.length||!d)return null;const k=dk(d);let r=null;for(const x of h)if(dk(x[0])<=k&&(!r||dk(x[0])>dk(r[0])))r=x;return r};
+const devDia=(b,d,t)=>{const i=indDia(b,d);return i&&t!=null?{d:i[0],v:i[1],x:Math.round((t-i[1])*100)/100}:null};
+const mil=v=>v==null?'–':nf(v/1e3,0);
+const tcols='<tr><th class="l">Data</th><th>Hora</th><th>Quantidade</th><th>PU médio</th><th>Taxa (meio)</th><th>Ponta vendedora</th><th>Ponta compradora</th><th>Volume (R$ mil)</th><th>Indic. do dia</th><th>Desvio (p.p.)</th><th>NTN-B ref. (D-1)</th><th>Spread s/ NTN-B</th></tr>';
+function trow(t,b,withCode){const dv=devDia(b,t.d,t.t);
+ return `<tr data-c="${esc(t.c)}"><td class="l">${withCode?`<span class="cod">${esc(t.c)}</span> · `:''}${esc(t.d)}</td><td>${esc(t.h)}</td><td>${t.q.toLocaleString('pt-BR')}</td><td>${nf(t.pu,2)}</td><td><b>${pct(t.t)}</b></td><td>${pct(t.tvd)}</td><td>${pct(t.tcp)}</td><td>${mil(t.vol)}</td><td title="${dv?'Indicativa ANBIMA de '+esc(dv.d):''}">${dv?pct(dv.v)+(dv.d!==t.d?' <span class="mut sm">'+esc(dv.d.slice(0,5))+'</span>':''):'–'}</td><td>${sg(dv&&dv.x)}</td><td>${t.nb?esc(t.nb.v.slice(-4))+' · '+nf(t.nb.x,2)+'%':'–'}</td><td title="${t.nb?esc('(1 + taxa) ÷ (1 + NTN-B '+t.nb.v+' de '+t.nb.d+') − 1'):''}">${t.sp!=null?'<b>'+pct(t.sp/100)+'</b>':'–'}</td></tr>`}
 function neg(){
  const el=$('#neg');const b=S.sel&&BY[S.sel];
- if(!b){$('#hn').textContent='Ficha do papel';el.innerHTML=`<p class="mut sm">Clique num papel na base para ver a ficha, o gráfico de taxa e os negócios. Para ver as boletas, use a aba <a href="#negocios">Negócios</a>.</p>`;return}
+ if(!b){$('#hn').textContent='Ficha do papel';el.innerHTML=`<p class="mut sm">Clique num papel (ou use ↑ ↓) para ver a ficha ao lado: preço, gráfico de taxa contra negócios e cadastro. As boletas ficam na aba <a href="#negocios">Negócios</a>.</p>`;return}
  const ts=TB[b.c]||[];$('#hn').textContent=`Ficha: ${b.c}`;
  const rx=b.cd?`<a href="companhias.html#c-${esc(b.cd)}">abrir no Raio-X</a>`:'';
  const sd=b.s||{},sim=v=>v?'Sim':'Não',qn=v=>v==null?'–':v.toLocaleString('pt-BR');
  const G=[['Emissão',[['CNPJ',sd.cnpj?sd.cnpj.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):null,1],['ISIN',sd.isin],['Emissão / série',sd.em?sd.em+'ª / '+sd.se:null],['Data de emissão',sd.de],['Vencimento',b.v||sd.v],['Rito',sd.rito],['Registro',sd.reg,1],['Ato societário',sd.ato],['Coordenador líder',sd.coord,2],['Agente fiduciário',sd.af,2],['Banco mandatário',sd.mand,2]]],
   ['Características',[['Setor',b.st?b.st+('stbbi' in b?' (ajustado; BBI: '+(b.stbbi||'sem setor')+')':''):null],['Subsetor',b.sub&&b.sub!==b.st?b.sub:null],['Indexador',IXN[b.ix]||b.ix],['Remuneração',(b.rem||sd.rem||'').replace(/(\d+),(\d{2})\d+/g,'$1,$2')||null],['Juros',sd.jur],['Amortização',sd.amort,2],['Garantia',sd.gar],['Classe',sd.cl],['Resgate antecipado',sd.res==null?null:sim(sd.res)],['Próxima repactuação',sd.rep],['Lei 12.431',sim(b.lei)],['Rating',b.rtx?b.rtx+(b.rtf==='emissor'?' (do emissor)':''):null,2],['Cálculo',sd.padr]]],
   ['Estoque',[['Quantidade emitida',qn(sd.qe)],['Volume emitido',brl(sd.vem)],['Quantidade em mercado',qn(sd.qm)],['Em tesouraria',qn(sd.qt)],['Resgatada',qn(sd.qr)],['VNA'+(sd.dvna?' ('+sd.dvna+')':''),nf(sd.vna,2)],['Estoque em mercado',brl(sd.est!=null?sd.est:b.est)+(b.estbbi?' (BBI)':'')]]],
-  ['Preço ANBIMA'+(b.sa?'':' ('+M.base+')'),b.sa?[]:[['Taxa indicativa',b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)],['Intervalo indicativo',b.imin!=null?nf(b.imin,2)+' – '+nf(b.imax,2):'–'],['Taxa compra / venda',b.tc!=null?nf(b.tc,2)+' / '+nf(b.tv,2):'–'],['PU indicativo',nf(b.pu,2)],['PU par',nf(b.pp,2)],['% PU par',nf(b.par,2)],['Duration',b.durA!=null?nf(b.durA,2)+' anos':'–'],['NTN-B de referência',b.ntnb?b.ntnb+(b.nbx!=null?' · '+nf(b.nbx,2)+'%':''):'–'],['Spread s/ NTN-B (indicativa)',b.spi!=null?pct(b.spi/100):'–'],['% Reúne',b.re||'–']]],
+  ['Preço ANBIMA'+(b.sa?'':' ('+M.base+')'),b.sa?[]:[['Taxa indicativa',b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti)],['Intervalo indicativo',b.imin!=null?nf(b.imin,2)+' – '+nf(b.imax,2):'–'],['Taxa compra / venda',b.tc!=null?nf(b.tc,2)+' / '+nf(b.tv,2):'–'],['PU indicativo',nf(b.pu,2)],['PU par',nf(b.pp,2)],['% PU par',nf(b.par,2)],['Duration',b.durA!=null?nf(b.durA,2)+' anos':'–'],['NTN-B de referência',b.ntnb?b.ntnb+(b.nbx!=null?' · '+nf(b.nbx,2)+'%':''):b.ix==='IPCA SPREAD'?'–':'não se aplica ('+(IXN[b.ix]||b.ix||'')+')'],['Spread s/ NTN-B (indicativa)',b.spi!=null?pct(b.spi/100):'–'],['% Reúne',b.re||'–']]],
   ['Marcação nos fundos (CVM'+(b.pf?', '+b.pf.m.slice(4)+'/'+b.pf.m.slice(0,4):'')+')',b.pf?[['PU mediano',nf(b.pf.pu,2)],['Faixa',nf(b.pf.mn,2)+' – '+nf(b.pf.mx,2)],['Fundos com o papel',String(b.pf.n)],['Atenção','PU do fim do mês, marcado pelo administrador de cada fundo; não é taxa nem negócio',2]]:[]]];
- el.innerHTML=`<p style="margin:6px 0 0"><b>${esc(b.n)}</b> <span class="mut sm">${esc(b.rs||'')}${b.st?' · '+esc(b.st):''}</span> ${rx} · <button class="chip" id="clr" style="min-height:32px;padding:2px 12px">Ver todos os papéis</button></p>
- ${G.map(([t,F])=>{F=F.filter(f=>f[1]!=null&&f[1]!=='');return F.length?`<h3 class="fh">${esc(t)}</h3><div class="ficha">${F.map(([k,v,w])=>`<div class="${w?'w'+w:''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`:(t.startsWith('Preço')?`<h3 class="fh">${esc(t)}</h3><p class="mut sm">Sem taxa indicativa ANBIMA para este papel.</p>`:'')}).join('')}
- ${b.ix==='IPCA SPREAD'?`<p class="mut sm" style="margin:14px 0 4px">Spread sobre a NTN-B de referência, em %.</p>`:''}${(b.h&&b.h.length)||ts.length?`<div class="lgd"><span><i style="background:var(--acc)"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B da taxa indicativa':'Taxa indicativa'}</span><span><i style="background:var(--sky);height:10px;opacity:.5"></i>Intervalo indicativo (${esc(M.base)})</span><span><i class="dot"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B (D-1) do negócio':'Negócio válido'} (tamanho = volume)</span></div>
+ const GP=G.filter(g=>g[0].startsWith('Preço')),GO=G.filter(g=>!g[0].startsWith('Preço'));
+ const star=window.CD&&CD.pap?`<button type="button" class="chip pstar" id="pstar" aria-pressed="${CD.pap.has(b.c)}" title="Watchlist de papéis: aparece no Início">${CD.pap.has(b.c)?'★ na watchlist':'☆ watchlist'}</button>`:'';
+ const sec=([t,F],box)=>{F=F.filter(f=>f[1]!=null&&f[1]!=='');return F.length?`<h3 class="fh">${esc(t)}</h3>`+(box?`<div class="ficha px">${F.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`:`<div class="kv">${F.map(([k,v])=>`<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`):(t.startsWith('Preço')?`<h3 class="fh">${esc(t)}</h3><p class="mut sm">Sem taxa indicativa ANBIMA para este papel.</p>`:'')};
+ const mxr=window.CD&&b.ix==='IPCA SPREAD'?((CD.matriz(D)||{}).R||{})[b.c]:null;
+ el.innerHTML=`<p style="margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center"><b>${esc(b.n)}</b> <span class="mut sm">${esc(IXN[b.ix]||'')} · venc. ${esc(b.v||'–')}${b.rt?' · '+esc(b.rt):''}${b.st?' · '+esc(b.st):''}</span> ${star} ${rx} <button class="chip" id="clr" style="min-height:30px;padding:2px 12px">Fechar</button></p>
+ ${mxr?`<p class="sm" style="margin:6px 0 0">Contra os pares (setor do papel): curva ${pct(mxr.fy)} · prêmio <b>${mxr.r>0?'+':mxr.r<0?'−':''}${nf(Math.abs(mxr.r),2)} p.p.</b> ${CD.sinal(mxr.k)} · <a href="#matriz" id="vmx">ver no Spread × duration</a></p>`:''}
+ ${GP.map(g=>sec(g,1)).join('')}
+ ${b.ix==='IPCA SPREAD'?`<p class="mut sm" style="margin:10px 0 4px">Spread sobre a NTN-B de referência, em %.</p>`:''}${(b.h&&b.h.length)||ts.length?`<div class="lgd"><span><i style="background:var(--acc)"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B da taxa indicativa':'Taxa indicativa'}</span><span><i style="background:var(--sky);height:10px;opacity:.5"></i>Intervalo indicativo (${esc(M.base)})</span><span><i class="dot"></i>${b.ix==='IPCA SPREAD'?'Spread s/ NTN-B (D-1) do negócio':'Negócio válido'} (tamanho = volume)</span></div>
  <div class="fig" id="fig" role="img" aria-label="Taxa indicativa e negócios de ${esc(b.c)}"><svg id="svg"></svg></div>`:''}
- <p style="margin:12px 0 0">${(()=>{const n=(BL[b.c]||[]).length;return n?`<a href="#negocios-${esc(b.c.toLowerCase())}"><b>Ver as ${n.toLocaleString('pt-BR')} boletas de ${esc(b.c)}</b></a> <span class="mut sm">(${ts.length} na amostra)</span>`:`<span class="mut sm">Nenhuma boleta de ${esc(b.c)} em ${esc(BLd.join(', ')||M.ndates.join(', '))}.</span>`})()}</p>`;
+ <p style="margin:8px 0 0">${(()=>{const n=(BL[b.c]||[]).length;return n?`<a href="#negocios-${esc(b.c.toLowerCase())}"><b>Ver as ${n.toLocaleString('pt-BR')} boletas de ${esc(b.c)}</b></a> <span class="mut sm">(${ts.length} na amostra)</span>`:`<span class="mut sm">Nenhuma boleta de ${esc(b.c)} em ${esc(BLd.join(', ')||M.ndates.join(', '))}.</span>`})()}</p>
+ ${GO.map(g=>sec(g,0)).join('')}`;
+ const ps=$('#pstar');if(ps)ps.addEventListener('click',()=>{const on=CD.pap.toggle(b.c);ps.setAttribute('aria-pressed',on);ps.textContent=on?'★ na watchlist':'☆ watchlist';if(window.CD)CD.toast(on?b.c+' entrou na watchlist':b.c+' saiu da watchlist')});
+ const vm=$('#vmx');if(vm)vm.addEventListener('click',e=>{e.preventDefault();view('mx',1)});
  $('#clr').addEventListener('click',()=>pick(null,false));
  drawRef=()=>chart(b,ts);ro.disconnect();if($('#fig'))ro.observe($('#fig'));
 }
@@ -274,7 +369,7 @@ function chart(b,ts){
 $('#note').textContent=`Fontes: planilha de preços de debêntures (formato ANBIMA), características do SND e tabela "Negócio a negócio" do Boletim Diário da B3, baixadas manualmente. Negócio válido = duas pontas do mesmo papel, mesma quantidade e mesmo dia, com taxas a 1 bp de cada lado (diferença de 2 bp), e volume a partir de R$ 1 milhão; a taxa mostrada é a do meio. Todo o resto (pontas sem par, pares com a mesma taxa ou com outra diferença) é tratado como passagem e descartado. Cadastro e estoque vêm da planilha de características do SND (debentures.com.br); estoque = quantidade em mercado × VNA atual. Por padrão a base mostra só papéis com taxa ANBIMA ou com negócio; desligue o filtro para ver todas as séries em circulação. Spread sobre NTN-B (só papéis IPCA+): na base, taxa indicativa contra a NTN-B de referência do mesmo dia; nos negócios, ((1 + taxa do negócio) ÷ (1 + taxa indicativa ANBIMA da NTN-B de referência em D-1) − 1), em %; a NTN-B de referência é a da planilha ANBIMA ou, se não houver, o vencimento mais próximo da duration do papel. Var. positiva em vermelho = taxa subiu (preço caiu). Spread × duration (matrix pricing): cada série com taxa indicativa ANBIMA entra como ponto (IPCA+ em spread s/ NTN-B; DI+ em spread s/ DI; % DI em % do DI). A curva de pares é spread = a + b × ln(duration), ajustada por mínimos quadrados com até três rodadas tirando pontos a mais de 2,5 desvios robustos. Pares "Setor e rating" (padrão quando há rating): curva própria do grupo setor + nota com seis papéis ou mais; com menos, a curva da nota deslocada pela mediana do grupo; papel sem rating usa a curva do setor. A curva de um setor só é ajustada com seis papéis ou mais e pelo menos 1,5 ano de diferença de duration; com menos, é a curva do mercado deslocada pela mediana do setor. A curva do emissor segue a mesma regra (quatro papéis e dois anos). Setor: classificação do Bradesco BBI (Anbima e Bradesco) para todas as séries, com correções nossas por emissor (scripts/debentures/setores_ajustes.csv) e, para séries sem setor ou em Outros, regras pelo nome; série fora da planilha herda o setor do emissor ou, sem ele, o de-para do setor detalhado do cadastro CVM, que fica como subsetor na ficha. Rating: planilha de ratings do Bradesco BBI (Fitch, S&P e Moody's por papel, com data) e levantamento próprio em fontes públicas por emissor; com mais de uma agência vale a nota mais recente. Barato/caro = prêmio fora de ± 1 desvio robusto (1,4826 × desvio absoluto mediano, mínimo de 0,05 p.p.) em torno da curva de pares.`;
 // ===== Spread × duration (matrix pricing) =====
 const MXN={'IPCA SPREAD':['IPCA +','Spread s/ NTN-B','% a.a. sobre a NTN-B'],'DI SPREAD':['DI +','Spread s/ DI','% a.a. sobre o DI'],'DI PERCENTUAL':['% DI','Taxa (% do DI)','% do DI']};
-const ML=innerWidth<600?20:60,MX={ix:'IPCA SPREAD',st:'',rt:'',q:'',lei:false,neg:true,dm:.5,par:'st',sort:'r',dir:-1,lim:ML,sel:null};
+const ML=Infinity,MX=alias({ix:'IPCA SPREAD',neg:true,dm:.5,par:'ss',sort:'r',dir:-1,lim:ML,str:true,z:null,hyp:null},[['st',()=>F.st],['rt',()=>F.rt],['lei',()=>F.lei],['q',()=>F.q],['sel',()=>F.alvo,v=>{F.alvo=v}]]);
 const yv=b=>b.ix==='IPCA SPREAD'?(b.spi!=null?b.spi/100:null):b.ti;
 const ty=(t,b)=>b.ix==='IPCA SPREAD'?(t.sp!=null?t.sp/100:null):t.t;
 const med=v=>{const a=v.slice().sort((x,y)=>x-y),n=a.length;return n?(n%2?a[(n-1)/2]:(a[n/2-1]+a[n/2])/2):0};
@@ -284,23 +379,31 @@ const nrm=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
 function fit(P){const ym=med(P.map(p=>p.y)),ys=Math.max(rsd(P.map(p=>p.y)),.15);let Q=P.filter(p=>Math.abs(p.y-ym)<=3*ys),f=null;if(Q.length<3)Q=P;
  for(let k=0;k<4;k++){if(Q.length<3)break;const lx=Q.map(p=>Math.log(Math.max(p.x,.1))),mx=lx.reduce((s,v)=>s+v,0)/lx.length,my=Q.reduce((s,p)=>s+p.y,0)/Q.length;let sxx=0,sxy=0;Q.forEach((p,i)=>{sxx+=(lx[i]-mx)**2;sxy+=(lx[i]-mx)*(p.y-my)});const b=sxx>1e-9?sxy/sxx:0;f={a:my-b*mx,b,own:1};
   const s=rsd(P.map(p=>p.y-cv(f,p.x))),Q2=P.filter(p=>Math.abs(p.y-cv(f,p.x))<=2.5*Math.max(s,.05));if(Q2.length===Q.length)break;Q=Q2}
- if(f){f.s=rsd(P.map(p=>p.y-cv(f,p.x)));f.n=P.length}return f}
+ if(f){f.s=rsd(P.map(p=>p.y-cv(f,p.x)));f.n=P.length;const my=P.reduce((a,p)=>a+p.y,0)/P.length,st=P.reduce((a,p)=>a+(p.y-my)**2,0),se=P.reduce((a,p)=>a+(p.y-cv(f,p.x))**2,0);f.r2=st>1e-12?Math.max(0,1-se/st):null}return f}
 function shift(f,P){const g={a:f.a+med(P.map(p=>p.y-cv(f,p.x))),b:f.b,own:0,n:P.length};g.s=P.length>2?rsd(P.map(p=>p.y-cv(g,p.x))):f.s;return g}
 const span=P=>P.length?Math.max(...P.map(p=>p.x))-Math.min(...P.map(p=>p.x)):0;
 function curveFor(P,base,nmin,smin){if(!base)return fit(P);const own=P.length>=nmin&&span(P)>=smin?fit(P):null;return own&&own.b>-3&&own.b<3?own:shift(base,P)}
 const SEM='Sem setor',SR='Sem rating',ESC=['AAA','AA+','AA','AA-','A+','A','A-','BBB+','BBB','BBB-'];const rk=b=>b.rt?(ESC.includes(b.rt)?b.rt:'BB+ ou abaixo'):SR;const HASRT=B.some(b=>b.rt);
 let MD=null;
+const sdk=b=>b.sub||b.st||SEM; // subsetor (cadastro CVM) quando houver; senão o setor padrão
 function mxData(){
- const U=B.filter(b=>!b.sa&&b.ix===MX.ix&&b.durA!=null&&b.durA>=MX.dm&&yv(b)!=null&&(!MX.lei||b.lei)).map(b=>({b,x:b.durA,y:yv(b),st:b.st||SEM,rt:rk(b)}));
- const FM=fit(U);const G={};U.forEach(p=>(G[p.st]=G[p.st]||[]).push(p));
- const FS={};if(FM)for(const k in G)FS[k]=curveFor(G[k],FM,6,1.5);const GR={};U.forEach(p=>(GR[p.rt]=GR[p.rt]||[]).push(p));const FR={};if(FM)for(const k in GR)if(k!==SR)FR[k]=curveFor(GR[k],FM,6,1.5);const GSR={};U.forEach(p=>{if(p.rt!==SR)(GSR[p.st+'|'+p.rt]=GSR[p.st+'|'+p.rt]||[]).push(p)});const FSR={};if(FM)for(const k in GSR){const r=k.split('|')[1];FSR[k]=curveFor(GSR[k],FR[r]||FM,6,1.5)}
- U.forEach(p=>{p.f=MX.par==='st'&&FS[p.st]?FS[p.st]:MX.par==='rt'&&FR[p.rt]?FR[p.rt]:MX.par==='sr'?(FSR[p.st+'|'+p.rt]||FS[p.st]||FM):FM;p.fy=p.f?cv(p.f,p.x):null;p.r=p.fy!=null?p.y-p.fy:null;p.tol=p.f?Math.max(p.f.s||0,.05):0;p.k=p.r==null?0:p.r>p.tol?1:p.r<-p.tol?-1:0;
+ const U0=B.filter(b=>!b.sa&&b.ix===MX.ix&&b.durA!=null&&b.durA>=MX.dm&&yv(b)!=null&&(!MX.lei||b.lei)).map(b=>({b,x:b.durA,y:yv(b),st:b.st||SEM,sd:sdk(b),rt:rk(b)}));
+ // papéis em stress (spread mais de 3 p.p. acima da curva do mercado) ficam no gráfico, mas fora dos ajustes
+ let FM=fit(U0);const U=U0;let UF=U0;if(MX.str&&FM&&MX.ix!=='DI PERCENTUAL'){UF=U0.filter(p=>p.y-cv(FM,p.x)<=3);if(UF.length>=3&&UF.length<U0.length)FM=fit(UF);U0.forEach(p=>p.xs=p.y-cv(FM,p.x)>3)}
+ const grp=(f)=>{const G={};UF.forEach(p=>{const k=f(p);if(k!=null)(G[k]=G[k]||[]).push(p)});return G};
+ const G=grp(p=>p.st);const FS={};if(FM)for(const k in G)FS[k]=k===SEM?FM:curveFor(G[k],FM,6,1.5);
+ const GR=grp(p=>p.rt);const FR={};if(FM)for(const k in GR)if(k!==SR)FR[k]=curveFor(GR[k],FM,6,1.5);
+ const GSR=grp(p=>p.rt!==SR&&p.st!==SEM?p.st+'|'+p.rt:null);const FSR={};if(FM)for(const k in GSR){const r=k.split('|')[1];FSR[k]=curveFor(GSR[k],FR[r]||FM,6,1.5)}
+ const GD=grp(p=>p.sd!==SEM?p.sd:null);const FD={};if(FM)for(const k in GD){const P=GD[k];FD[k]=curveFor(P,FS[P[0].st]||FM,6,1.5)}
+ const GDR=grp(p=>p.rt!==SR&&p.sd!==SEM?p.sd+'|'+p.rt:null);const FDR={};if(FM)for(const k in GDR){const P=GDR[k];FDR[k]=curveFor(P,FSR[P[0].st+'|'+P[0].rt]||FR[P[0].rt]||FM,6,1.5)}
+ const fOf=p=>MX.par==='mk'?FM:MX.par==='st'?(FS[p.st]||FM):MX.par==='rt'?(FR[p.rt]||FM):MX.par==='sr'?(FSR[p.st+'|'+p.rt]||(p.rt===SR?FS[p.st]:FR[p.rt])||FM):(FDR[p.sd+'|'+p.rt]||FSR[p.st+'|'+p.rt]||(p.rt===SR?(FD[p.sd]||FS[p.st]):FR[p.rt])||FM);
+ U.forEach(p=>{p.f=fOf(p);p.fy=p.f?cv(p.f,p.x):null;p.r=p.fy!=null?p.y-p.fy:null;p.tol=p.f?Math.max(p.f.s||0,.05):0;p.k=p.r==null?0:p.r>p.tol?1:p.r<-p.tol?-1:0;
   const ts=(TB[p.b.c]||[]).map(t=>({t,y:ty(t,p.b)})).filter(o=>o.y!=null);p.ts=ts;p.lt=ts[0]||null});
  const q=nrm(MX.q).trim();
- const V=U.filter(p=>(!MX.st||p.st===MX.st)&&(!MX.rt||p.rt===MX.rt)&&(!q||nrm(p.b.c+' '+p.b.n+' '+(p.b.rs||'')).includes(q)));
+ const V=U.filter(p=>(!MX.st||p.st===MX.st)&&(!MX.rt||p.rt===MX.rt)&&durOk(p.b)&&(!q||nrm(p.b.c+' '+p.b.n+' '+(p.b.rs||'')).includes(q)));
  const ems=[...new Set(V.map(p=>p.b.n))];const em=q&&ems.length===1?ems[0]:null;
  let FE=null,EP=[];if(em){EP=U.filter(p=>p.b.n===em);const ref=EP[0].f||FM;if(ref)FE=curveFor(EP,ref,4,2)}
- MD={U,FM,FS,FR,FSR,V,em,FE,EP};return MD}
+ MD={U,FM,FS,FR,FSR,FD,FDR,fOf,V,em,FE,EP};return MD}
 function nice(lo,hi,n){const r=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(r))),m=r/p,st=(m<1.5?1:m<3?2:m<4?2.5:m<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
 const pr=v=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v),2);const mfmt=v=>nf(v,2)+(MX.ix==='DI PERCENTUAL'?'% DI':'%');
 let mxPts=[];
@@ -311,12 +414,12 @@ function mxChart(){
  const q=f=>ysA[Math.min(ysA.length-1,Math.max(0,Math.round(f*(ysA.length-1))))];
  let y0=Math.min(q(.01),0),y1=q(.92);const ysV=V.map(p=>p.y).sort((a,b)=>a-b);if(ysV.length&&V.length<U.length){y1=Math.max(y1,Math.min(ysV[Math.floor((ysV.length-1)*.9)],q(.97)))}
  if(MX.ix==='DI PERCENTUAL'){y0=Math.min(...ysA);y1=Math.max(...ysA)}MD.y1=y1;
- const pd=(y1-y0)*.08||.5;y0-=pd;y1+=pd;const x1=Math.max(...xs)*1.03+.1;
+ const pd=(y1-y0)*.08||.5;y0-=pd;y1+=pd;let x0=0,x1=Math.max(...xs)*1.03+.1;if(MX.z){[x0,x1]=MX.z.x;[y0,y1]=MX.z.y;MD.y1=y1}MD.dom={x0,x1,y0,y1};
  const sm=W<520,L=sm?40:52,R=sm?10:20,Tp=26,Bt=40,iw=W-L-R,ih=H-Tp-Bt;
- const X=v=>L+v/x1*iw,Y=v=>Tp+(1-(v-y0)/(y1-y0))*ih,cl=v=>Math.max(y0,Math.min(y1,v));
+ const X=v=>L+(v-x0)/(x1-x0)*iw,Y=v=>Tp+(1-(v-y0)/(y1-y0))*ih,cl=v=>Math.max(y0,Math.min(y1,v));MD.px={L,R,Tp,Bt,iw,ih,W,H};
  let g='';
  nice(y0,y1,sm?4:6).forEach(v=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${Math.abs(v)<1e-9?' stroke-width="1.5" stroke-dasharray="0"':''}/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${nf(v,2)}</text>`});
- nice(0,x1,sm?4:8).forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp+ih}" y2="${Tp+ih+5}" stroke="var(--mut)"/><text x="${X(v)}" y="${Tp+ih+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${nf(v,v%1?1:0)}</text>`});
+ nice(x0,x1,sm?4:8).forEach(v=>{g+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp+ih}" y2="${Tp+ih+5}" stroke="var(--mut)"/><text x="${X(v)}" y="${Tp+ih+18}" text-anchor="middle" font-size="12" fill="var(--mut)">${nf(v,v%1?1:0)}</text>`});
  g+=`<text x="${L+iw/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mut)">Duration (anos)</text><text x="${L-6}" y="12" font-size="12" fill="var(--mut)">${esc(MXN[MX.ix][2])}</text>`;
  const path=(f,a,b)=>{let d='';for(let i=0;i<=60;i++){const x=a+(b-a)*i/60;d+=(i?'L':'M')+X(x).toFixed(1)+','+Y(cl(cv(f,x))).toFixed(1)}return d};
  const xr=P=>[Math.max(Math.min(...P.map(p=>p.x)),.1),Math.max(...P.map(p=>p.x))];
@@ -330,23 +433,28 @@ function mxChart(){
  if(FRr&&RP.length)g+=`<path d="${path(FRr,...xr(RP))}" fill="none" stroke="var(--sage)" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/>`;
  if(FSs&&SP.length&&!(MX.rt&&MX.par!=='st'))g+=`<path d="${path(FSs,...xr(SP))}" fill="none" stroke="var(--acc)" stroke-width="2.5"/>`;
  if(FE&&EP.length)g+=`<path d="${path(FE,...(EP.length>1?xr(EP):[Math.max(EP[0].x-1,.1),EP[0].x+1]))}" fill="none" stroke="var(--golddk)" stroke-width="2.5"/>`;
+ const AP=MX.sel&&U.find(p=>p.b.c===MX.sel);
+ if(AP&&AP.f&&!MX.st&&!MX.rt){const a=Math.max(AP.x-3,.1),b2=AP.x+3,t=Math.max(AP.f.s||0,.05);let up='',dn='';for(let i=0;i<=40;i++){const x=a+(b2-a)*i/40;up+=(i?'L':'M')+X(x)+','+Y(cv(AP.f,x)+t);dn=`L${X(x)},${Y(cv(AP.f,x)-t)}`+dn}g+=`<path d="${up}${dn}Z" fill="var(--gold)" opacity=".16"/><path d="${path(AP.f,a,b2)}" fill="none" stroke="var(--golddk)" stroke-width="2.5"/>`}
+ if(MX.hyp&&MX.hyp.f){const h=MX.hyp,a=Math.max(h.x-3,.1),b2=h.x+3;g+=`<path d="${path(h.f,a,b2)}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>`}
  g+='</g>';
  const em_=new Set(EP.map(p=>p.b.c)),inV=new Set(V.map(p=>p.b.c));const foc=MX.st||MX.q||MX.rt;
  const em2=Math.max(...U.map(p=>p.b.est||0),1);
- const fill=k=>k>0?'var(--gold)':k<0?'var(--acc)':'var(--neu)';
+ const fill=k=>k>0?'var(--bar)':k<0?'var(--car)':'var(--neu)';
  const order=U.slice().sort((a,b)=>(inV.has(a.b.c)-inV.has(b.b.c))||(em_.has(a.b.c)-em_.has(b.b.c)));
  mxPts=[];let tr='',pts='';
- order.forEach(p=>{const on=!foc||inV.has(p.b.c),r=Math.max(4,Math.min(11,3.5+7*Math.sqrt((p.b.est||0)/em2))),cx=X(p.x),out=p.y>y1||p.y<y0,cy=Y(cl(p.y));
+ order.forEach(p=>{if(p.x<x0||p.x>x1)return;const on=!foc||inV.has(p.b.c),r=Math.max(4,Math.min(11,3.5+7*Math.sqrt((p.b.est||0)/em2))),cx=X(p.x),out=p.y>y1||p.y<y0,cy=Y(cl(p.y));
   mxPts.push({p,cx,cy,r});
   const op=on?1:.16,sel=MX.sel===p.b.c||em_.has(p.b.c);
   if(MX.neg&&on&&p.ts.length)p.ts.forEach(o=>{const ty_=Y(cl(o.y));tr+=`<line x1="${cx}" x2="${cx}" y1="${cy}" y2="${ty_}" stroke="var(--golddk)" stroke-width="1.2" opacity=".7"/><path d="M${cx},${ty_-6}L${cx+6},${ty_}L${cx},${ty_+6}L${cx-6},${ty_}Z" fill="var(--bg)" stroke="var(--golddk)" stroke-width="2"/>`});
   pts+=out?`<path d="M${cx-r},${cy+(p.y>y1?r:-r)}L${cx+r},${cy+(p.y>y1?r:-r)}L${cx},${cy+(p.y>y1?-r:r)}Z" fill="${fill(p.k)}" stroke="var(--bg)" stroke-width="2" opacity="${op}"/>`
    :`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill(p.k)}" stroke="${sel?'var(--ink)':'var(--bg)'}" stroke-width="${sel?2.5:1.5}" opacity="${op}"/>`});
  g+=pts+tr;
+ if(AP&&AP.y<=y1&&AP.y>=y0&&AP.x>=x0&&AP.x<=x1)g+=`<circle cx="${X(AP.x)}" cy="${Y(AP.y)}" r="10" fill="none" stroke="var(--gold)" stroke-width="3"/>`;
+ if(MX.hyp){const h=MX.hyp,cx=X(h.x),cy=Y(cl(h.y));g+=`<line x1="${cx}" x2="${cx}" y1="${Y(cl(h.y+h.t))}" y2="${Y(cl(h.y-h.t))}" stroke="var(--ink)" stroke-width="1.5"/><path d="M${cx},${cy-9}L${cx+9},${cy}L${cx},${cy+9}L${cx-9},${cy}Z" fill="var(--ink)" stroke="var(--bg)" stroke-width="2"/><text x="${cx+13}" y="${cy-6}" font-size="12" font-weight="700" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">Emissão nova ${nf(h.x,1)}a · ${mfmt(h.y)}</text>`}
  // rótulos: emissor buscado, ou os 3 mais baratos e 3 mais caros do recorte
  let lab=em?EP.filter(p=>p.r!=null).sort((a,b)=>b.r-a.r):(foc?V:U).filter(p=>p.r!=null).sort((a,b)=>b.r-a.r);lab=lab.length>6?lab.slice(0,3).concat(lab.slice(-3)):lab;if(!em)lab=lab.filter(p=>p.k);
  if(MX.sel&&!lab.some(p=>p.b.c===MX.sel)){const p=U.find(p=>p.b.c===MX.sel);if(p)lab.push(p)}
- const used=[];lab=lab.filter(p=>p.y<=y1&&p.y>=y0);lab.slice(0,14).forEach(p=>{const m=mxPts.find(o=>o.p===p);let lx=m.cx+m.r+4,ly=m.cy+4,an='start';if(lx>W-R-60){lx=m.cx-m.r-4;an='end'}
+ const used=[];lab=lab.filter(p=>p.y<=y1&&p.y>=y0&&p.x>=x0&&p.x<=x1&&mxPts.some(o=>o.p===p));lab.slice(0,14).forEach(p=>{const m=mxPts.find(o=>o.p===p);let lx=m.cx+m.r+4,ly=m.cy+4,an='start';if(lx>W-R-60){lx=m.cx-m.r-4;an='end'}
   while(used.some(u=>Math.abs(u[0]-lx)<56&&Math.abs(u[1]-ly)<13))ly+=13;used.push([lx,ly]);
   g+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-size="12" font-weight="600" fill="var(--ink)" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${esc(p.b.c)}</text>`});
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
@@ -358,14 +466,22 @@ function near(e){const r=$('#msvg').getBoundingClientRect(),x=e.clientX-r.left,y
  mxPts.forEach(m=>{if(foc&&!inV.has(m.p.b.c))return;const d=Math.hypot(m.cx-x,m.cy-y);if(d<bd&&d<Math.max(16,m.r+6)){bd=d;best=m}});return best}
 $('#msvg').addEventListener('pointermove',e=>{const m=near(e);if(m)mxTip(m.p,m.cx,m.cy);else $('#mtip').hidden=true});
 $('#msvg').addEventListener('pointerleave',()=>$('#mtip').hidden=true);
-$('#msvg').addEventListener('click',e=>{const m=near(e);if(!m)return;MX.sel=m.p.b.c;MX.q=m.p.b.n;$('#mq').value=MX.q;MX.lim=ML;mx();mxTip(m.p,m.cx,m.cy)});
+$('#msvg').addEventListener('click',e=>{if(zd&&zd.moved)return;const m=near(e);if(!m)return;pick(m.p.b.c,false);mxTip(m.p,m.cx,m.cy)});
+// zoom: arraste um retângulo; duplo clique ou "Tirar zoom" volta
+let zd=null;const zpt=e=>{const r=$('#msvg').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+$('#msvg').addEventListener('pointerdown',e=>{if(e.button!==0||e.pointerType!=='mouse')return;e.preventDefault();zd={a:zpt(e),moved:false};$('#msvg').setPointerCapture(e.pointerId)});
+$('#msvg').addEventListener('pointermove',e=>{if(!zd)return;const b=zpt(e),a=zd.a;if(Math.abs(b[0]-a[0])+Math.abs(b[1]-a[1])>8)zd.moved=true;if(!zd.moved)return;const z=$('#mzb');z.hidden=false;z.style.left=Math.min(a[0],b[0])+'px';z.style.top=Math.min(a[1],b[1])+'px';z.style.width=Math.abs(b[0]-a[0])+'px';z.style.height=Math.abs(b[1]-a[1])+'px';$('#mtip').hidden=true});
+$('#msvg').addEventListener('pointerup',e=>{if(!zd)return;const d=zd;$('#mzb').hidden=true;if(d.moved&&MD&&MD.px){const b=zpt(e),a=d.a,{L,Tp,iw,ih}=MD.px,{x0,x1,y0,y1}=MD.dom;const fx=v=>x0+(Math.min(Math.max(v,L),L+iw)-L)/iw*(x1-x0),fy=v=>y0+(1-(Math.min(Math.max(v,Tp),Tp+ih)-Tp)/ih)*(y1-y0);
+  const nx=[fx(Math.min(a[0],b[0])),fx(Math.max(a[0],b[0]))],ny=[fy(Math.max(a[1],b[1])),fy(Math.min(a[1],b[1]))];if(nx[1]-nx[0]>.05&&ny[1]-ny[0]>.01){MX.z={x:nx,y:ny};$('#mzr').hidden=false;mxChart()}}
+ setTimeout(()=>{zd=null},0)});
+const zoff=()=>{MX.z=null;$('#mzr').hidden=true;mxChart()};$('#msvg').addEventListener('dblclick',zoff);$('#mzr').addEventListener('click',zoff);
 const MCOLS=[['c','Código','l'],['n','Emissor','l'],['st','Setor','l'],['rt','Rating'],['x','Duration'],['y','Spread'],['fy','Curva de pares'],['r','Prêmio (p.p.)'],['k','Leitura'],['est','Estoque'],['lt','Último negócio']];
 const mval=(p,k)=>k==='rt'?(p.b.rt?p.b.rti:null):k==='est'?p.b.est:k==='lt'?(p.lt?p.lt.y:null):k==='c'||k==='n'?p.b[k]:p[k];
 function mxTable(){const {V,U}=MD;
  $('#mth').innerHTML=MCOLS.map(([k,l,c])=>`<th data-k="${k}" class="${c||''}" scope="col"${MX.sort===k?` aria-sort="${MX.dir>0?'ascending':'descending'}"`:''}>${k==='y'?esc(MXN[MX.ix][1]):l}</th>`).join('');
  const R=V.slice().sort((a,b)=>{const x=mval(a,MX.sort),y=mval(b,MX.sort);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return(x<y?-1:x>y?1:0)*MX.dir});
- const kl=k=>k>0?'<span class="pill g">Barato</span>':k<0?'<span class="pill c">Caro</span>':'<span class="pill">Em linha</span>';
- $('#mtbody').innerHTML=R.slice(0,MX.lim).map(p=>`<tr data-c="${esc(p.b.c)}" tabindex="0" class="${MX.sel===p.b.c?'sel':''}"><td class="cod"><a href="#${esc(p.b.c.toLowerCase())}" title="Ver ficha e negócios">${esc(p.b.c)}</a></td><td class="l">${esc(p.b.n)}</td><td class="l">${esc(p.st)}</td><td title="${esc(p.b.rtx||'')}">${esc(p.b.rt||'')}</td><td>${nf(p.x,2)}</td><td><b>${mfmt(p.y)}</b></td><td>${p.fy!=null?mfmt(p.fy):'–'}</td><td><b>${p.r!=null?pr(p.r):'–'}</b></td><td>${kl(p.k)}</td><td>${brl(p.b.est)}</td><td>${p.lt?mfmt(p.lt.y)+' <span class="mut sm">'+esc(p.lt.t.d.slice(0,5))+'</span>':''}</td></tr>`).join('')||`<tr><td colspan="11" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
+ const kl=k=>k>0?'<span class="pill bb">Barato</span>':k<0?'<span class="pill cc">Caro</span>':'<span class="pill">Em linha</span>';
+ $('#mtbody').innerHTML=R.slice(0,MX.lim).map(p=>`<tr data-c="${esc(p.b.c)}" tabindex="0" class="${MX.sel===p.b.c?'sel':''}"><td class="cod"><a href="#${esc(p.b.c.toLowerCase())}" title="Ver ficha e negócios">${esc(p.b.c)}</a></td><td class="l">${esc(p.b.n)}</td><td class="l" title="${esc(p.sd!==p.st?'Subsetor: '+p.sd:'')}">${esc(p.st)}</td><td title="${esc(p.b.rtx||'')}">${esc(p.b.rt||'')}</td><td>${nf(p.x,2)}</td><td><b>${mfmt(p.y)}</b></td><td>${p.fy!=null?mfmt(p.fy):'–'}</td><td><b>${p.r!=null?pr(p.r):'–'}</b></td><td>${kl(p.k)}</td><td>${brl(p.b.est)}</td><td>${p.lt?mfmt(p.lt.y)+' <span class="mut sm">'+esc(p.lt.t.d.slice(0,5))+'</span>':''}</td></tr>`).join('')||`<tr><td colspan="11" class="l mut">Nenhum papel com esses filtros.</td></tr>`;
  $('#mmore').hidden=R.length<=MX.lim;$('#mmore').textContent=`Mostrar mais (${(R.length-MX.lim).toLocaleString('pt-BR')} restantes)`;
  const nb=V.filter(p=>p.k>0).length,nc=V.filter(p=>p.k<0).length;
  $('#mtsub').textContent=`${V.length.toLocaleString('pt-BR')} papéis${MX.st?' de '+MX.st:''}${MX.rt?' com rating '+MX.rt:''}${MD.em?' de '+MD.em:''}: ${nb} ${nb===1?'barato':'baratos'}, ${nc} ${nc===1?'caro':'caros'}, ${V.length-nb-nc} em linha. Prêmio = spread do papel − curva de pares na mesma duration, em pontos percentuais; positivo paga mais que os pares (barato). Clique no código para abrir a ficha e os negócios.`}
@@ -373,79 +489,99 @@ function mx(){mxData();
  const {U,FM,FS,em,FE,EP}=MD,lab=MXN[MX.ix];
  $('#msub').textContent=`Séries ${lab[0]} com taxa ANBIMA de ${M.base}; tamanho do ponto = estoque. Acima da curva de pares o papel paga mais que eles (barato); abaixo, paga menos (caro).`;
  const sw=(c,dash)=>`<svg width="22" height="10" aria-hidden="true"><line x1="1" x2="21" y1="5" y2="5" stroke="${c}" stroke-width="2.5"${dash?' stroke-dasharray="5 4"':''}/></svg>`,dot=c=>`<svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="${c}"/></svg>`;
- $('#mlgd').innerHTML=`<span>${dot('var(--gold)')}Barato</span><span>${dot('var(--neu)')}Em linha (± 1 desvio dos pares)</span><span>${dot('var(--acc)')}Caro</span><span>${sw('var(--mut)',1)}Curva do mercado</span>${MX.st&&!(MX.rt&&MX.par!=='st')?`<span>${sw('var(--acc)')}Curva de ${esc(MX.st)}</span>`:''}${MX.st&&MX.rt&&MX.par==='sr'?`<span>${sw('var(--acc)',1)}Curva de ${esc(MX.st)} ${esc(MX.rt)}</span>`:''}${MX.rt?`<span><svg width="22" height="10" aria-hidden="true"><line x1="2" x2="21" y1="5" y2="5" stroke="var(--sage)" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/></svg>Curva ${esc(MX.rt)}</span>`:''}${em?`<span>${sw('var(--golddk)')}Curva de ${esc(em)}</span>`:''}${MX.neg?`<span><svg width="14" height="14" aria-hidden="true"><path d="M7,1L13,7L7,13L1,7Z" fill="none" stroke="var(--golddk)" stroke-width="2"/></svg>Negócio B3 válido</span>`:''}`;
- const fd=(f,nm,P)=>f?`${nm}: spread = ${nf(f.a,2).replace('-','−')} ${f.b<0?'−':'+'} ${nf(Math.abs(f.b),2)} × ln(duration)${f.own?'':' (curva do mercado deslocada, poucos papéis)'}, desvio ${nf(f.s,2)} p.p., ${P} papéis`:'';
+ $('#mlgd').innerHTML=`<span>${dot('var(--bar)')}Barato</span><span>${dot('var(--neu)')}Em linha (± 1 desvio dos pares)</span><span>${dot('var(--car)')}Caro</span>${MX.sel&&MD.V.some(p=>p.b.c===MX.sel)?`<span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="var(--gold)" stroke-width="3"/></svg>${esc(MX.sel)} e a curva de pares dele</span>`:''}${MX.hyp?'<span>◆ emissão nova</span>':''}<span>${sw('var(--mut)',1)}Curva do mercado</span>${MX.st&&!(MX.rt&&MX.par!=='st')?`<span>${sw('var(--acc)')}Curva de ${esc(MX.st)}</span>`:''}${MX.st&&MX.rt&&MX.par==='sr'?`<span>${sw('var(--acc)',1)}Curva de ${esc(MX.st)} ${esc(MX.rt)}</span>`:''}${MX.rt?`<span><svg width="22" height="10" aria-hidden="true"><line x1="2" x2="21" y1="5" y2="5" stroke="var(--sage)" stroke-width="2.5" stroke-dasharray="2 4" stroke-linecap="round"/></svg>Curva ${esc(MX.rt)}</span>`:''}${em?`<span>${sw('var(--golddk)')}Curva de ${esc(em)}</span>`:''}${MX.neg?`<span><svg width="14" height="14" aria-hidden="true"><path d="M7,1L13,7L7,13L1,7Z" fill="none" stroke="var(--golddk)" stroke-width="2"/></svg>Negócio B3 válido</span>`:''}`;
+ const fd=(f,nm,P)=>f?`${nm}: spread = ${nf(f.a,2).replace('-','−')} ${f.b<0?'−':'+'} ${nf(Math.abs(f.b),2)} × ln(duration)${f.own?(f.r2!=null?`, R² ${nf(f.r2,2)}`:''):' (curva do mercado deslocada, poucos papéis)'}, desvio ${nf(f.s,2)} p.p., ${P} papéis`:'';
  $('#mfit').textContent=[fd(FM,'Mercado',U.length),MX.st&&FS[MX.st]?fd(FS[MX.st],MX.st,U.filter(p=>p.st===MX.st).length):'',MX.rt&&MD.FR[MX.rt]?fd(MD.FR[MX.rt],'Rating '+MX.rt,U.filter(p=>p.rt===MX.rt).length):'',MX.par==='sr'&&MX.st&&MX.rt&&MD.FSR[MX.st+'|'+MX.rt]?fd(MD.FSR[MX.st+'|'+MX.rt],MX.st+' '+MX.rt,U.filter(p=>p.st===MX.st&&p.rt===MX.rt).length).replace('curva do mercado deslocada','curva da nota deslocada'):'',em&&FE?fd(FE,em,EP.length):''].filter(Boolean).join(' · ');
- mxChart();mxTable();const ac=(MX.st||MX.q?MD.V:U).filter(p=>p.y>MD.y1).length;if(ac)$('#mfit').textContent+=` · ${ac} ${ac>1?"papéis":"papel"} acima do topo do gráfico (▲); veja na tabela.`}
+ const AP=MX.sel&&U.find(p=>p.b.c===MX.sel);const ns=U.filter(p=>p.xs).length;
+ $('#mfit').textContent=[$('#mfit').textContent,AP&&AP.f?fd(AP.f,'Pares de '+AP.b.c+' ('+(MX.par==='ss'?AP.sd+' '+AP.rt:MX.par==='sr'?AP.st+' '+AP.rt:MX.par==='st'?AP.st:MX.par==='rt'?AP.rt:'mercado')+')',AP.f.n||'–'):'',ns&&MX.str?`${ns} ${ns>1?'papéis':'papel'} em stress fora dos ajustes`:''].filter(Boolean).join(' · ');
+ mxChart();mxTable();pre();const ac=(MX.st||MX.q?MD.V:U).filter(p=>p.y>MD.y1).length;if(ac)$('#mfit').textContent+=` · ${ac} ${ac>1?"papéis":"papel"} acima do topo do gráfico (▲); veja na tabela.`}
 // controles
 $('#mix').innerHTML=Object.keys(MXN).map(x=>`<button class="chip" data-ix="${esc(x)}" aria-pressed="${x===MX.ix}">${esc(MXN[x][0])}</button>`).join('');
-$('#mix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;MX.ix=b.dataset.ix;$('#mix').querySelectorAll('[data-ix]').forEach(c=>c.setAttribute('aria-pressed',c===b));MX.sel=null;MX.lim=ML;mxOpts();mx()});
-let mxParSet=0;function mxOpts(){const C={};B.forEach(b=>{if(!b.sa&&b.ix===MX.ix&&yv(b)!=null){const k=b.st||SEM;C[k]=(C[k]||0)+1}});
- if(MX.st&&!C[MX.st])MX.st='';
- $('#mst').innerHTML='<option value="">Todos os setores</option>'+Object.keys(C).sort((a,b)=>a===SEM?1:b===SEM?-1:a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}"${k===MX.st?' selected':''}>${esc(k)} (${C[k]})</option>`).join('');
- if(HASRT){const R={};B.forEach(b=>{if(!b.sa&&b.ix===MX.ix&&yv(b)!=null){const k=rk(b);R[k]=(R[k]||0)+1}});if(MX.rt&&!R[MX.rt])MX.rt='';const ord=[...ESC,'BB+ ou abaixo',SR];$('#mrt').hidden=false;$('#mpar').querySelector('[value=rt]').hidden=false;$('#mpar').querySelector('[value=sr]').hidden=false;if(!mxParSet){mxParSet=1;MX.par='sr';$('#mpar').value='sr'}
-  $('#mrt').innerHTML='<option value="">Todos os ratings</option>'+ord.filter(k=>R[k]).map(k=>`<option value="${esc(k)}"${k===MX.rt?' selected':''}>${esc(k)} (${R[k]})</option>`).join('')}
- $('#mdl').innerHTML=[...new Set(B.filter(b=>!b.sa&&b.ix===MX.ix&&yv(b)!=null).map(b=>b.n))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>`<option value="${esc(n)}">`).join('')}
-$('#mst').addEventListener('change',e=>{MX.st=e.target.value;MX.lim=ML;mx()});$('#mrt').addEventListener('change',e=>{MX.rt=e.target.value;MX.lim=ML;mx()});
-$('#mq').addEventListener('input',e=>{MX.q=e.target.value;MX.sel=null;MX.lim=ML;mx()});
+$('#mix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;MX.ix=b.dataset.ix;F.ix=new Set([MX.ix]);MX.z=null;MX.hyp=null;fsave();fui();mxOpts();mx()});
+function mxOpts(){$('#mix').querySelectorAll('[data-ix]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.ix===MX.ix));
+ const U=B.filter(b=>!b.sa&&b.ix===MX.ix&&yv(b)!=null),C={};U.forEach(b=>{const k=sdk(b);if(k!==SEM)C[k]=(C[k]||0)+1});
+ const pv=$('#pst').value;$('#pst').innerHTML='<option value="">Mercado (sem setor)</option>'+Object.keys(C).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(k=>`<option value="${esc(k)}">${esc(k)} (${C[k]})</option>`).join('');if(pv&&C[pv])$('#pst').value=pv;
+ const pr_=$('#prt').value;$('#prt').innerHTML='<option value="">Sem rating</option>'+[...ESC,'BB+ ou abaixo'].map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');$('#prt').value=pr_||'AAA'}
 $('#mpar').addEventListener('change',e=>{MX.par=e.target.value;mx()});
 $('#mdm').addEventListener('change',e=>{MX.dm=+e.target.value;mx()});
-$('#mlei').addEventListener('click',e=>{MX.lei=!MX.lei;e.currentTarget.setAttribute('aria-pressed',MX.lei);mx()});
 $('#mneg').addEventListener('click',e=>{MX.neg=!MX.neg;e.currentTarget.setAttribute('aria-pressed',MX.neg);mx()});
+$('#mstr').addEventListener('click',e=>{MX.str=!MX.str;e.currentTarget.setAttribute('aria-pressed',MX.str);mx()});
 $('#mmore').addEventListener('click',()=>{MX.lim+=200;mxTable()});
 $('#mth').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;MX.dir=MX.sort===k?-MX.dir:(['c','n','st','rt'].includes(k)?1:-1);MX.sort=k;mxTable()});
-const mrow=e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr[data-c]');if(!tr)return;const p=MD.U.find(p=>p.b.c===tr.dataset.c);MX.sel=p.b.c;MX.q=p.b.n;$('#mq').value=MX.q;mx();$('#mfig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
+// precificar emissão nova: curva de pares do grupo (subsetor ou setor + rating), faixa de ± 1 desvio e papéis mais próximos
+function pre(){const o=$('#pout'),x=num($('#pdur').value);if(!MD||x==null||x<=0){MX.hyp=null;o.innerHTML='Informe a duration para ver o spread justo pela curva de pares, a faixa de ± 1 desvio e os papéis mais próximos.';return}
+ const sd=$('#pst').value||SEM,rtv=$('#prt').value||SR,stB=(MD.U.find(p=>p.sd===sd)||{}).st||SEM;
+ const f=MD.fOf({sd,st:stB,rt:rtv});if(!f){o.textContent='Sem papéis suficientes para uma curva.';return}
+ const y=cv(f,x),t=Math.max(f.s||0,.05);const nm=(sd!==SEM?sd:'Mercado')+(rtv!==SR?' '+rtv:'');
+ const P=MD.U.filter(p=>(sd===SEM||p.sd===sd)&&(rtv===SR||p.rt===rtv)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x)).slice(0,5);
+ let eq='';if(MX.ix==='IPCA SPREAD'){const nb=MD.U.filter(p=>p.b.nbx!=null&&Math.abs(p.x-x)<=1).map(p=>p.b.nbx);if(nb.length){const n=med(nb),tx=((1+y/100)*(1+n/100)-1)*100;eq=`Taxa equivalente <b>IPCA + ${nf(tx,2)}%</b> <span class="mut">(NTN-B de duration parecida, mediana ${nf(n,2)}% em ${esc(M.base)})</span>`}}
+ else if(MX.ix==='DI SPREAD')eq=`Taxa equivalente <b>DI + ${nf(y,2)}%</b>`;else eq=`Taxa equivalente <b>${nf(y,2)}% do DI</b>`;
+ MX.hyp={x,y,t,f};
+ o.innerHTML=`<div>Spread justo · ${esc(nm)}</div><div><span class="big">${mfmt(y)}</span> ± ${nf(t,2)} p.p.</div><div>${eq}</div><div class="mut">Curva ${f.own?'própria do grupo':'do grupo acima, deslocada pela mediana'}; faixa = 1 desvio robusto dos pares.</div>
+ ${P.length?`<table><thead><tr><th class="l">Mais próximos</th><th>Dur.</th><th>${MX.ix==='IPCA SPREAD'?'Spread':'Taxa'}</th><th>Prêmio</th></tr></thead><tbody>${P.map(p=>`<tr data-c="${esc(p.b.c)}"><td class="l cod">${esc(p.b.c)}</td><td>${nf(p.x,2)}</td><td>${mfmt(p.y)}</td><td>${p.r!=null?pr(p.r):'–'}</td></tr>`).join('')}</tbody></table>`:''}
+ <p style="margin:6px 0 0"><button type="button" class="chip" id="pcp" style="min-height:28px;padding:2px 10px">Copiar resumo</button></p>`;
+ $('#pcp').onclick=()=>{if(window.CD)CD.copiar([['Emissão nova','Duration','Pares','Spread justo','Faixa ± (p.p.)','Base'],[MXN[MX.ix][0],nf(x,2),nm,mfmt(y),nf(t,2),'ANBIMA '+M.base],...P.map(p=>[p.b.c,nf(p.x,2),p.b.n,mfmt(p.y),p.r!=null?pr(p.r):'',''])],'Resumo copiado')}}
+['pdur','pst','prt'].forEach(i=>$('#'+i).addEventListener(i==='pdur'?'input':'change',()=>{pre();mxChart()}));
+$('#mpre').addEventListener('submit',e=>{e.preventDefault();pre();mxChart()});
+$('#pout').addEventListener('click',e=>{const tr=e.target.closest('tr[data-c]');if(tr)pick(tr.dataset.c,false)});
+const mrow=e=>{if(e.target.closest('a')||e.shiftKey)return;const tr=e.target.closest('tr[data-c]');if(!tr)return;pick(tr.dataset.c,false);$('#mfig').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'})};
 $('#mtbody').addEventListener('click',mrow);$('#mtbody').addEventListener('keydown',e=>{if(e.key==='Enter')mrow(e)});
 new ResizeObserver(()=>{if(!$('#vMx').hidden)mxChart()}).observe($('#mfig'));
-// visão Negócios: todas as boletas por papel
-const NG={c:null,d:'',v:false,lim:300,ix:new Set(),st:'',rt:'',lei:false};
+// visão Negócios: negócios fora da curva (padrão) e todas as boletas por papel
+const NG=alias({c:null,d:'',v:false,lim:300,f:'',modo:'f'},[['ix',()=>F.ix],['st',()=>F.st],['rt',()=>F.rt],['lei',()=>F.lei]]);
 const STN={1:['Na amostra','g'],2:['Par abaixo de R$ 1 mi',''],0:['Sem par (descartada)','']};
-$('#nsub').textContent=`Todas as boletas de debêntures no negócio a negócio da B3 (${BLd.join(', ')}), sem as canceladas. "Na amostra" marca as pontas dos pares com 1 bp de corretagem em cada lado e pelo menos R$ 1 milhão, que são os negócios usados nas outras visões.`;
-{const V=Object.keys(BL).map(c=>[c,BL[c].reduce((s,x)=>s+(x[5]||0),0)]).sort((a,b)=>b[1]-a[1]);
- $('#nql').innerHTML=V.map(([c])=>`<option value="${esc(c)}">${esc((BY[c]||{}).n||'')}</option>`).join('')}
 $('#nd').innerHTML=`<button class="chip" aria-pressed="true" data-d="">Todos os dias</button>`+BLd.map(d=>`<button class="chip" aria-pressed="false" data-d="${esc(d)}">${esc(d.slice(0,5))}</button>`).join('');
 $('#nd').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;NG.d=b.dataset.d;$('#nd').querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===NG.d));NG.lim=300;ngRender()});
 $('#nv').addEventListener('click',e=>{NG.v=!NG.v;e.currentTarget.setAttribute('aria-pressed',NG.v);NG.lim=300;ngRender()});
-$('#nix').innerHTML=ixs.map(x=>`<button class="chip" aria-pressed="false" data-ix="${esc(x)}">${esc(IXN[x]||x)}</button>`).join('');
-const ngF=()=>{NG.lim=300;if(NG.c)ngPick(null);else ngRender()};
-$('#nix').addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(!b)return;const x=b.dataset.ix;NG.ix.has(x)?NG.ix.delete(x):NG.ix.add(x);b.setAttribute('aria-pressed',NG.ix.has(x));ngF()});
-$('#nst').innerHTML=$('#fst').innerHTML;$('#nrt').innerHTML=$('#frt').innerHTML;
-$('#nst').addEventListener('change',e=>{NG.st=e.target.value;ngF()});
-$('#nrt').addEventListener('change',e=>{NG.rt=e.target.value;ngF()});
-$('#nl').addEventListener('click',e=>{NG.lei=!NG.lei;e.currentTarget.setAttribute('aria-pressed',NG.lei);ngF()});
-const ngOk=b=>(!NG.ix.size||NG.ix.has(b.ix))&&(!NG.st||(b.st||'Sem setor')===NG.st)&&(!NG.rt||rkb(b)===NG.rt)&&(!NG.lei||b.lei);
-const txi=(v,b)=>v==null?'–':b&&b.ix==='DI PERCENTUAL'?nf(v,2)+'% DI':b&&b.ix==='DI SPREAD'?'DI + '+pct(v):b&&b.ix==='IPCA SPREAD'?'IPCA + '+pct(v):pct(v);
-$('#nq').addEventListener('input',e=>{const v=e.target.value.trim().toUpperCase();if(BL[v]&&v!==NG.c)ngPick(v);else if(!v&&NG.c)ngPick(null);else if(!BL[v]){NG.f=v.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();if(!NG.c)ngRender()}});
-function ngPick(c){NG.c=c;NG.lim=300;$('#nq').value=c||'';NG.f='';history.replaceState(null,'',c?'#negocios-'+c.toLowerCase():'#negocios');ngRender();window.scrollTo({top:$('#vNg').offsetTop-80,behavior:'auto'})}
+const ngModo=m=>{NG.modo=m;$('#nmf').setAttribute('aria-selected',m==='f');$('#nmp').setAttribute('aria-selected',m==='p');$('#nv').hidden=m==='f';if(NG.c)ngPick(null);else ngRender()};
+$('#nmf').addEventListener('click',()=>ngModo('f'));$('#nmp').addEventListener('click',()=>ngModo('p'));$('#nv').hidden=true;
+const ngOk=b=>(!F.ix.size||F.ix.has(b.ix))&&(!F.st||(b.st||'Sem setor')===F.st)&&(!F.rt||rkb(b)===F.rt)&&(!F.lei||b.lei)&&durOk(b);
+const ngQ=(c,b)=>{const f=nrmq(F.q).trim();return!f||nrmq(c+' '+(b.n||'')+' '+(b.rs||'')).includes(f)};
+function ngPick(c){NG.c=c;NG.lim=300;history.replaceState(null,'',c?'#negocios-'+c.toLowerCase():'#negocios');ngRender();window.scrollTo({top:$('#vNg').offsetTop-80,behavior:'auto'})}
 const ngRows=c=>(BL[c]||[]).filter(x=>(!NG.d||x[0]===NG.d)&&(!NG.v||x[8]===1));
+// escala do desvio: meia largura do intervalo indicativo ANBIMA do papel (mínimo 0,05 p.p.)
+const meia=b=>b&&b.imin!=null&&b.imax!=null?Math.max((b.imax-b.imin)/2,.05):null;
+function foraRows(){const out=[];const seen=new Set();
+ for(const t of T){const b=BY[t.c]||{};if(NG.d&&t.d!==NG.d)continue;if(!ngOk(b)||!ngQ(t.c,b))continue;const k=t.c+'|'+t.d+'|'+t.h+'|'+t.q+'|'+t.t;if(seen.has(k))continue;seen.add(k);
+  const dv=devDia(b,t.d,t.t),m=meia(b),z=dv&&m?dv.x/m:null;out.push({t,b,dv,z,fora:z!=null&&Math.abs(z)>1})}
+ return out.sort((x,y)=>Math.abs(y.dv?y.dv.x:0)-Math.abs(x.dv?x.dv.x:0))}
 function ngRender(){const el=$('#nbody');
- if(!NG.c){$('#nh').textContent='Negócios na B3, boleta a boleta';
-  const f=NG.f||'';
-  const L=Object.keys(BL).map(c=>{const r=ngRows(c),b=BY[c]||{};return{c,b,n:r.length,nv:r.filter(x=>x[8]===1).length,vol:r.reduce((s,x)=>s+(x[5]||0),0),u:r[0]}})
-   .filter(o=>o.n&&ngOk(o.b)&&(!f||(o.c+' '+(o.b.n||'')+' '+(o.b.rs||'')).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().includes(f))).sort((x,y)=>y.vol-x.vol);
-  const tv=L.reduce((s,o)=>s+o.vol,0),tn=L.reduce((s,o)=>s+o.n,0);
-  el.innerHTML=`<p class="mut sm">${L.length.toLocaleString('pt-BR')} papéis, ${tn.toLocaleString('pt-BR')} boletas, ${esc(brl(tv))}. Escolha um papel na busca ou clique numa linha para ver as boletas.</p>
-  <div class="scroll"><table class="stack" id="nrk"><thead><tr><th class="l">Papel</th><th class="l">Emissor</th><th class="l">Indexador</th><th class="l">Setor</th><th>Rating</th><th>Boletas</th><th>Na amostra</th><th>Volume</th><th>Última taxa</th><th>Última boleta</th></tr></thead><tbody>${L.slice(0,NG.lim).map(o=>`<tr data-c="${esc(o.c)}" tabindex="0"><td class="cod">${esc(o.c)}</td><td class="l">${esc(o.b.n||'')}</td><td class="l">${esc(IXN[o.b.ix]||o.b.ix||'–')}</td><td class="l">${esc(o.b.st||'–')}</td><td>${esc(o.b.rt||'–')}</td><td>${o.n.toLocaleString('pt-BR')}</td><td>${o.nv?'<b>'+o.nv+'</b>':''}</td><td>${esc(brl(o.vol))}</td><td>${o.u?txi(o.u[4],o.b):'–'}</td><td>${o.u?esc(o.u[0].slice(0,5)+' '+o.u[1].slice(0,5)):''}</td></tr>`).join('')||'<tr><td colspan="10" class="l mut">Nenhum papel com esses filtros.</td></tr>'}</tbody></table></div>
+ if(!NG.c&&NG.modo==='f'){$('#nh').textContent='Negócios fora da curva';
+  const L=foraRows(),nf_=L.filter(o=>o.fora).length;
+  $('#nsub').textContent=`Negócios da amostra (pares com 1 bp de corretagem em cada ponta, a partir de R$ 1 milhão) de ${(NG.d?[NG.d]:M.ndates).join(', ')}, ordenados pelo desvio contra a taxa indicativa ANBIMA do mesmo dia (se a ANBIMA não publicou no dia, a do último dia anterior). σ = desvio ÷ meia largura do intervalo indicativo; acima de 1, o negócio saiu do intervalo.`;
+  el.innerHTML=`<p class="mut sm">${L.length.toLocaleString('pt-BR')} negócios, ${nf_} fora do intervalo indicativo, R$ ${nf(L.reduce((s,o)=>s+o.t.vol,0)/1e6,0)} mi.</p>
+  <div class="scroll tbl"><table class="stack" id="nfc"><thead><tr><th class="l">Papel</th><th class="l">Emissor</th><th>Rating</th><th class="l">Data</th><th>Hora</th><th>Taxa</th><th>Indic. do dia</th><th>Desvio (p.p.)</th><th>σ</th><th>Spread s/ NTN-B</th><th>Volume (R$ mil)</th></tr></thead><tbody>${L.slice(0,NG.lim).map(o=>`<tr data-c="${esc(o.t.c)}" tabindex="0"><td class="cod">${esc(o.t.c)}</td><td class="l" title="${esc(o.b.n||'')}">${esc((o.b.n||'').slice(0,34))}</td><td>${esc(o.b.rt||'–')}</td><td class="l">${esc(o.t.d.slice(0,5))}</td><td>${esc(o.t.h.slice(0,5))}</td><td class="${o.fora?'fora':''}">${txi(o.t.t,o.b)}</td><td title="${o.dv?'Indicativa ANBIMA de '+esc(o.dv.d):''}">${o.dv?pct(o.dv.v)+(o.dv.d!==o.t.d?' <span class="mut sm">'+esc(o.dv.d.slice(0,5))+'</span>':''):'–'}</td><td class="${o.fora?'fora':''}">${sg(o.dv&&o.dv.x)}</td><td>${o.z!=null?nf(Math.abs(o.z),1):'–'}</td><td>${o.t.sp!=null?pct(o.t.sp/100):'–'}</td><td>${mil(o.t.vol)}</td></tr>`).join('')||'<tr><td colspan="11" class="l mut">Nenhum negócio com esses filtros.</td></tr>'}</tbody></table></div>
   ${L.length>NG.lim?'<button class="more" id="nmore">Mostrar mais</button>':''}`;
-  const t=$('#nrk');const go=e=>{const tr=e.target.closest('tr[data-c]');if(tr)ngPick(tr.dataset.c)};t.addEventListener('click',go);t.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)});
+  const t=$('#nfc');const go=e=>{if(e.shiftKey)return;const tr=e.target.closest('tr[data-c]');if(tr)ngPick(tr.dataset.c)};t.addEventListener('click',go);t.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)});
   const m=$('#nmore');if(m)m.addEventListener('click',()=>{NG.lim+=300;ngRender()});return}
- const c=NG.c,b=BY[c]||{},R=ngRows(c),di=x=>b.ti!=null&&b.ix!=='DI PERCENTUAL'&&x[4]!=null?Math.round((x[4]-b.ti)*1e4)/100:null;
- $('#nh').textContent=`Boletas de ${c}`;
- el.innerHTML=`<p style="margin:6px 0 0"><b>${esc(b.n||c)}</b> <span class="mut sm">${b.rem?esc(b.rem):esc(IXN[b.ix]||b.ix||'')}${b.v?' · venc. '+esc(b.v):''}${b.ti!=null?' · indicativa '+(b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti))+' ('+esc(M.base)+')':''}</span> · ${BY[c]?`<a href="#${esc(c.toLowerCase())}">ver ficha</a> · `:''}<button class="chip" id="nclr" style="min-height:32px;padding:2px 12px">Ver todos os papéis</button></p>
- <p class="mut sm">${R.length.toLocaleString('pt-BR')} boletas · ${esc(brl(R.reduce((s,x)=>s+(x[5]||0),0)))} · ${R.filter(x=>x[8]===1).length} na amostra. Do mais recente ao mais antigo.</p>
- ${(()=>{const tv=(TB[c]||[]).filter(t=>!NG.d||t.d===NG.d);return tv.length?`<h3 class="fh">Negócios na amostra (pares de 1 bp por ponta, a partir de R$ 1 milhão)</h3><div class="scroll"><table class="stack"><thead>${tcols}</thead><tbody>${tv.map(t=>trow(t,b,false)).join('')}</tbody></table></div><h3 class="fh">Todas as boletas</h3>`:''})()}
- <div class="scroll"><table class="stack"><thead><tr><th class="l">Data</th><th>Hora</th><th class="l">Indexador</th><th>Quantidade</th><th>PU</th><th>Taxa</th><th>Volume</th><th>vs. indicativa (bps)</th><th class="l">Origem</th><th class="l">Situação</th><th class="l">Amostra</th></tr></thead><tbody>${R.slice(0,NG.lim).map(x=>`<tr class="${x[8]===1?'sel':''}"><td class="l">${esc(x[0])}</td><td>${esc(x[1])}</td><td class="l">${esc(IXN[b.ix]||b.ix||'–')}</td><td>${x[2].toLocaleString('pt-BR')}</td><td>${nf(x[3],2)}</td><td>${x[8]===1?'<b>'+txi(x[4],b)+'</b>':txi(x[4],b)}</td><td>${esc(brl(x[5]))}</td><td>${sg(di(x))}</td><td class="l">${esc(BLo[x[6]]||'')}</td><td class="l">${esc(BLs[x[7]]||'')}</td><td class="l">${x[8]===1?'<span class="pill g">Na amostra</span>':`<span class="mut sm">${STN[x[8]][0]}</span>`}</td></tr>`).join('')||'<tr><td colspan="11" class="l mut">Nenhuma boleta com esses filtros.</td></tr>'}</tbody></table></div>
+ if(!NG.c){$('#nh').textContent='Negócios na B3, boleta a boleta';
+  $('#nsub').textContent=`Todas as boletas de debêntures no negócio a negócio da B3 (${BLd.join(', ')}), sem as canceladas. "Na amostra" marca as pontas dos pares com 1 bp de corretagem em cada lado e pelo menos R$ 1 milhão, que são os negócios usados nas outras visões.`;
+  const L=Object.keys(BL).map(c=>{const r=ngRows(c),b=BY[c]||{};return{c,b,n:r.length,nv:r.filter(x=>x[8]===1).length,vol:r.reduce((s,x)=>s+(x[5]||0),0),u:r[0]}})
+   .filter(o=>o.n&&ngOk(o.b)&&ngQ(o.c,o.b)).sort((x,y)=>y.vol-x.vol);
+  const tv=L.reduce((s,o)=>s+o.vol,0),tn=L.reduce((s,o)=>s+o.n,0);
+  el.innerHTML=`<p class="mut sm">${L.length.toLocaleString('pt-BR')} papéis, ${tn.toLocaleString('pt-BR')} boletas, R$ ${nf(tv/1e6,0)} mi. Clique numa linha para ver as boletas.</p>
+  <div class="scroll tbl"><table class="stack" id="nrk"><thead><tr><th class="l">Papel</th><th class="l">Emissor</th><th class="l">Indexador</th><th class="l">Setor</th><th>Rating</th><th>Boletas</th><th>Na amostra</th><th>Volume (R$ mi)</th><th>Última taxa</th><th>Indic. do dia</th><th>Desvio (p.p.)</th><th>Última boleta</th></tr></thead><tbody>${L.slice(0,NG.lim).map(o=>{const dv=o.u?devDia(o.b,o.u[0],o.u[4]):null;return`<tr data-c="${esc(o.c)}" tabindex="0"><td class="cod">${esc(o.c)}</td><td class="l" title="${esc(o.b.n||'')}">${esc((o.b.n||'').slice(0,30))}</td><td class="l">${esc(IXN[o.b.ix]||o.b.ix||'–')}</td><td class="l">${esc(o.b.st||'–')}</td><td>${esc(o.b.rt||'–')}</td><td>${o.n.toLocaleString('pt-BR')}</td><td>${o.nv?'<b>'+o.nv+'</b>':''}</td><td>${nf(o.vol/1e6,0)}</td><td>${o.u?txi(o.u[4],o.b):'–'}</td><td>${dv?pct(dv.v):'–'}</td><td>${sg(dv&&dv.x)}</td><td>${o.u?esc(o.u[0].slice(0,5)+' '+o.u[1].slice(0,5)):''}</td></tr>`}).join('')||'<tr><td colspan="12" class="l mut">Nenhum papel com esses filtros.</td></tr>'}</tbody></table></div>
+  ${L.length>NG.lim?'<button class="more" id="nmore">Mostrar mais</button>':''}`;
+  const t=$('#nrk');const go=e=>{if(e.shiftKey)return;const tr=e.target.closest('tr[data-c]');if(tr)ngPick(tr.dataset.c)};t.addEventListener('click',go);t.addEventListener('keydown',e=>{if(e.key==='Enter')go(e)});
+  const m=$('#nmore');if(m)m.addEventListener('click',()=>{NG.lim+=300;ngRender()});return}
+ const c=NG.c,b=BY[c]||{},R=ngRows(c);
+ $('#nh').textContent=`Boletas de ${c}`;$('#nsub').textContent='';
+ el.innerHTML=`<p style="margin:6px 0 0"><b>${esc(b.n||c)}</b> <span class="mut sm">${b.rem?esc(b.rem):esc(IXN[b.ix]||b.ix||'')}${b.v?' · venc. '+esc(b.v):''}${b.ti!=null?' · indicativa '+(b.ix==='DI PERCENTUAL'?nf(b.ti,2)+'% DI':pct(b.ti))+' ('+esc(M.base)+')':''}</span> · ${BY[c]?`<a href="#${esc(c.toLowerCase())}">ver ficha</a> · `:''}<button class="chip" id="nclr" style="min-height:32px;padding:2px 12px">Voltar à lista</button></p>
+ <p class="mut sm">${R.length.toLocaleString('pt-BR')} boletas · R$ ${nf(R.reduce((s,x)=>s+(x[5]||0),0)/1e6,1)} mi · ${R.filter(x=>x[8]===1).length} na amostra. Do mais recente ao mais antigo. Desvio contra a indicativa ANBIMA do dia da boleta.</p>
+ ${(()=>{const tv=(TB[c]||[]).filter(t=>!NG.d||t.d===NG.d);return tv.length?`<h3 class="fh">Negócios na amostra (pares de 1 bp por ponta, a partir de R$ 1 milhão)</h3><div class="scroll tbl"><table class="stack"><thead>${tcols}</thead><tbody>${tv.map(t=>trow(t,b,false)).join('')}</tbody></table></div><h3 class="fh">Todas as boletas</h3>`:''})()}
+ <div class="scroll tbl"><table class="stack"><thead><tr><th class="l">Data</th><th>Hora</th><th class="l">Indexador</th><th>Quantidade</th><th>PU</th><th>Taxa</th><th>Volume (R$ mil)</th><th>Indic. do dia</th><th>Desvio (p.p.)</th><th class="l">Origem</th><th class="l">Situação</th><th class="l">Amostra</th></tr></thead><tbody>${R.slice(0,NG.lim).map(x=>{const dv=b.ix!=='DI PERCENTUAL'||true?devDia(b,x[0],x[4]):null;return`<tr class="${x[8]===1?'sel':''}"><td class="l">${esc(x[0])}</td><td>${esc(x[1])}</td><td class="l">${esc(IXN[b.ix]||b.ix||'–')}</td><td>${x[2].toLocaleString('pt-BR')}</td><td>${nf(x[3],2)}</td><td>${x[8]===1?'<b>'+txi(x[4],b)+'</b>':txi(x[4],b)}</td><td>${mil(x[5])}</td><td title="${dv?'Indicativa ANBIMA de '+esc(dv.d):''}">${dv?pct(dv.v)+(dv.d!==x[0]?' <span class="mut sm">'+esc(dv.d.slice(0,5))+'</span>':''):'–'}</td><td>${sg(dv&&dv.x)}</td><td class="l">${esc(BLo[x[6]]||'')}</td><td class="l">${esc(BLs[x[7]]||'')}</td><td class="l">${x[8]===1?'<span class="pill g">Na amostra</span>':`<span class="mut sm">${STN[x[8]][0]}</span>`}</td></tr>`}).join('')||'<tr><td colspan="12" class="l mut">Nenhuma boleta com esses filtros.</td></tr>'}</tbody></table></div>
  ${R.length>NG.lim?'<button class="more" id="nmore">Mostrar mais</button>':''}`;
  $('#nclr').addEventListener('click',()=>ngPick(null));const m=$('#nmore');if(m)m.addEventListener('click',()=>{NG.lim+=500;ngRender()})}
 let mxInit=false;
-function view(v,push){const m=v==='mx',g=v==='ng';$('#vBase').hidden=m||g;$('#vMx').hidden=!m;$('#vNg').hidden=!g;$('#tbBase').setAttribute('aria-selected',!m&&!g);$('#tbMx').setAttribute('aria-selected',m);$('#tbNg').setAttribute('aria-selected',g);
+function view(v,push){const m=v==='mx',g=v==='ng';VIEW=m?'mx':g?'ng':'base';$('#vBase').hidden=m||g;$('#vMx').hidden=!m;$('#vNg').hidden=!g;$('#tbBase').setAttribute('aria-selected',!m&&!g);$('#tbMx').setAttribute('aria-selected',m);$('#tbNg').setAttribute('aria-selected',g);
  if(push)history.replaceState(null,'',m?'#matriz':g?(NG.c?'#negocios-'+NG.c.toLowerCase():'#negocios'):(S.sel?'#'+S.sel.toLowerCase():location.pathname));
- if(m){if(!mxInit){mxInit=true;mxOpts()}mx()}
- if(g){$('#nq').value=NG.c||'';ngRender()}}
+ fui();
+ if(m){if(F.ix.size){const x=ixs.find(i=>F.ix.has(i));if(x)MX.ix=x}if(!mxInit){mxInit=true;mxOpts()}else mxOpts();mx()}
+ else if(g)ngRender();else{render();neg()}}
 $('#tbBase').addEventListener('click',()=>view('base',1));$('#tbMx').addEventListener('click',()=>view('mx',1));$('#tbNg').addEventListener('click',()=>view('ng',1));
 render();
 const ngH=h=>{const m=h.match(/^NEGOCIOS(?:-(.+))?$/);if(!m)return false;NG.c=m[1]&&BL[m[1]]?m[1]:null;view('ng');return true};
-const h0=location.hash.slice(1).toUpperCase();if(h0==='MATRIZ'){pick(null,false);history.replaceState(null,'','#matriz');view('mx')}else if(!ngH(h0)){view('base');pick(BY[h0]?h0:null,false)}
+fui();const h0=location.hash.slice(1).toUpperCase();if(h0==='MATRIZ'){view('mx')}else if(!ngH(h0)){view('base');pick(BY[h0]?h0:null,false)}
 addEventListener('hashchange',()=>{const h=location.hash.slice(1).toUpperCase();if(ngH(h))return;if(h==='MATRIZ')view('mx');else if(h===''||h==='BASE')view('base');else if(BY[h]){view('base');if(h!==S.sel)pick(h,true);else $('#hn').scrollIntoView()}});
 })().catch(e=>{document.querySelector('#kpis').textContent='Não foi possível carregar os dados: '+e.message});
 </script>
