@@ -1,0 +1,26 @@
+name: Publica Debêntures
+# A tarefa agendada que lê os arquivos do e-mail grava debentures.html na branch publica-debentures
+# (já com a senha). Este workflow copia só esse arquivo para a main.
+on:
+  push:
+    branches: [publica-debentures]
+permissions:
+  contents: write
+concurrency: {group: publica-debentures, cancel-in-progress: false}
+jobs:
+  publica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, fetch-depth: 0}
+      - name: Copia debentures.html para a main
+        run: |
+          git fetch origin publica-debentures
+          git checkout origin/publica-debentures -- debentures.html
+          grep -q 'ENC1:' debentures.html || { echo 'página sem senha'; exit 1; }
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add debentures.html
+          git commit -m "Debêntures: atualização pelos arquivos do e-mail" || exit 0
+          git push origin HEAD:main
