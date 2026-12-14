@@ -1,6 +1,6 @@
 name: Publica Debêntures
 # A tarefa agendada que lê os arquivos do e-mail grava debentures.html na branch publica-debentures
-# (já com a senha). Este workflow copia só esse arquivo para a main.
+# (já com a senha), com o cadastro público, a busca e o grupo econômico. Este workflow copia esses arquivos para a main.
 on:
   push:
     branches: [publica-debentures]
@@ -18,9 +18,10 @@ jobs:
         run: |
           git fetch origin publica-debentures
           git checkout origin/publica-debentures -- debentures.html
+          git checkout origin/publica-debentures -- dados/deb_cadastro.json dados/busca.json dados/grupos.json 2>/dev/null || true
           grep -q 'ENC1:' debentures.html || { echo 'página sem senha'; exit 1; }
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add debentures.html
+          git add debentures.html dados/deb_cadastro.json dados/busca.json dados/grupos.json
           git commit -m "Debêntures: atualização pelos arquivos do e-mail" || exit 0
           git push origin HEAD:main

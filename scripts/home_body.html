@@ -38,6 +38,12 @@ ul.nw b.e{font-weight:600}
 .cdlock{border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin:6px 0}.cdlock p{margin:0;font-size:14px}
 .tg{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;background:var(--soft);color:var(--mut);margin-left:6px;vertical-align:1px}
 .cdstar.mini{border-color:var(--line);color:var(--mut);min-height:30px;padding:3px 8px;font-size:12.5px}.cdstar.mini[aria-pressed=true]{color:#1F2F44}
+.fts{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:4px 0 6px;font-size:13px;color:var(--mut)}
+.fts>b{font-weight:600;color:var(--ink);margin-right:2px}
+.fts a,.fts span.f{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fts a:hover{background:var(--soft)}
+.fts i{width:7px;height:7px;border-radius:50%;background:#2e7d32;flex:none}.fts .at i{background:#d84315}.fts .rs i{background:var(--line)}
+.fts small{color:var(--mut);font-size:12px}
 </style>
 </head>
 <body>
@@ -48,6 +54,7 @@ ul.nw b.e{font-weight:600}
   <!--NAV-->
   <div class="kp" id="kp"></div>
   <p class="mut sm" id="kpn"></p>
+  <div class="fts" id="fts" aria-label="Data de cada fonte"><b>Fontes</b><span class="mut">conferindo…</span></div>
 
   <section class="blk" id="b-fav"><h2>Favoritos e alertas <a href="#" id="favhelp">Como favoritar</a></h2><p class="sub">Emissores marcados com a estrela na ficha. Alerta quando o spread abre mais de 0,20 p.p. na semana, o rating muda, sai fato relevante, há notícia no Morning, oferta nova ou amortização/vencimento em até 30 dias.</p><div id="fav"></div></section>
 
@@ -72,27 +79,39 @@ const DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MS=[
 $('#tit').textContent='Hoje no crédito privado';
 const dl=(v,u=' p.p.',inv)=>v==null||!isFinite(v)?'':Math.abs(v)<0.005?`<small>0,00${u}</small>`:`<small class="${(inv?-v:v)>0.005?'up':(inv?-v:v)<-0.005?'dn':''}">${v>0?'+':''}${nf(v,2)}${u}</small>`;
 const ficha=o=>`<a href="${esc(CD.fichaHref(o))}" data-ficha>${esc(o.n)}</a>`;
-CD.asof('Atualizado em '+hoje.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+', '+hoje.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+CD.asof('Conferindo as fontes…');
+/* ---- fontes: data de cada base e se está atrasada (dias úteis desde o dado, contra o atraso normal da fonte) ---- */
+const du=d=>{if(!d)return null;let t=new Date(CD.isoOf(d)+'T12:00:00'),n=0;const f=new Date(HJ+'T12:00:00');while(t<f){t=new Date(t.getTime()+864e5);const w=t.getDay();if(w&&w<6)n++}return n};
+const FT={};const fonte=(k,nome,d,tol,href,extra)=>{FT[k]={nome,d,tol,href,extra,at:d?(tol!=null&&du(d)>tol):extra!=='restrito'};fontes()};
+function fontes(){const ord=['bcb','curva','anbima','b3','morning','fatos','fundos','ofertas'];const L=ord.filter(k=>FT[k]);
+  $('#fts').innerHTML='<b>Fontes</b>'+L.map(k=>{const x=FT[k],dd=x.d?CD.dmy(CD.isoOf(x.d)).slice(0,5):'';const cls=x.at?'at':x.d==null?'rs':'';
+    return`<a class="${cls}" href="${x.href}" title="${esc(x.nome)}${x.d?': dado de '+CD.dmy(CD.isoOf(x.d)):''}${x.at?' (atrasado)':''}"><i></i>${esc(x.nome)} <small>${x.d?dd+(x.at?' · atrasado':''):esc(x.extra||'–')}</small></a>`}).join('');
+  const n=L.filter(k=>FT[k].at).length,ok=L.filter(k=>FT[k].d&&!FT[k].at).length;
+  CD.asof(n?`${n} ${n>1?'fontes atrasadas':'fonte atrasada'} · ${ok} em dia`:`${ok} fontes em dia`,n>0)}
 
 /* ---- KPIs ---- */
 const K=[['selic','Selic meta','mercado.html'],['cdi','CDI (a.a.)','mercado.html'],['ipca','IPCA 12 meses','mercado.html'],['usd','Dólar PTAX','mercado.html'],['b35','NTN-B mai/35','curva.html'],['l27','Pré jan/27 (LTN)','curva.html'],['spi','Spread mediano IPCA+','debentures.html#matriz'],['spd','Spread mediano DI+','debentures.html#matriz']];
 $('#kp').innerHTML=K.map(([k,t,h])=>`<a href="${h}" id="k-${k}"><b>–</b><span>${t}</span><small></small></a>`).join('');
 const kset=(k,v,sub)=>{const a=$('#k-'+k);if(!a)return;a.querySelector('b').innerHTML=v;a.querySelector('small').innerHTML=sub||''};
-const sgs=async(n,k)=>(await (await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`)).json()).map(x=>({d:x.data.split('/').reverse().join('-'),v:+x.valor})).filter(x=>x.d<=HJ);
+const sgs=async(n,k)=>(await CD.sgs(n,k)).map(x=>({d:x.data.split('/').reverse().join('-'),v:+x.valor})).filter(x=>x.d<=HJ);
 sgs(432,1).then(L=>kset('selic',pc(L.at(-1).v),CD.dmy(L.at(-1).d).slice(0,5))).catch(()=>{});
-sgs(4389,3).then(L=>kset('cdi',pc(L.at(-1).v),CD.dmy(L.at(-1).d).slice(0,5))).catch(()=>{});
+sgs(4389,3).then(L=>{kset('cdi',pc(L.at(-1).v),CD.dmy(L.at(-1).d).slice(0,5));fonte('bcb',CD.bcbReserva?'Banco Central (cópia)':'Banco Central',L.at(-1).d,2,'mercado.html')}).catch(()=>fonte('bcb','Banco Central',null,null,'mercado.html','sem resposta'));
 sgs(13522,1).then(L=>{const x=L.at(-1);kset('ipca',pc(x.v),MS[+x.d.slice(5,7)-1].slice(0,3)+'/'+x.d.slice(2,4))}).catch(()=>{});
 (async()=>{try{const f=d=>d.slice(5,7)+'-'+d.slice(8,10)+'-'+d.slice(0,4),ini=iso(new Date(Date.now()-12*864e5));
-  const V=(await (await fetch(`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='USD'&@dataInicial='${f(ini)}'&@dataFinalCotacao='${f(HJ)}'&$format=json`)).json()).value;
+  const V=(await CD.ptax(`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='USD'&@dataInicial='${f(ini)}'&@dataFinalCotacao='${f(HJ)}'&$format=json`));
   const u=V.at(-1),dia=u.dataHoraCotacao.slice(0,10),a=V.filter(x=>x.dataHoraCotacao.slice(0,10)<dia&&x.tipoBoletim==='Fechamento').at(-1);
   kset('usd','R$ '+nf(u.cotacaoVenda,4),(a?dl((u.cotacaoVenda/a.cotacaoVenda-1)*100,'%',true)+' · ':'')+CD.dmy(dia).slice(0,5))}catch(e){}})();
 CD.json('dados/curva.json').then(C=>{if(!C)return;const ix=(t,v)=>C.T.findIndex(x=>x[0]===t&&x[1]===v);
   const put=(k,i)=>{if(i<0)return;let n=C.R.length-1;while(n>0&&C.R[n][i]==null)n--;let p=n-1;while(p>0&&C.R[p][i]==null)p--;const v=C.R[n][i],a=C.R[p]&&C.R[p][i];kset(k,pc(v),(a!=null?dl(v-a)+' · ':'')+CD.dmy(C.datas[n]).slice(0,5))};
-  put('b35',ix('NTN-B','2035-05-15'));put('l27',ix('LTN','2027-01-01'))});
+  put('b35',ix('NTN-B','2035-05-15'));put('l27',ix('LTN','2027-01-01'));fonte('curva','Curva (Tesouro)',C.datas.at(-1),1,'curva.html')});
 
 /* ---- base de debêntures (área restrita) ---- */
 const [deb,cad,mor,fat,bus]=await Promise.all([CD.deb(),CD.json('dados/deb_cadastro.json'),CD.json('dados/morning.json'),CD.json('dados/fatos.json'),CD.indice()]);
 const D=deb&&deb.st==='ok'?deb.d:null;
+if(D){fonte('anbima','Taxas ANBIMA',D.meta.base,1,'debentures.html');const nd=(D.meta.ndates||[]).at(-1)||(D.T&&D.T[0]&&D.T[0].d);fonte('b3','Negócios B3',nd,1,'debentures.html')}
+else fonte('anbima','Debêntures',null,null,'debentures.html','restrito');
+if(mor&&mor.dias&&mor.dias.length)fonte('morning','Morning',mor.dias[0].d,0,'morning.html');
+if(fat&&fat.gen){const g=new Date(fat.gen);fonte('fatos','Fatos relevantes (CVM)',iso(new Date(g.getTime()-g.getTimezoneOffset()*6e4)),1,'companhias.html')}
 const EM={};if(bus)bus.E.forEach(e=>{if(e[5])EM[e[5]]=e;EM['c'+e[4]]=e});
 const emDe=b=>{const cn=((b.s||{}).cnpj||'').replace(/\D/g,'').padStart(14,'0');return{n:b.n,cd:b.cd||null,cnpj:cn}};
 if(D){const ip=D.B.filter(b=>b.ix==='IPCA SPREAD'&&b.spi!=null),di=D.B.filter(b=>b.ix==='DI SPREAD'&&b.ti!=null);
@@ -124,7 +143,8 @@ else{$('#lead').textContent='Resumo de crédito privado: juros, spreads, ofertas
 const td=new Date();$('#tit').textContent=`Hoje no crédito privado · ${DS[td.getDay()]}, ${td.getDate()} de ${MS[td.getMonth()]}`;
 
 /* ---- ofertas novas ---- */
-CD.radar().then(R=>{if(!R){$('#ofe').innerHTML='<p class="vz">Radar indisponível.</p>';return}
+CD.radar().then(R=>{if(!R){$('#ofe').innerHTML='<p class="vz">Radar indisponível.</p>';fonte('ofertas','Ofertas (CVM)',null,null,'ofertas.html','indisponível');return}
+  if(R.at)fonte('ofertas','Ofertas (CVM)',String(R.at).slice(0,10),1,'ofertas.html');
   const lim=iso(new Date(Date.now()-7*864e5)),L=R.L.filter(x=>x.req>=lim).sort((a,b)=>b.vol-a.vol).slice(0,8);
   $('#ofe').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Emissor</th><th>Ativo</th><th class="n">Volume</th><th>Taxa</th><th class="n">Pedido</th></tr>${L.map(x=>`<tr><td class="w">${esc(x.em.slice(0,46))}</td><td>${esc(x.tipo.replace('Certificados de Recebíveis','CR').replace('Imobiliários','I').replace('do Agronegócio','A'))}</td><td class="n">${x.vol?brl(x.vol):'–'}</td><td>${esc(x.tx||'–')}</td><td class="n">${CD.dmy(x.req).slice(0,5)}</td></tr>`).join('')}</table></div>`:'<p class="vz">Nenhum pedido de oferta nos últimos sete dias.</p>'});
 
@@ -142,7 +162,7 @@ CD.agenda().then(AG=>{const out=[];const lim=iso(new Date(Date.now()+7*864e5));l
 CD.json('dados/fundos.json').then(F=>{if(!F){$('#fun').innerHTML='<p class="vz">Fundos indisponíveis.</p>';return}
   const c=F.Fcols,iC=c.indexOf('cat'),iM=c.indexOf('mtd'),i30=c.indexOf('d30'),iP=c.indexOf('pl'),S={};
   F.F.forEach(f=>{const k=f[iC];const s=S[k]||(S[k]={m:0,d:0,p:0});s.m+=f[iM]||0;s.d+=f[i30]||0;s.p+=f[iP]||0});
-  $('#fus').textContent=`Captação líquida dos fundos de crédito pelo informe diário da CVM, até ${CD.dmy(F.ult)}.`;
+  $('#fus').textContent=`Captação líquida dos fundos de crédito pelo informe diário da CVM, até ${CD.dmy(F.ult)}.`;fonte('fundos','Fundos (CVM)',F.ult,3,'fundos.html');
   const mi=v=>(v>=0?'+':'−')+brl(Math.abs(v)*1e6);
   $('#fun').innerHTML=`<div class="scroll"><table class="ht"><tr><th>Categoria</th><th class="n">No mês</th><th class="n">30 dias</th><th class="n">Patrimônio</th></tr>${Object.entries(S).map(([k,s])=>`<tr><td>${esc(F.cats[k]||k)}</td><td class="n ${s.m>0?'dn':s.m<0?'up':''}">${mi(s.m)}</td><td class="n ${s.d>0?'dn':s.d<0?'up':''}">${mi(s.d)}</td><td class="n">${brl(s.p*1e6)}</td></tr>`).join('')}</table></div>`});
 
