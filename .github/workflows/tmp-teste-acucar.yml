@@ -1,9 +1,0 @@
-name: tmp teste acucar
-on: {push: {branches: [claude/project-thread-q5vh6g]}}
-jobs:
-  t:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm i playwright@1 && npx playwright install --with-deps chromium
-      - run: (python3 -m http.server 8000 &) ; sleep 2; node tmp_teste/t.js
