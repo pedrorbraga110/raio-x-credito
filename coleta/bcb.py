@@ -11,22 +11,24 @@ def get(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
         return json.loads(r.read().decode('utf-8'))
 
-hoje = datetime.date.today()
-out = {'gen': datetime.datetime.utcnow().strftime('%Y-%m-%dT%H:%MZ'), 'sgs': {}, 'ptax': []}
+hoje = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)).date()  # Brasília
+out = {'gen': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'sgs': {}, 'ptax': []}
 try:
     out.update({k: v for k, v in json.load(open('dados/bcb.json')).items() if k in ('sgs', 'ptax')})
 except Exception:
     pass
 ok = 0
-for n, k in ((432, 90), (4389, 20), (13522, 13)):
+for n, dias in ((432, 60), (4389, 40), (13522, 400)):
     try:
-        L = get(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{n}/dados/ultimos/{k}?formato=json')
+        # por período (o 'ultimos/N' aceita no máximo 20 e, na Selic meta, devolve datas futuras)
+        ini, fim = (hoje - datetime.timedelta(days=dias)).strftime('%d/%m/%Y'), hoje.strftime('%d/%m/%Y')
+        L = get(f'https://api.bcb.gov.br/dados/serie/bcdata.sgs.{n}/dados?formato=json&dataInicial={ini}&dataFinal={fim}')
         if isinstance(L, list) and L:
             # a API pode vir em ordem decrescente e, na Selic meta, com datas futuras (até a próxima reunião do Copom)
             dt = lambda x: datetime.datetime.strptime(x['data'], '%d/%m/%Y').date()
             L = sorted((x for x in L if dt(x) <= hoje), key=dt)
             if L:
-                out['sgs'][str(n)] = L; ok += 1
+                out['sgs'][str(n)] = L[-20:]; ok += 1
     except Exception as e:
         print('SGS', n, e, file=sys.stderr)
 f = lambda d: d.strftime('%m-%d-%Y')
