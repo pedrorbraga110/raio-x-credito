@@ -1,4 +1,4 @@
-name: Curva de juros (Tesouro, Treasuries e SOFR)
+name: Curva de juros (Tesouro, Treasuries e SOFR) e reserva do Banco Central
 on:
   schedule:
     - cron: '15 11 * * 1-5'   # dias úteis, 08h15 em Brasília
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['coleta/curva.py', 'coleta/curva_eua.py', '.github/workflows/curva.yml']
+    paths: ['coleta/curva.py', 'coleta/curva_eua.py', 'coleta/bcb.py', '.github/workflows/curva.yml']
 permissions:
   contents: write
 concurrency: {group: curva, cancel-in-progress: false}
@@ -24,11 +24,14 @@ jobs:
       - name: Juros nos EUA (Treasuries e SOFR)
         run: python coleta/curva_eua.py
         continue-on-error: true
+      - name: Reserva do Banco Central (Selic, CDI, IPCA, PTAX)
+        run: python coleta/bcb.py
+        continue-on-error: true
       - name: Grava no repositorio
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add dados/curva.json dados/curva_diag.txt dados/curva_eua.json dados/curva_eua_diag.txt 2>/dev/null || git add dados/curva.json dados/curva_diag.txt
+          for f in dados/curva.json dados/curva_diag.txt dados/curva_eua.json dados/curva_eua_diag.txt dados/bcb.json; do [ -f "$f" ] && git add "$f" || true; done
           git commit -m "Curva de juros $(date -u +%F)" || exit 0
           git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
           git push origin HEAD:${GITHUB_REF_NAME}

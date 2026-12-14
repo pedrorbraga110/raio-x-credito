@@ -182,15 +182,15 @@ widgets();
 let ultTema=tema();new MutationObserver(()=>{if(tema()!==ultTema){ultTema=tema();widgets()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 /* ---------- Banco Central (API pública do SGS e da PTAX, no navegador) ---------- */
-const sgs=async(n,k=5)=>{const r=await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);const j=await r.json();
+const sgs=async(n,k=5)=>{const j=await CD.sgs(n,k);
   return j.map(x=>({d:x.data.split('/').reverse().join('-'),v:+x.valor})).filter(x=>x.d<=hoje).sort((a,b)=>a.d<b.d?-1:1)};
-fetch("https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json").then(r=>r.json()).then(L=>{const x={v:+L.at(-1).valor};$('#k-selic').textContent=pc(x.v)}).catch(()=>$('#k-selic').textContent='–');
+CD.sgs(432,1).then(L=>{const x={v:+L.at(-1).valor};$('#k-selic').textContent=pc(x.v)}).catch(()=>$('#k-selic').textContent='–');
 sgs(4389,3).then(L=>{const x=L.at(-1);$('#k-cdi').innerHTML=`${pc(x.v)}<small>${dBR(x.d).slice(0,5)}</small>`}).catch(()=>$('#k-cdi').textContent='–');
 sgs(13522,3).then(L=>{const x=L.at(-1);$('#k-ipca').innerHTML=`${pc(x.v)}<small>${MES[+x.d.slice(5,7)-1]}/${x.d.slice(2,4)}</small>`}).catch(()=>$('#k-ipca').textContent='–');
 (async()=>{try{
   const f=d=>d.slice(5,7)+'-'+d.slice(8,10)+'-'+d.slice(0,4);const ini=new Date(Date.now()-12*864e5).toISOString().slice(0,10);
   const u=`https://olinda.bcb.gov.br/olinda/servico/PTAX/versao/v1/odata/CotacaoMoedaPeriodo(moeda=@moeda,dataInicial=@dataInicial,dataFinalCotacao=@dataFinalCotacao)?@moeda='USD'&@dataInicial='${f(ini)}'&@dataFinalCotacao='${f(hoje)}'&$format=json`;
-  const V=(await (await fetch(u)).json()).value;const ult=V.at(-1),dia=ult.dataHoraCotacao.slice(0,10);
+  const V=await CD.ptax(u);const ult=V.at(-1),dia=ult.dataHoraCotacao.slice(0,10);
   const ant=V.filter(x=>x.dataHoraCotacao.slice(0,10)<dia&&x.tipoBoletim==='Fechamento').at(-1);
   const vr=ant?(ult.cotacaoVenda/ant.cotacaoVenda-1)*100:null;
   $('#k-ptax').innerHTML=`R$ ${nf(ult.cotacaoVenda,4)}${vr!=null?`<small>${vr>=0?'+':''}${nf(vr)}%</small>`:''}`;

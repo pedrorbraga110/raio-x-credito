@@ -15,7 +15,11 @@ python3 scripts/debentures/page.py scripts/debentures/debentures_tpl.html "$T/de
 grep -q 'ENC1:' debentures.html || { echo 'página sem senha: abortado'; exit 1; }
 cp "$T/deb.json" "$P/debentures.json"
 python3 -c "import json;m=json.load(open('$T/deb.json'))['meta'];print('base',m['base'],'| negócios',m['ndates'][-1] if m['ndates'] else '-','| NTN-B',m['nbdates'][-1] if m['nbdates'] else '-')"
-git add debentures.html
+# cadastro público (Detentores, ficha, busca) e grupo econômico acompanham a base
+python3 -I scripts/deb_cadastro.py "$P/debentures.json"
+python3 scripts/busca.py
+python3 -I scripts/grupos.py
+git add debentures.html dados/deb_cadastro.json dados/busca.json dados/grupos.json
 git -c user.name="CreditDash" -c user.email="creditdash@users.noreply.github.com" commit -q -m "Debêntures: atualização pelos arquivos do e-mail $(TZ=America/Sao_Paulo date +%F)" || { echo 'nada mudou'; exit 0; }
 git push -q -f origin publica-debentures
 echo PUBLICADO

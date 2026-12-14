@@ -89,6 +89,16 @@ CD.matriz=deb=>{if(!deb)return null;if(deb._mx)return deb._mx;const U=deb.B.filt
 CD.dSpread=b=>{const h=b&&b.hs;if(!h||h.length<2)return null;return h[h.length-1][1]-h[0][1]};
 CD.sinal=k=>k===1?'<span class="sg b" title="Spread acima da curva de pares (mais de 1 desvio)">barato</span>':k===-1?'<span class="sg c" title="Spread abaixo da curva de pares (mais de 1 desvio)">caro</span>':'';
 
+/* ---------- Banco Central: API ao vivo no navegador, com reserva em dados/bcb.json (coleta/bcb.py) ---------- */
+const bcbVivo=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
+CD.bcbRes=()=>CD.json('dados/bcb.json');
+/* lista do SGS no formato da API ([{data,valor}]); sem a API, a reserva */
+CD.sgs=async(n,k)=>{try{const L=await bcbVivo(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);if(!Array.isArray(L)||!L.length)throw 0;return L}
+  catch(e){const R=await CD.bcbRes();const hj=new Date().toISOString().slice(0,10),di=x=>x.data.split('/').reverse().join('-');const L=(R&&R.sgs&&R.sgs[n]||[]).filter(x=>di(x)<=hj).sort((a,b)=>di(a)<di(b)?-1:1);if(!L.length)throw e;CD.bcbReserva=R.gen;return L.slice(-k)}};
+/* itens da PTAX (OData CotacaoMoedaPeriodo, campo value); sem a API, a reserva */
+CD.ptax=async u=>{try{const j=await bcbVivo(u);if(!j||!j.value||!j.value.length)throw 0;return j.value}
+  catch(e){const R=await CD.bcbRes();if(!R||!R.ptax||!R.ptax.length)throw e;CD.bcbReserva=R.gen;return R.ptax}};
+
 /* ---------- dados de DD/MM ---------- */
 CD.asof=(txt,velho)=>{const go=()=>{const h=Dc.querySelector('.hero');if(!h)return;let s=h.querySelector('.cdasof');if(!s){s=Dc.createElement('span');s.className='cdasof';h.appendChild(s)}s.textContent=txt;s.classList.toggle('velho',!!velho)};Dc.readyState==='loading'?Dc.addEventListener('DOMContentLoaded',go):go()};
 /* data (aaaa-mm-dd, dd/mm/aaaa ou aaaamm) -> "Dados de dd/mm/aaaa" */
