@@ -44,6 +44,10 @@ ul.nw b.e{font-weight:600}
 .fts a:hover{background:var(--soft)}
 .fts i{width:7px;height:7px;border-radius:50%;background:#2e7d32;flex:none}.fts .at i{background:#d84315}.fts .rs i{background:var(--line)}
 .fts small{color:var(--mut);font-size:12px}
+.segs[hidden]{display:none}.segs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.segs button{font:500 13px Inter,sans-serif;min-height:30px;padding:3px 11px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}.segs button[aria-pressed=true]{background:#1F2F44;color:#fff;border-color:#1F2F44}.segs i{width:10px}
+.vis{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.vis a{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--ink);text-decoration:none;min-width:150px}.vis a:hover{background:var(--soft)}.vis b{font:600 20px 'Space Grotesk',Inter,sans-serif}.vis span{font-size:12.5px;color:var(--mut)}.vis a.nv{border-left:4px solid var(--gold)}
+button.rm{border:0;background:none;color:var(--mut);cursor:pointer;font-size:15px;padding:2px 6px}button.rm:hover{color:var(--ink)}
+.cdlock p+p{margin-top:8px}
 </style>
 </head>
 <body>
@@ -56,17 +60,22 @@ ul.nw b.e{font-weight:600}
   <p class="mut sm" id="kpn"></p>
   <div class="fts" id="fts" aria-label="Data de cada fonte"><b>Fontes</b><span class="mut">conferindo…</span></div>
 
+  <section class="blk" id="b-vis"><h2>Desde sua última visita</h2><p class="sub" id="viss">Conferindo o que mudou…</p><div id="vis"></div></section>
+
   <section class="blk" id="b-fav"><h2>Favoritos e alertas <a href="#" id="favhelp">Como favoritar</a></h2><p class="sub">Emissores marcados com a estrela na ficha. Alerta quando o spread abre mais de 0,20 p.p. na semana, o rating muda, sai fato relevante, há notícia no Morning, oferta nova ou amortização/vencimento em até 30 dias.</p><div id="fav"></div></section>
 
+  <section class="blk" id="b-pap"><h2>Papéis acompanhados <a href="debentures.html">Debêntures →</a></h2><p class="sub">Séries marcadas com ☆ watchlist na ficha do papel (aba Debêntures). Taxa e variação pela indicativa ANBIMA; último negócio válido da B3 contra a indicativa do mesmo dia.</p><div id="pap"></div></section>
+
   <div class="grid">
-    <section class="blk"><h2>Spreads que mais andaram <a href="debentures.html">Debêntures →</a></h2><p class="sub" id="mvs">Séries IPCA+ com taxa ANBIMA, variação do spread sobre NTN-B na semana, em pontos percentuais.</p><div id="mov"></div></section>
+    <section class="blk"><h2>Spreads que mais andaram <a href="debentures.html">Debêntures →</a></h2><p class="sub" id="mvs">Séries IPCA+ com taxa ANBIMA, variação do spread sobre NTN-B na semana, em pontos percentuais.</p><div class="segs" id="movc" hidden><button type="button" data-ix="IPCA SPREAD" aria-pressed="true">IPCA +</button><button type="button" data-ix="DI SPREAD" aria-pressed="false">DI +</button><i></i><button type="button" data-w="d1" aria-pressed="true">D-1</button><button type="button" data-w="d5" aria-pressed="false">5 pregões</button><button type="button" data-w="ini" aria-pressed="false">Janela da base</button></div><div id="mov"></div></section>
     <section class="blk"><h2>Manchetes do Morning <a href="morning.html">Morning →</a></h2><p class="sub" id="mns"></p><div id="mor"></div></section>
     <section class="blk"><h2>Ofertas novas <a href="ofertas.html">Ofertas →</a></h2><p class="sub">Pedidos de registro na CVM nos últimos sete dias, por volume.</p><div id="ofe"></div></section>
-    <section class="blk"><h2>Negócios do dia <a href="debentures.html">Debêntures →</a></h2><p class="sub" id="ngs">Negócios válidos da B3 (duas pontas, corretagem de 1 bp, a partir de R$ 1 milhão), maiores volumes.</p><div id="neg"></div></section>
+    <section class="blk"><h2>Negócios fora da curva <a href="debentures.html#negocios">Negócios →</a></h2><p class="sub" id="ngs">Negócios válidos da B3 ordenados pelo desvio contra a taxa indicativa ANBIMA do mesmo dia.</p><div id="neg"></div></section>
+    <section class="blk"><h2>Índices de spread por rating <a href="debentures.html#matriz">Spread × duration →</a></h2><p class="sub" id="ixs">Mediana da taxa indicativa ANBIMA por faixa de rating.</p><div id="idx"></div></section>
     <section class="blk"><h2>Eventos da semana <a href="debentures.html">Debêntures →</a></h2><p class="sub">Amortizações e vencimentos de debêntures nos próximos sete dias e fatos relevantes dos últimos dois dias.</p><div id="eve"></div></section>
     <section class="blk"><h2>Fluxo dos fundos de crédito <a href="fundos.html">Fundos →</a></h2><p class="sub" id="fus"></p><div id="fun"></div></section>
   </div>
-  <p class="note mut sm" style="margin-top:28px">Cada bloco leva à aba de detalhe. Busque qualquer emissor, código, fundo ou gestor com Ctrl+K (⌘K no Mac). Spread, rating e negócios só aparecem neste aparelho depois de abrir a aba Debêntures com a senha.</p>
+  <p class="note mut sm" style="margin-top:28px">Cada bloco leva à aba de detalhe. Busque qualquer emissor, código, fundo ou gestor com Ctrl+K (⌘K no Mac). Spread, rating e negócios só aparecem neste aparelho depois de digitar a senha da área restrita (aqui ou na aba Debêntures).</p>
 <footer class="foot"><b>CreditDash</b><span>Dados públicos da CVM, B3, ANBIMA, BCB e Tesouro Nacional</span><span>Não é recomendação de investimento</span></footer>
 </div>
 <script>
@@ -77,9 +86,13 @@ const $=s=>document.querySelector(s),esc=CD.esc,nf=CD.nf,pc=CD.pct,brl=CD.brl;
 const hoje=new Date(),iso=d=>d.toISOString().slice(0,10),HJ=iso(new Date(hoje.getTime()-hoje.getTimezoneOffset()*6e4));
 const DS=['domingo','segunda','terça','quarta','quinta','sexta','sábado'],MS=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 $('#tit').textContent='Hoje no crédito privado';
-const dl=(v,u=' p.p.',inv)=>v==null||!isFinite(v)?'':Math.abs(v)<0.005?`<small>0,00${u}</small>`:`<small class="${(inv?-v:v)>0.005?'up':(inv?-v:v)<-0.005?'dn':''}">${v>0?'+':''}${nf(v,2)}${u}</small>`;
+const dl=(v,u=' p.p.',inv)=>v==null||!isFinite(v)?'':Math.abs(v)<0.005?`<small>0,00${u}</small>`:`<small class="${(inv?-v:v)>0.005?'up':(inv?-v:v)<-0.005?'dn':''}">${v>0?'+':'−'}${nf(Math.abs(v),2)}${u}</small>`;
 const ficha=o=>`<a href="${esc(CD.fichaHref(o))}" data-ficha>${esc(o.n)}</a>`;
 CD.asof('Conferindo as fontes…');
+/* ---- última visita: guarda o horário; a anterior vale se passou mais de 30 min (recarregar não zera o bloco) ---- */
+const VK='creditdash-visita';let VS={};try{VS=JSON.parse(localStorage.getItem(VK)||'{}')||{}}catch(e){}
+if(!VS.cur||Date.now()-VS.cur>30*6e4)VS.prev=VS.cur||null;VS.cur=Date.now();try{localStorage.setItem(VK,JSON.stringify(VS))}catch(e){}
+const PV=VS.prev?new Date(VS.prev):null,PVI=PV?iso(new Date(PV.getTime()-PV.getTimezoneOffset()*6e4)):null;
 /* ---- fontes: data de cada base e se está atrasada (dias úteis desde o dado, contra o atraso normal da fonte) ---- */
 const du=d=>{if(!d)return null;let t=new Date(CD.isoOf(d)+'T12:00:00'),n=0;const f=new Date(HJ+'T12:00:00');while(t<f){t=new Date(t.getTime()+864e5);const w=t.getDay();if(w&&w<6)n++}return n};
 const FT={};const fonte=(k,nome,d,tol,href,extra)=>{FT[k]={nome,d,tol,href,extra,at:d?(tol!=null&&du(d)>tol):extra!=='restrito'};fontes()};
@@ -117,23 +130,60 @@ const emDe=b=>{const cn=((b.s||{}).cnpj||'').replace(/\D/g,'').padStart(14,'0');
 if(D){const ip=D.B.filter(b=>b.ix==='IPCA SPREAD'&&b.spi!=null),di=D.B.filter(b=>b.ix==='DI SPREAD'&&b.ti!=null);
   const mi=CD.med(ip.map(b=>b.spi/100)),md=CD.med(di.map(b=>b.ti));
   const ant=ip.filter(b=>b.hs&&b.hs.length>1).map(b=>b.hs[0][1]),agr=ip.filter(b=>b.hs&&b.hs.length>1).map(b=>b.hs.at(-1)[1]);
-  kset('spi',pc(mi),(ant.length?dl(CD.med(agr)-CD.med(ant))+' · ':'')+ip.length+' séries');kset('spd',pc(md),di.length+' séries');
+  kset('spi',pc(mi),(ant.length?dl(CD.med(agr)-CD.med(ant))+' · ':'')+ip.length+' séries');const dA=di.filter(b=>b.h&&b.h.length>1);kset('spd',pc(md),(dA.length?dl(CD.med(dA.map(b=>b.h.at(-1)[1]))-CD.med(dA.map(b=>b.h[0][1])))+' · ':'')+di.length+' séries');
   $('#kpn').textContent='Spreads pela taxa indicativa ANBIMA de '+D.meta.base+'. IPCA+ sobre a NTN-B de referência; DI+ é o spread sobre o DI.';
 }else{kset('spi','<span style="font-size:15px">restrito</span>','abra Debêntures');kset('spd','<span style="font-size:15px">restrito</span>','abra Debêntures')}
 
-/* ---- spreads que mais andaram ---- */
-if(D){const MX=CD.matriz(D);const L=D.B.filter(b=>b.ix==='IPCA SPREAD'&&b.spi!=null&&(b.est||0)>=5e7).map(b=>({b,d:CD.dSpread(b)})).filter(x=>x.d!=null);
-  const up=L.filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,6),dn=L.filter(x=>x.d<0).sort((a,b)=>a.d-b.d).slice(0,6);
-  const bd=D.meta.bdates||[];$('#mvs').textContent=`Séries IPCA+ com estoque a partir de R$ 50 milhões, variação do spread sobre NTN-B de ${bd[0]||''} a ${bd.at(-1)||''}, em pontos percentuais (vermelho = abriu).`;
-  const row=x=>`<tr><td><a href="debentures.html#${esc(x.b.c.toLowerCase())}">${esc(x.b.c)}</a><br><small>${ficha(emDe(x.b)).replace('<a ','<a style="font-weight:400" ')}</small></td><td>${esc(x.b.rt||'–')}</td><td class="n">${pc(x.b.spi/100)}</td><td class="n">${dl(x.d).replace('<small','<span').replace('</small>','</span>')}</td><td>${CD.sinal(MX&&MX.R[x.b.c]&&MX.R[x.b.c].k)}</td></tr>`;
-  $('#mov').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Abriram</th><th>Rating</th><th class="n">Spread</th><th class="n">Var.</th><th>Sinal</th></tr>${up.map(row).join('')}<tr><th>Fecharam</th><th></th><th></th><th></th><th></th></tr>${dn.map(row).join('')}</table></div>`:'<p class="vz">Sem histórico de taxas na base.</p>'}
-else $('#mov').innerHTML=CD.trancado();
+/* ---- helpers da base: série por indexador, indicativa do dia, faixa de rating ---- */
+const dk=x=>x?x.split('/').reverse().join(''):'';
+const BD=D?(D.meta.bdates||[]):[],BYC={};if(D)D.B.forEach(b=>BYC[b.c]=b);
+const refDe=w=>w==='d1'?BD.at(-2):w==='d5'?(BD.at(-6)||BD[0]):BD[0];
+const serie=b=>b.ix==='IPCA SPREAD'?b.hs:b.h;           // IPCA+: spread s/ NTN-B (%); DI+ e % DI: taxa
+const valEm=(b,d)=>{const h=serie(b);if(!h||!d)return null;const x=h.find(x=>x[0]===d);return x?x[1]:null};
+const dJan=(b,w)=>{const a=valEm(b,refDe(w)),z=valEm(b,BD.at(-1));return a!=null&&z!=null&&refDe(w)!==BD.at(-1)?z-a:null};
+const txi=(v,b)=>v==null?'–':b.ix==='DI PERCENTUAL'?nf(v,2)+'% DI':b.ix==='DI SPREAD'?'DI + '+pc(v):b.ix==='IPCA SPREAD'?'IPCA + '+pc(v):pc(v);
+const indDia=(b,d)=>{let r=null;for(const x of(b.h||[]))if(dk(x[0])<=dk(d)&&(!r||dk(x[0])>dk(r[0])))r=x;return r};
+const meia=b=>b.imin!=null&&b.imax!=null?Math.max((b.imax-b.imin)/2,.05):null;
+const dvp=v=>v==null?'–':dl(v).replace('<small','<span').replace('</small>','</span>');
+const nego=()=>{if(!D)return[];const seen=new Set(),out=[];for(const t of D.T||[]){const k=t.c+'|'+t.d+'|'+t.h+'|'+t.q+'|'+t.t;if(seen.has(k))continue;seen.add(k);const b=BYC[t.c]||{},i=indDia(b,t.d),x=i?Math.round((t.t-i[1])*100)/100:null,m=meia(b);out.push({t,b,i,x,z:x!=null&&m?x/m:null})}return out};
+const NEG=nego();
 
-/* ---- negócios do dia ---- */
-if(D){const T=D.T||[],d0=T.length?T[0].d:null,BY={};D.B.forEach(b=>BY[b.c]=b);const L=T.filter(t=>t.d===d0).sort((a,b)=>b.vol-a.vol).slice(0,8);
-  $('#ngs').textContent=`Negócios válidos da B3 em ${d0||'–'} (duas pontas, corretagem de 1 bp, a partir de R$ 1 milhão), maiores volumes. Spread IPCA+ contra a NTN-B de D-1.`;
-  $('#neg').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Papel</th><th class="n">Taxa</th><th class="n">Spread</th><th class="n">vs. ANBIMA</th><th class="n">Volume</th></tr>${L.map(t=>{const b=BY[t.c]||{};const vs=b.ti!=null?t.t-b.ti:null;return`<tr><td><a href="debentures.html#${esc(t.c.toLowerCase())}">${esc(t.c)}</a><br><small>${esc(b.n||'')}</small></td><td class="n">${pc(t.t)}</td><td class="n">${t.sp!=null?pc(t.sp/100):'–'}</td><td class="n">${vs!=null?dl(vs).replace('<small','<span').replace('</small>','</span>'):'–'}</td><td class="n">${brl(t.vol)}</td></tr>`}).join('')}</table></div>`:'<p class="vz">Nenhum negócio válido na base.</p>'}
+/* ---- spreads que mais andaram (IPCA+ em spread, DI+ em taxa; janela D-1, 5 pregões ou a base toda) ---- */
+const MVv={ix:'IPCA SPREAD',w:'d1'};
+function mov(){if(!D){$('#mov').innerHTML=CD.trancado();return}$('#movc').hidden=false;
+  const MX=CD.matriz(D),ip=MVv.ix==='IPCA SPREAD';const L=D.B.filter(b=>b.ix===MVv.ix&&b.ti!=null&&(b.est||0)>=5e7).map(b=>({b,d:dJan(b,MVv.w)})).filter(x=>x.d!=null);
+  const up=L.filter(x=>x.d>0.005).sort((a,b)=>b.d-a.d).slice(0,6),dn=L.filter(x=>x.d<-0.005).sort((a,b)=>a.d-b.d).slice(0,6);
+  $('#movc').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ix?x.dataset.ix===MVv.ix:x.dataset.w===MVv.w));
+  $('#mvs').textContent=`Séries ${ip?'IPCA+':'DI+'} com estoque a partir de R$ 50 milhões: variação ${ip?'do spread sobre a NTN-B':'da taxa DI +'} de ${(refDe(MVv.w)||'').slice(0,5)} a ${(BD.at(-1)||'').slice(0,5)}, em pontos percentuais (vermelho = abriu, preço caiu).`;
+  const row=x=>`<tr><td><a href="debentures.html#${esc(x.b.c.toLowerCase())}">${esc(x.b.c)}</a><br><small>${ficha(emDe(x.b)).replace('<a ','<a style="font-weight:400" ')}</small></td><td>${esc(x.b.rt||'–')}</td><td class="n">${ip?pc(x.b.spi!=null?x.b.spi/100:null):txi(x.b.ti,x.b)}</td><td class="n">${dvp(x.d)}</td><td>${ip?CD.sinal(MX&&MX.R[x.b.c]&&MX.R[x.b.c].k):''}</td></tr>`;
+  $('#mov').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Abriram</th><th>Rating</th><th class="n">${ip?'Spread':'Taxa'}</th><th class="n">Var. (p.p.)</th><th>${ip?'Sinal':''}</th></tr>${up.map(row).join('')||'<tr><td colspan="5"><small>nenhum</small></td></tr>'}<tr><th>Fecharam</th><th></th><th></th><th></th><th></th></tr>${dn.map(row).join('')||'<tr><td colspan="5"><small>nenhum</small></td></tr>'}</table></div>`:'<p class="vz">Sem histórico de taxas nessa janela.</p>'}
+$('#movc').addEventListener('click',e=>{const x=e.target.closest('button');if(!x)return;if(x.dataset.ix)MVv.ix=x.dataset.ix;if(x.dataset.w)MVv.w=x.dataset.w;mov()});
+mov();
+
+/* ---- negócios fora da curva (último dia com negócios) ---- */
+if(D){const d0=[...new Set(NEG.map(o=>o.t.d))].sort((a,b)=>dk(b).localeCompare(dk(a)))[0];const Ld=NEG.filter(o=>o.t.d===d0&&o.x!=null),nfo=Ld.filter(o=>o.z!=null&&Math.abs(o.z)>1).length;
+  const L=Ld.slice().sort((a,b)=>Math.abs(b.x)-Math.abs(a.x)).slice(0,8);
+  $('#ngs').textContent=`${Ld.length} negócios válidos da B3 em ${d0||'–'} (duas pontas, corretagem de 1 bp, a partir de R$ 1 milhão), ${nfo} fora do intervalo indicativo. Maiores desvios contra a indicativa ANBIMA do mesmo dia, em p.p.`;
+  $('#neg').innerHTML=L.length?`<div class="scroll"><table class="ht"><tr><th>Papel</th><th class="n">Taxa</th><th class="n">Indic. do dia</th><th class="n">Desvio (p.p.)</th><th class="n">Volume</th></tr>${L.map(o=>`<tr><td><a href="debentures.html#${esc(o.t.c.toLowerCase())}">${esc(o.t.c)}</a><br><small>${esc(o.b.n||'')} · ${esc(o.t.h.slice(0,5))}</small></td><td class="n">${txi(o.t.t,o.b)}</td><td class="n">${pc(o.i[1])}${o.i[0]!==o.t.d?` <small>${esc(o.i[0].slice(0,5))}</small>`:''}</td><td class="n">${dvp(o.x)}${o.z!=null&&Math.abs(o.z)>1?' <span class="sg a" title="Fora do intervalo indicativo">fora</span>':''}</td><td class="n">${brl(o.t.vol)}</td></tr>`).join('')}</table></div>`:'<p class="vz">Nenhum negócio válido na base.</p>'}
 else $('#neg').innerHTML=CD.trancado();
+
+/* ---- índices de spread por faixa de rating ---- */
+if(D){const fx=r=>!r?null:/^AAA/.test(r)?'AAA':/^AA/.test(r)?'AA':/^A/.test(r)?'A':/^BBB/.test(r)?'BBB':'BB ou abaixo';
+  const ORD=['AAA','AA','A','BBB','BB ou abaixo'],u=BD.at(-1);
+  const cel=(ix,f)=>{const P=D.B.filter(b=>b.ix===ix&&fx(b.rt)===f&&valEm(b,u)!=null);if(P.length<3)return null;const dd=w=>{const r=refDe(w);const Q=P.filter(b=>valEm(b,r)!=null);return Q.length>=3&&r!==u?CD.med(Q.map(b=>valEm(b,u)))-CD.med(Q.map(b=>valEm(b,r))):null};return{n:P.length,m:CD.med(P.map(b=>valEm(b,u))),d1:dd('d1'),dj:dd('ini')}};
+  const R=ORD.map(f=>({f,i:cel('IPCA SPREAD',f),d:cel('DI SPREAD',f)})).filter(r=>r.i||r.d);
+  const cc=o=>o?`<td class="n">${pc(o.m)} <small>${o.n}</small></td><td class="n">${dvp(o.d1)}</td><td class="n">${dvp(o.dj)}</td>`:'<td class="n">–</td><td></td><td></td>';
+  $('#ixs').textContent=`Mediana por faixa de rating na indicativa ANBIMA de ${u||'–'}: IPCA+ em spread sobre a NTN-B, DI+ em spread sobre o DI. Variações no mesmo conjunto de papéis, contra D-1 (${(refDe('d1')||'').slice(0,5)}) e o início da base (${(BD[0]||'').slice(0,5)}). O número pequeno é a quantidade de séries.`;
+  $('#idx').innerHTML=R.length?`<div class="scroll"><table class="ht"><tr><th>Rating</th><th class="n">IPCA +</th><th class="n">D-1</th><th class="n">Janela</th><th class="n">DI +</th><th class="n">D-1</th><th class="n">Janela</th></tr>${R.map(r=>`<tr><td><b>${esc(r.f)}</b></td>${cc(r.i)}${cc(r.d)}</tr>`).join('')}</table></div>`:'<p class="vz">Sem séries suficientes.</p>'}
+else $('#idx').innerHTML=CD.trancado();
+
+/* ---- papéis acompanhados (watchlist da aba Debêntures) ---- */
+function paps(){const L=CD.pap.list();if(!L.length){$('#pap').innerHTML='<p class="vz">Nenhum papel marcado. Na aba Debêntures, abra a ficha de um papel e toque em ☆ watchlist.</p>';return}
+  if(!D){$('#pap').innerHTML=CD.trancado();return}const MX=CD.matriz(D);
+  $('#pap').innerHTML=`<div class="scroll"><table class="ht"><tr><th>Papel</th><th class="n">Taxa indic.</th><th class="n">Var. D-1</th><th class="n">Spread s/ NTN-B</th><th class="n">Último negócio</th><th>Sinal</th><th></th></tr>${L.map(c=>{const b=BYC[c];if(!b)return`<tr><td>${esc(c)}<br><small>fora da base</small></td><td colspan="5"></td><td><button class="rm" data-rm="${esc(c)}" title="Tirar da watchlist" aria-label="Tirar ${esc(c)} da watchlist">×</button></td></tr>`;
+    const v1=(()=>{const a=(b.h||[]).find(x=>x[0]===BD.at(-2));return a&&b.ti!=null?b.ti-a[1]:null})();const ng=NEG.filter(o=>o.t.c===c).sort((a,b)=>(dk(b.t.d)+b.t.h).localeCompare(dk(a.t.d)+a.t.h))[0];
+    return`<tr><td><a href="debentures.html#${esc(c.toLowerCase())}">${esc(c)}</a><br><small>${esc(b.n||'')}${b.rt?' · '+esc(b.rt):''}</small></td><td class="n">${txi(b.ti,b)}</td><td class="n">${dvp(v1)}</td><td class="n">${b.spi!=null?pc(b.spi/100):'–'}</td><td class="n">${ng?`${txi(ng.t.t,b)} ${dvp(ng.x)}<br><small>${esc(ng.t.d.slice(0,5))} · ${brl(ng.t.vol)}</small>`:'<small>sem negócio na base</small>'}</td><td>${b.ix==='IPCA SPREAD'?CD.sinal(MX&&MX.R[c]&&MX.R[c].k):''}</td><td><button class="rm" data-rm="${esc(c)}" title="Tirar da watchlist" aria-label="Tirar ${esc(c)} da watchlist">×</button></td></tr>`}).join('')}</table></div>`}
+$('#pap').addEventListener('click',e=>{const x=e.target.closest('[data-rm]');if(x)CD.pap.toggle(x.dataset.rm)});addEventListener('cd-pap',paps);paps();
 
 /* ---- Morning ---- */
 if(mor&&mor.dias&&mor.dias.length){const d=mor.dias[0];$('#lead').textContent=d.destaque||'';$('#mns').textContent='Clipping de '+CD.dmy(d.d)+'.';
@@ -160,10 +210,10 @@ CD.agenda().then(AG=>{const out=[];const lim=iso(new Date(Date.now()+7*864e5));l
 
 /* ---- fundos ---- */
 CD.json('dados/fundos.json').then(F=>{if(!F){$('#fun').innerHTML='<p class="vz">Fundos indisponíveis.</p>';return}
-  const c=F.Fcols,iC=c.indexOf('cat'),iM=c.indexOf('mtd'),i30=c.indexOf('d30'),iP=c.indexOf('pl'),S={};
-  F.F.forEach(f=>{const k=f[iC];const s=S[k]||(S[k]={m:0,d:0,p:0});s.m+=f[iM]||0;s.d+=f[i30]||0;s.p+=f[iP]||0});
-  $('#fus').textContent=`Captação líquida dos fundos de crédito pelo informe diário da CVM, até ${CD.dmy(F.ult)}.`;fonte('fundos','Fundos (CVM)',F.ult,3,'fundos.html');
-  const mi=v=>(v>=0?'+':'−')+brl(Math.abs(v)*1e6);
+  const c=F.Fcols,iC=c.indexOf('cat'),iM=c.indexOf('mtd'),i30=c.indexOf('d30'),iP=c.indexOf('pl'),iQ=c.indexOf('pcred'),S={};
+  F.F.forEach(f=>{if(iQ>=0&&!((f[iQ]||0)>=50))return;const k=f[iC];const s=S[k]||(S[k]={m:0,d:0,p:0});s.m+=f[iM]||0;s.d+=f[i30]||0;s.p+=f[iP]||0});
+  $('#fus').textContent=`Captação líquida dos fundos de crédito pelo informe diário da CVM, até ${CD.dmy(F.ult)}. Mesmo universo do padrão da aba Fundos: a partir de 50% da carteira em crédito privado, exclusivos incluídos.`;fonte('fundos','Fundos (CVM)',F.ult,3,'fundos.html');
+  const mi=v=>(v>=0?'+':'−')+'R$ '+nf(Math.abs(v),0)+' mi';
   $('#fun').innerHTML=`<div class="scroll"><table class="ht"><tr><th>Categoria</th><th class="n">No mês</th><th class="n">30 dias</th><th class="n">Patrimônio</th></tr>${Object.entries(S).map(([k,s])=>`<tr><td>${esc(F.cats[k]||k)}</td><td class="n ${s.m>0?'dn':s.m<0?'up':''}">${mi(s.m)}</td><td class="n ${s.d>0?'dn':s.d<0?'up':''}">${mi(s.d)}</td><td class="n">${brl(s.p*1e6)}</td></tr>`).join('')}</table></div>`});
 
 /* ---- favoritos e alertas ---- */
@@ -188,6 +238,20 @@ async function favs(){const L=CD.fav.list();if(!L.length){$('#fav').innerHTML='<
   try{localStorage.setItem(RK,JSON.stringify(snap))}catch(e){}
   $('#fav').innerHTML=`<div class="fav">${cards.join('')}</div>`+(D?'':'<p class="note mut sm">Alertas de spread e rating precisam da área restrita: abra Debêntures com a senha neste aparelho.</p>')}
 favs();addEventListener('cd-fav',()=>setTimeout(favs,50));
+
+/* ---- desde sua última visita ---- */
+(async()=>{if(!PV){$('#viss').textContent='Primeira visita neste aparelho (ou dados do navegador apagados). A partir da próxima, este bloco mostra o que mudou desde então.';$('#vis').innerHTML='';return}
+  const R=await CD.radar(),hm=PV.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  const C=[];const card=(n,t,h,nv)=>C.push(`<a href="${h}" class="${nv?'nv':''}"><b>${n}</b><span>${t}</span></a>`);
+  if(D){const base=D.meta.base;card(dk(base)>PVI.replace(/-/g,'')?'nova':'igual',`taxas ANBIMA (${esc(base.slice(0,5))})`,'debentures.html',dk(base)>PVI.replace(/-/g,''));
+    const nd=new Set((D.meta.ndates||[]).filter(d=>dk(d)>=PVI.replace(/-/g,'')));const N=NEG.filter(o=>nd.has(o.t.d)),nf_=N.filter(o=>o.z!=null&&Math.abs(o.z)>1).length;
+    card(N.length,`negócios válidos${N.length?`, ${nf_} fora da curva`:''}`,'debentures.html#negocios',N.length>0)}
+  if(R){const O=R.L.filter(x=>x.req>=PVI);card(O.length,`ofertas novas na CVM${O.length?' · '+brl(O.reduce((s,x)=>s+(x.vol||0),0)):''}`,'ofertas.html',O.length>0)}
+  if(fat&&fat.f){let n=0;for(const L of Object.values(fat.f))for(const x of L)if(x[0]>=PVI)n++;card(n,'fatos relevantes de emissores','companhias.html',n>0)}
+  if(mor&&mor.dias){const n=mor.dias.filter(d=>d.d>PVI).length;card(n,n===1?'edição nova do Morning':'edições novas do Morning','morning.html',n>0)}
+  const fv=CD.fav.list().length,pp=CD.pap.list().length;
+  $('#viss').textContent=`Sua última visita neste aparelho foi ${hm}. Contagens a partir daquele dia; em dourado o que tem novidade.${fv||pp?' Alertas dos favoritos e papéis acompanhados logo abaixo.':''}`;
+  $('#vis').innerHTML=`<div class="vis">${C.join('')}</div>`})();
 $('#favhelp').onclick=e=>{e.preventDefault();CD.busca()};
 })();
 </script>

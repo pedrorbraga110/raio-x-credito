@@ -59,3 +59,36 @@ td,th{font-variant-numeric:tabular-nums}
 .cdk-r a.on i::after{content:' ↵'}
 .cdk-r .vz{padding:16px 18px;color:var(--mut)}
 .cdk-f{border-top:1px solid var(--line);padding:8px 18px;font-size:12px;color:var(--mut);display:flex;gap:14px;flex-wrap:wrap}
+
+/* densidade compacta (padrão no computador): cabeçalho em uma faixa, menu em uma linha, tabelas mais densas */
+@media(min-width:901px){
+:root[data-dens=compacto] .brand{padding-top:6px!important;padding-bottom:6px!important}
+:root[data-dens=compacto] .hero{padding-top:10px!important;padding-bottom:10px!important}
+:root[data-dens=compacto] .hero h1{font-size:22px!important;display:inline}
+:root[data-dens=compacto] .hero p,:root[data-dens=compacto] .hero .lead{font-size:13px!important;line-height:1.4!important;margin:3px 0 0!important;max-width:none!important}
+:root[data-dens=compacto] .cdasof{top:10px!important;font-size:12px;padding:2px 9px}
+:root[data-dens=compacto] nav.tabs.gnav{margin-top:6px}
+:root[data-dens=compacto] nav.tabs.gnav .gl{display:none}
+:root[data-dens=compacto] nav.tabs.gnav .grp+.grp::before{top:8px;bottom:8px}
+:root[data-dens=compacto] nav.tabs.gnav a,:root[data-dens=compacto] nav.tabs.gnav button{min-height:32px;padding:5px 9px 6px;font-size:14px}
+:root[data-dens=compacto] table{font-size:13px}
+:root[data-dens=compacto] td{padding-top:3px!important;padding-bottom:3px!important}
+:root[data-dens=compacto] th{padding-top:6px!important;padding-bottom:6px!important}
+:root[data-dens=compacto] h2{font-size:20px;margin-top:22px}
+:root[data-dens=compacto] .kpis,:root[data-dens=compacto] .kp{margin-top:10px}
+:root[data-dens=compacto] .kpis div,:root[data-dens=compacto] .kp a,:root[data-dens=compacto] .kp div{padding:7px 10px}
+:root[data-dens=compacto] .kpis b,:root[data-dens=compacto] .kp b{font-size:19px}
+:root[data-dens=compacto] .ctl{margin:8px 0;gap:6px}
+:root[data-dens=compacto] .chip,:root[data-dens=compacto] .ctl button{min-height:32px;padding:3px 11px;font-size:13px}
+:root[data-dens=compacto] .ctl select,:root[data-dens=compacto] .ctl input{min-height:34px;font-size:14px}
+}
+button.cddens{margin-left:0}
+button.cddens svg{width:16px;height:16px}
+
+/* copiar linhas: Shift + clique marca, Ctrl C copia */
+tr.cdpick td{background:light-dark(#dbe7f6,#1d3350)!important}
+.cdx{gap:6px}
+#cdtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:1100;background:#1F2F44;color:#fff;padding:8px 14px;border-radius:8px;font:500 13px Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s}
+#cdtoast.on{opacity:1}
+.cdhelp{padding:16px 20px;gap:8px}.cdhelp h3{margin:0 0 6px}.cdhelp table{font-size:14px;border-collapse:collapse}.cdhelp td{padding:4px 10px 4px 0;border:0;text-align:left;white-space:normal}
+.cdhelp kbd{font:600 12px Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:4px;padding:2px 6px;background:var(--soft)}
