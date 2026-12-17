@@ -175,12 +175,22 @@ for a, b in pp_:
         t=round((ta + tb) / 2, 4), tvd=br(hi['Taxa negócio']), tcp=br(lo['Taxa negócio']), pu=round(pu, 6), vol=round(q * pu, 2),
         o=a['Origem negócio']))
 VOL_MIN = 1_000_000  # regra do Pedro: só negócios a partir de R$ 1 milhão entram na amostra
+# pedido do Pedro (17/12): boleta grande de UMA PONTA (nenhuma outra do mesmo papel, dia e quantidade) entra na amostra com o selo u=1
+UMA_PONTA_MIN = 10_000_000
+_qd = collections.Counter((n['Código IF'], n['Data negócio'], n['Quantidade negociada']) for n in N)
+uma_ponta = set()
+for n in sobras:
+    q = int(br(n['Quantidade negociada']) or 0); pu = br(n['Preço negócio']); tx = br(n['Taxa negócio'])
+    if _qd[(n['Código IF'], n['Data negócio'], n['Quantidade negociada'])] != 1 or tx is None or not pu or q * pu < UMA_PONTA_MIN: continue
+    uma_ponta.add(id(n))
+    T.append(dict(c=n['Código IF'], d=n['Data negócio'], h=n['Horário negócio'], q=q, t=round(tx, 4), tvd=None, tcp=None,
+        pu=round(pu, 6), vol=round(q * pu, 2), o=n['Origem negócio'], u=1))
 # ---- boletas (todas as pontas, por papel) para a visão Negócios; últimos BL_DIAS pregões
 BL_DIAS = 10
 st_par = {}
 for a_, b_ in pp_:
     vol_ = int(br(a_['Quantidade negociada'])) * (br(a_['Preço negócio']) + br(b_['Preço negócio'])) / 2
-    for n_ in (a_, b_): st_par[id(n_)] = 1 if vol_ >= VOL_MIN else 2   # 1 = par válido; 2 = par abaixo de R$ 1 mi; 0 = sem par
+    for n_ in (a_, b_): st_par[id(n_)] = 1 if vol_ >= VOL_MIN else 2   # 1 = par válido; 2 = par abaixo de R$ 1 mi; 0 = sem par; 3 = uma ponta grande (na amostra)
 bl_dias = sorted({n['Data negócio'] for n in N}, key=dkey)[-BL_DIAS:]
 ORIG, SIT, BL = [], [], collections.defaultdict(list)
 def _ix(L, v):
@@ -189,7 +199,7 @@ def _ix(L, v):
 for n in N:
     if n['Data negócio'] not in bl_dias: continue
     BL[n['Código IF']].append([n['Data negócio'], n['Horário negócio'], int(br(n['Quantidade negociada']) or 0), br(n['Preço negócio']),
-        br(n['Taxa negócio']), br(n['Volume financeiro (R$)']), _ix(ORIG, n['Origem negócio']), _ix(SIT, n['Situação negócio']), st_par.get(id(n), 0)])
+        br(n['Taxa negócio']), br(n['Volume financeiro (R$)']), _ix(ORIG, n['Origem negócio']), _ix(SIT, n['Situação negócio']), 3 if id(n) in uma_ponta else st_par.get(id(n), 0)])
 for v in BL.values(): v.sort(key=lambda x: (dkey(x[0]), x[1]), reverse=True)
 abaixo = sum(1 for t in T if t['vol'] < VOL_MIN); T = [t for t in T if t['vol'] >= VOL_MIN]
 T.sort(key=lambda t: (dkey(t['d']), t['h']), reverse=True)
@@ -362,7 +372,7 @@ if os.path.exists(fh):
         L = [x for x in L if 0.5 * md <= x <= 1.5 * md]  # tira quantidade/valor inconsistentes
         b['pf'] = dict(m=pfref, pu=round(md, 6), mn=round(L[0], 6), mx=round(L[-1], 6), n=len(L)); npf += 1
 print('PU nos fundos (CDA', pfref, '):', npf, 'papéis')
-meta = dict(pfref=pfref, vmin=VOL_MIN, abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
+meta = dict(pfref=pfref, vmin=VOL_MIN, upmin=UMA_PONTA_MIN, nup=len(uma_ponta), abaixo=abaixo, nbdates=[d.strftime('%d/%m/%Y') for d in sorted(NB)], snd=len(SND), base=d1, bdates=pdates, ndates=ndates, ntot=len(N), npares=len(pp_), ndesc=len(sobras),
     voltot=round(sum(br(n['Volume financeiro (R$)']) or 0 for n in N), 2), desc=desc)
 json.dump(dict(meta=meta, B=list(B.values()), T=T, BL=BL, BLo=ORIG, BLs=SIT, BLd=bl_dias), open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(B), 'papéis', len(T), 'negócios válidos de', len(N), '| ligados à CVM:', sum(1 for b in B.values() if b['cd']))
