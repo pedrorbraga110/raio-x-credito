@@ -206,6 +206,14 @@ for t in T:  # spread sobre NTN-B de D-1, subtração exponencial: ((1+taxa)/(1+
     if b and (b.get('ix') == 'IPCA SPREAD' or b.get('ixs') == 'IPCA'):
         r = ntnb_ref(t['d'], b.get('ntnb'), b.get('dur'))
         if r: t['nb'] = dict(d=r[0], v=r[1], x=r[2]); t['sp'] = round(((1 + t['t'] / 100) / (1 + r[2] / 100) - 1) * 1e4, 2)
+for c, L in BL.items():  # spread s/ NTN-B (D-1) de cada boleta IPCA+: x[9] = spread em bps, x[10] = [dia da curva, vencimento, taxa]
+    b = B.get(c)
+    if not (b and (b.get('ix') == 'IPCA SPREAD' or b.get('ixs') == 'IPCA')): continue
+    ref = {}
+    for x in L:
+        if x[0] not in ref: ref[x[0]] = ntnb_ref(x[0], b.get('ntnb'), b.get('dur'))
+        r = ref[x[0]]
+        if r and x[4] is not None: x += [round(((1 + x[4] / 100) / (1 + r[2] / 100) - 1) * 1e4, 2), list(r)]
 for b in B.values():  # spread da taxa indicativa sobre a NTN-B de referência do mesmo dia
     if b.get('ix') == 'IPCA SPREAD' and b.get('ti') is not None and b.get('ntnb'):
         cur = NB.get(pdate(d1), {}); v = pdate(b['ntnb'])
