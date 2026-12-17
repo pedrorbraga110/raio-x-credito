@@ -36,7 +36,10 @@ def grava(b, nome):
 
 
 def datas_csv(txt):
-    ds = sorted(set(re.findall(r'^(\d{2}/\d{2}/\d{4});', txt, re.M)), key=lambda s: s[6:] + s[3:5] + s[:2])
+    ds = set(re.findall(r'^(\d{2}/\d{2}/\d{4});', txt, re.M))
+    if not ds:  # formato novo: "Data negócio" é a 10ª coluna, depois de "Horário negócio"
+        ds = set(re.findall(r';\d{2}:\d{2}:\d{2};(\d{2}/\d{2}/\d{4});', txt))
+    ds = sorted(ds, key=lambda s: s[6:] + s[3:5] + s[:2])
     return [d.replace('/', '-') for d in ds]
 
 
