@@ -116,7 +116,7 @@ sgs(13522,1).then(L=>{const x=L.at(-1);kset('ipca',pc(x.v),MS[+x.d.slice(5,7)-1]
   kset('usd','R$ '+nf(u.cotacaoVenda,4),(a?dl((u.cotacaoVenda/a.cotacaoVenda-1)*100,'%',true)+' · ':'')+CD.dmy(dia).slice(0,5))}catch(e){}})();
 CD.json('dados/curva.json').then(C=>{if(!C)return;const ix=(t,v)=>C.T.findIndex(x=>x[0]===t&&x[1]===v);
   const put=(k,i)=>{if(i<0)return;let n=C.R.length-1;while(n>0&&C.R[n][i]==null)n--;let p=n-1;while(p>0&&C.R[p][i]==null)p--;const v=C.R[n][i],a=C.R[p]&&C.R[p][i];kset(k,pc(v),(a!=null?dl(v-a)+' · ':'')+CD.dmy(C.datas[n]).slice(0,5))};
-  put('b35',ix('NTN-B','2035-05-15'));put('l27',ix('LTN','2027-01-01'));fonte('curva','Curva (Tesouro)',C.datas.at(-1),1,'curva.html')});
+  put('b35',ix('NTN-B','2035-05-15'));put('l27',ix('LTN','2027-01-01'));fonte('curva','Curva (Tesouro)',C.datas.at(-1),new Date().getUTCHours()<19?2:1,'curva.html')});
 
 /* ---- base de debêntures (área restrita) ---- */
 const [deb,cad,mor,fat,bus]=await Promise.all([CD.deb(),CD.json('dados/deb_cadastro.json'),CD.json('dados/morning.json'),CD.json('dados/fatos.json'),CD.indice()]);

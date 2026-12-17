@@ -113,9 +113,13 @@ CD.sinal=k=>k===1?'<span class="sg b" title="Spread acima da curva de pares (mai
 /* ---------- Banco Central: API ao vivo no navegador, com reserva em dados/bcb.json (coleta/bcb.py) ---------- */
 const bcbVivo=async u=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7000);try{const r=await fetch(u,{signal:ac.signal});if(!r.ok)throw 0;return await r.json()}finally{clearTimeout(t)}};
 CD.bcbRes=()=>CD.json('dados/bcb.json');
-/* lista do SGS no formato da API ([{data,valor}]); sem a API, a reserva */
-CD.sgs=async(n,k)=>{try{const L=await bcbVivo(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);if(!Array.isArray(L)||!L.length)throw 0;return L}
-  catch(e){const R=await CD.bcbRes();const hj=new Date().toISOString().slice(0,10),di=x=>x.data.split('/').reverse().join('-');const L=(R&&R.sgs&&R.sgs[n]||[]).filter(x=>di(x)<=hj).sort((a,b)=>di(a)<di(b)?-1:1);if(!L.length)throw e;CD.bcbReserva=R.gen;return L.slice(-k)}};
+/* lista do SGS no formato da API ([{data,valor}]): a API ao vivo, ou a reserva quando a API falha ou vem com data mais antiga que a reserva */
+CD.sgs=async(n,k)=>{const di=x=>x.data.split('/').reverse().join('-'),hj=new Date().toISOString().slice(0,10);
+  const res=async()=>{const R=await CD.bcbRes();const L=(R&&R.sgs&&R.sgs[n]||[]).filter(x=>di(x)<=hj).sort((a,b)=>di(a)<di(b)?-1:1);return L.length?{L:L.slice(-k),gen:R.gen}:null};
+  let V=null;try{const L=await bcbVivo(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${n}/dados/ultimos/${k}?formato=json`);if(Array.isArray(L)&&L.length)V=L.slice().sort((a,b)=>di(a)<di(b)?-1:1)}catch(e){}
+  const C=await res().catch(()=>null);
+  if(V&&(!C||di(V.at(-1))>=di(C.L.at(-1))))return V;
+  if(!C)throw new Error('Banco Central sem resposta');CD.bcbReserva=C.gen;return C.L};
 /* itens da PTAX (OData CotacaoMoedaPeriodo, campo value); sem a API, a reserva */
 CD.ptax=async u=>{try{const j=await bcbVivo(u);if(!j||!j.value||!j.value.length)throw 0;return j.value}
   catch(e){const R=await CD.bcbRes();if(!R||!R.ptax||!R.ptax.length)throw e;CD.bcbReserva=R.gen;return R.ptax}};

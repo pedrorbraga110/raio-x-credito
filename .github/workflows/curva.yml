@@ -1,8 +1,10 @@
 name: Curva de juros (Tesouro, Treasuries e SOFR) e reserva do Banco Central
 on:
   schedule:
-    - cron: '15 11 * * 1-5'   # dias úteis, 08h15 em Brasília
-    - cron: '30 21 * * 1-5'   # 18h30
+    # de hora em hora nos dias úteis, 08h07 a 21h07 em Brasília: o Tesouro publica o dia anterior
+    # só ao longo do dia seguinte e o GitHub atrasa ou pula horários agendados
+    - cron: '7 11-23 * * 1-5'
+    - cron: '7 0 * * 2-6'
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,6 +33,19 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
+          # descarta o que só mudou no horário de geração (evita commit de hora em hora sem dado novo)
+          python3 - <<'PY'
+          import json, subprocess
+          for f in ('dados/curva.json', 'dados/curva_eua.json', 'dados/bcb.json'):
+              try:
+                  old = json.loads(subprocess.run(['git', 'show', 'HEAD:' + f], capture_output=True, check=True).stdout)
+                  new = json.load(open(f))
+              except Exception:
+                  continue
+              old.pop('gen', None); new.pop('gen', None)
+              if old == new:
+                  subprocess.run(['git', 'checkout', '--', f] + ([f.replace('.json', '_diag.txt')] if f != 'dados/bcb.json' else []))
+          PY
           for f in dados/curva.json dados/curva_diag.txt dados/curva_eua.json dados/curva_eua_diag.txt dados/bcb.json; do [ -f "$f" ] && git add "$f" || true; done
           git commit -m "Curva de juros $(date -u +%F)" || exit 0
           git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
