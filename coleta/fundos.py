@@ -18,6 +18,7 @@ INICIO = datetime.date(2025, 1, 1)
 OUT = 'dados/fundos.json'
 DIAG = 'dados/fundos_diag.txt'
 CDA = 'dados/cda_resumo.json.gz'
+TESOURARIA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fundos_tesouraria.txt')
 UA = {'User-Agent': 'Mozilla/5.0 (raio-x-credito coleta)'}
 BASE = 'https://dados.cvm.gov.br/dados/FI/'
 
@@ -97,7 +98,10 @@ def aplica_cda(cad, diag):
     """Só masters (até 25% do PL em cotas de fundos) com pelo menos 10% do PL em crédito privado."""
     cda = json.load(gzip.open(CDA, 'rt'))['f']
     fora = collections.Counter()
+    tes = {re.sub(r'\D', '', l) for l in open(TESOURARIA, encoding='utf-8') if l.strip() and not l.lstrip().startswith('#')}
     for cn in list(cad):
+        if cn in tes:
+            fora['fundo de tesouraria (lista coleta/fundos_tesouraria.txt)'] += 1; del cad[cn]; continue
         c = cda.get(cn)
         if not c or c[1] <= 0:
             fora['sem carteira'] += 1; del cad[cn]; continue
