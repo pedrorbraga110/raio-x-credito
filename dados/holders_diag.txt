@@ -1,11 +1,11 @@
 202605: 25725 fundos com PL, 252753 posições em debêntures, identificado R$ 807.2 bi, sigiloso R$ 0.0 bi
-202606: 26273 fundos com PL, 260634 posições em debêntures, identificado R$ 815.0 bi, sigiloso R$ 1.0 bi
-202607: 25639 fundos com PL, 267474 posições em debêntures, identificado R$ 818.4 bi, sigiloso R$ 1.0 bi
-202608: 25647 fundos com PL, 274410 posições em debêntures, identificado R$ 832.7 bi, sigiloso R$ 1.2 bi
-202609: 25634 fundos com PL, 128004 posições em debêntures, identificado R$ 337.1 bi, sigiloso R$ 488.8 bi
-202610: 25537 fundos com PL, 134445 posições em debêntures, identificado R$ 329.0 bi, sigiloso R$ 484.1 bi
-202611: 25112 fundos com PL, 125158 posições em debêntures, identificado R$ 272.3 bi, sigiloso R$ 484.6 bi
+202606: 26277 fundos com PL, 260634 posições em debêntures, identificado R$ 815.0 bi, sigiloso R$ 1.0 bi
+202607: 25688 fundos com PL, 267474 posições em debêntures, identificado R$ 818.4 bi, sigiloso R$ 1.0 bi
+202608: 25651 fundos com PL, 274410 posições em debêntures, identificado R$ 832.7 bi, sigiloso R$ 1.2 bi
+202609: 25636 fundos com PL, 128005 posições em debêntures, identificado R$ 337.1 bi, sigiloso R$ 488.8 bi
+202610: 25538 fundos com PL, 134445 posições em debêntures, identificado R$ 329.0 bi, sigiloso R$ 484.1 bi
+202611: 25521 fundos com PL, 127378 posições em debêntures, identificado R$ 287.0 bi, sigiloso R$ 525.6 bi
 referência 202608, anterior 202607
 fundos 4292, gestores 294, papéis 2554 (sem cadastro SND: 195), posições 213680
 total em debêntures (identificado) R$ 832.74 bi; sigiloso R$ 1.24 bi
-tamanho 6760890
+tamanho 6760968
