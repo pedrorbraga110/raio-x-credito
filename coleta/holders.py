@@ -4,15 +4,17 @@ Lê os últimos meses de dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_AAAAMM.z
 referência (o mais recente com entrega praticamente completa) e o mês anterior, a posição de cada fundo em
 cada debênture (BLC_4 e arquivo fie; BLC_6 só tem o CNPJ do emissor). Posições sigilosas (CONFID) não dizem o
 papel: entram só no total sigiloso de cada fundo.
-Saída: dados/holders.json
+Saída: dados/holders.json e dados/holders_hist.json.gz (as mesmas posições mês a mês, 13 meses até a referência,
+com a parte da variação que veio de compra e venda; refeito quando a referência muda).
 """
-import csv, io, json, os, re, sys, time, zipfile, datetime, collections, urllib.request
+import csv, gzip, io, json, os, re, sys, time, zipfile, datetime, collections, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import fundos as fx  # nomes comerciais de gestores e fundos, cadastro
 
 csv.field_size_limit(sys.maxsize)
 BASE = 'https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/'
 OUT = 'dados/holders.json'
+HIST, HIST_V, HIST_N = 'dados/holders_hist.json.gz', 1, 13  # arquivo, versão do formato, nº de meses
 MIN = 0.1  # posições abaixo de R$ 100 mil nos dois meses entram somadas por papel
 dig = fx.dig
 
@@ -68,10 +70,82 @@ def le_mes(z):
     return pos, nome, pl, sig
 
 
+def fluxo(a, b):
+    """Parte da variação de b para a ([valor, qtd]) que veio de mudança na quantidade; o resto é preço, juros e amortização."""
+    if b[0] <= 0 or a[0] <= 0:
+        return a[0] - b[0]  # entrou ou saiu do papel
+    if a[1] <= 0 or b[1] <= 0 or a[1] == b[1]:
+        return 0.0
+    if not .5 <= (a[0] / a[1]) / (b[0] / b[1]) <= 2:
+        return 0.0  # desdobramento ou quantidade informada em outra unidade
+    return (a[1] - b[1]) * a[0] / a[1]
+
+
+def historico(dados, todos, ref, G, diag):
+    """Grava HIST. dados: meses já lidos; os mais antigos só são baixados quando é preciso refazer o arquivo."""
+    meses = [m for m in todos if m <= ref][-HIST_N:]
+    total = lambda m: sum(v[0] for v in dados[m][0].values())
+    if os.path.exists(HIST):
+        h = json.load(gzip.open(HIST, 'rt'))
+        if h.get('v') == HIST_V and h['M'] == meses and all(abs(total(m) / 1e3 / h['T'][m] - 1) < .005 for m in meses if m in dados):
+            diag.append(f'histórico: sem mudança ({meses[0]} a {meses[-1]})')
+            return
+    for m in meses:
+        if m not in dados:
+            dados[m] = le_mes(zipfile.ZipFile(io.BytesIO(fx.get(BASE + f'cda_fi_{m}.zip', timeout=900))))
+    n = len(meses)
+    serie = collections.defaultdict(lambda: [(0.0, 0.0)] * n)
+    for i, m in enumerate(meses):
+        for k, (v, q) in dados[m][0].items():
+            serie[k][i] = (v, q)
+    # fundo que não entregou a carteira de um mês, mas entregou a anterior e a seguinte: repete a anterior,
+    # senão a falta de entrega pareceria venda seguida de recompra
+    entregou = [set(dados[m][1]) | set(dados[m][2]) for m in meses]
+    falta = [{c for c in entregou[i - 1] & entregou[i + 1] if c not in entregou[i]} if 0 < i < n - 1 else set() for i in range(n)]
+    nome = {}
+    for m in meses:
+        nome.update(dados[m][1])
+    cods, cidx, fundos, fidx, gl, gidx, linhas, peq, rep = [], {}, [], {}, [], {}, [], {}, 0
+    for (cn, cod), s in sorted(serie.items(), key=lambda x: (x[0][1], x[0][0])):
+        for i in range(1, n - 1):
+            if cn in falta[i] and s[i][0] == 0 and s[i - 1][0] > 0:
+                s[i] = s[i - 1]; rep += 1
+        if max(v for v, _ in s) < 0.0005:
+            continue
+        val = [v for v, _ in s]
+        flx = [0.0] + [fluxo(s[i], s[i - 1]) for i in range(1, n)]
+        if cod not in cidx:
+            cidx[cod] = len(cods); cods.append(cod)
+        if max(val) < MIN:
+            q = peq.setdefault(cod, [[0.0] * n, [0.0] * n])
+            for i in range(n):
+                q[0][i] += val[i]; q[1][i] += flx[i]
+            continue
+        if cn not in fidx:
+            gn = G.get(cn) or 'Gestor não informado'
+            if gn not in gidx:
+                gidx[gn] = len(gl); gl.append(gn)
+            nm = fx.nome_fundo(nome.get(cn) or cn)
+            fidx[cn] = len(fundos)
+            fundos.append([nm, gidx[gn], cn, 'inc' if fx.R_INC.search(fx.sem_acento(nm)) else 'nor'])
+        linhas.append((cidx[cod], fidx[cn], val, flx))
+    linhas += [(cidx[c], -1, v, f) for c, (v, f) in peq.items()]
+    mil = lambda x: round(x * 1e3)
+    out = {'v': HIST_V, 'M': meses, 'T': {m: round(total(m) / 1e3, 3) for m in meses}, 'C': cods, 'G': gl, 'F': fundos,
+           'p': [l[0] for l in linhas], 'f': [l[1] for l in linhas],
+           'V': [[mil(l[2][i]) for l in linhas] for i in range(n)], 'X': [[mil(l[3][i]) for l in linhas] for i in range(n)]}
+    with open(HIST, 'wb') as fh:
+        fh.write(gzip.compress(json.dumps(out, ensure_ascii=False, separators=(',', ':')).encode(), 9, mtime=0))
+    diag.append(f'histórico {meses[0]} a {meses[-1]}: {len(linhas)} posições, {len(fundos)} fundos, {len(cods)} papéis, {rep} posições repetidas por falta de entrega, tamanho {os.path.getsize(HIST)}')
+    for i, m in enumerate(meses):
+        diag.append(f'  {m}: R$ {sum(l[2][i] for l in linhas)/1e3:.1f} bi, compras menos vendas R$ {sum(l[3][i] for l in linhas)/1e3:.1f} bi, {len(entregou[i])} fundos, {len(falta[i])} sem entrega')
+
+
 def main():
     diag = []
     idx = fx.get(BASE).decode('latin-1')
-    meses = sorted(set(re.findall(r'cda_fi_(\d{6})\.zip', idx)))[-7:]
+    todos = sorted(set(re.findall(r'cda_fi_(\d{6})\.zip', idx)))
+    meses = todos[-7:]
     dados = {}
     for m in meses:
         z = zipfile.ZipFile(io.BytesIO(fx.get(BASE + f'cda_fi_{m}.zip')))
@@ -129,6 +203,7 @@ def main():
            'recente': recente, 'sigilo': {m: [round(sum(v[0] for v in dados[m][0].values()) / 1e3, 2), round(sum(dados[m][3].values()) / 1e3, 2)] for m in meses}}
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':'))
     diag.append(f'tamanho {os.path.getsize(OUT)}')
+    historico(dados, todos, ref, G, diag)
     open('dados/holders_diag.txt', 'w').write('\n'.join(diag) + '\n')
     print('\n'.join(diag))
 
