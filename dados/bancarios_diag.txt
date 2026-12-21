@@ -1,6 +1,6 @@
 colunas cda_fi_BLC_5_202605.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
 amostra cda_fi_BLC_5_202605.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '00.322.699/0001-06', 'DENOM_SOCIAL': 'BRADESCO H FIF - CLASSE DE INVESTIMENTO RF REFERENCIADA DI CRED PRIV LP EXECUTIVO - RESP LIMITADA', 'DT_COMPTC': '2026-05-31', 'TP_APLIC': 'Depósitos a prazo e outros títulos de IF', 'TP_ATIVO': 'DPGE', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '', 'VL_VENDA_NEGOC': '', 'QT_AQUIS_NEGOC': '', 'VL_AQUIS_NEGOC': '', 'QT_POS_FINAL': '18.000000', 'VL_MERC_POS_FINAL': '24189025.68', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '2026-08-29', 'CNPJ_EMISSOR': '61.186.680/0001-74', 'EMISSOR': 'BMG', 'DT_VENC': '2026-09-11', 'TITULO_POSFX': 'S', 'CD_INDEXADOR_POSFX': 'DI1', 'DS_INDEXADOR_POSFX': 'DI de um dia', 'PR_INDEXADOR_POSFX': '100.000000', 'PR_CUPOM_POSFX': '0.439976', 'PR_TAXA_PREFX': '', 'RISCO_EMISSOR': 'N', 'AG_RISCO': '', 'DT_RISCO': '', 'GRAU_RISCO': ''}
-202605: 25719 fundos com PL, 53805 posições bancárias, identificado R$ 898.0 bi, sigiloso R$ 0.0 bi
+202605: 25725 fundos com PL, 53805 posições bancárias, identificado R$ 898.0 bi, sigiloso R$ 0.0 bi
 tipos em 202605 (R$ bi):
   ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 718.76
   ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 139.14
@@ -26,37 +26,39 @@ indexadores em 202605 (linhas):
   ('DOLAR COMERCIAL', 'pi>0', 'cp>0', '') 2
   ('OUTROS', 'pi>0', '', '') 1
   ('TAXA REFERENCIAL', 'pi>0', 'cp>0', '') 1
-202606: 26271 fundos com PL, 54135 posições bancárias, identificado R$ 920.8 bi, sigiloso R$ 0.0 bi
-202607: 25633 fundos com PL, 54099 posições bancárias, identificado R$ 924.1 bi, sigiloso R$ 0.0 bi
-202608: 25646 fundos com PL, 53867 posições bancárias, identificado R$ 941.1 bi, sigiloso R$ 0.1 bi
-202609: 25634 fundos com PL, 25255 posições bancárias, identificado R$ 472.5 bi, sigiloso R$ 481.9 bi
-202610: 25536 fundos com PL, 25183 posições bancárias, identificado R$ 478.1 bi, sigiloso R$ 480.4 bi
+202606: 26277 fundos com PL, 54136 posições bancárias, identificado R$ 920.8 bi, sigiloso R$ 0.0 bi
+202607: 25688 fundos com PL, 54099 posições bancárias, identificado R$ 924.1 bi, sigiloso R$ 0.0 bi
+202608: 25651 fundos com PL, 53867 posições bancárias, identificado R$ 941.1 bi, sigiloso R$ 0.1 bi
+202609: 25636 fundos com PL, 25255 posições bancárias, identificado R$ 472.5 bi, sigiloso R$ 481.9 bi
+202610: 25538 fundos com PL, 25183 posições bancárias, identificado R$ 478.1 bi, sigiloso R$ 480.4 bi
 colunas cda_fi_BLC_5_202611.csv: ['TP_FUNDO_CLASSE', 'CNPJ_FUNDO_CLASSE', 'DENOM_SOCIAL', 'DT_COMPTC', 'TP_APLIC', 'TP_ATIVO', 'EMISSOR_LIGADO', 'TP_NEGOC', 'QT_VENDA_NEGOC', 'VL_VENDA_NEGOC', 'QT_AQUIS_NEGOC', 'VL_AQUIS_NEGOC', 'QT_POS_FINAL', 'VL_MERC_POS_FINAL', 'VL_CUSTO_POS_FINAL', 'DT_CONFID_APLIC', 'CNPJ_EMISSOR', 'EMISSOR', 'DT_VENC', 'TITULO_POSFX', 'CD_INDEXADOR_POSFX', 'DS_INDEXADOR_POSFX', 'PR_INDEXADOR_POSFX', 'PR_CUPOM_POSFX', 'PR_TAXA_PREFX', 'RISCO_EMISSOR', 'AG_RISCO', 'DT_RISCO', 'GRAU_RISCO']
 amostra cda_fi_BLC_5_202611.csv: {'TP_FUNDO_CLASSE': 'CLASSES - FIF', 'CNPJ_FUNDO_CLASSE': '00.598.452/0001-17', 'DENOM_SOCIAL': 'MERCANTIL PLENO RENDA FIXA REFERENCIADO DI LONGO PRAZO  FIF - RESPONSABILIDADE LIMITADA', 'DT_COMPTC': '2026-11-30', 'TP_APLIC': 'Depósitos a prazo e outros títulos de IF', 'TP_ATIVO': 'CDB/ RDB', 'EMISSOR_LIGADO': 'N', 'TP_NEGOC': 'Para negociação', 'QT_VENDA_NEGOC': '0.000000', 'VL_VENDA_NEGOC': '0.00', 'QT_AQUIS_NEGOC': '0.000000', 'VL_AQUIS_NEGOC': '0.00', 'QT_POS_FINAL': '500.000000', 'VL_MERC_POS_FINAL': '517461.66', 'VL_CUSTO_POS_FINAL': '', 'DT_CONFID_APLIC': '', 'CNPJ_EMISSOR': '13.220.493/0001-17', 'EMISSOR': 'BR PARTNERS BAN', 'DT_VENC': '2027-02-22', 'TITULO_POSFX': 'S', 'CD_INDEXADOR_POSFX': 'DI1', 'DS_INDEXADOR_POSFX': 'DI de um dia', 'PR_INDEXADOR_POSFX': '102.000000', 'PR_CUPOM_POSFX': '0.000000', 'PR_TAXA_PREFX': '', 'RISCO_EMISSOR': 'N', 'AG_RISCO': '', 'DT_RISCO': '', 'GRAU_RISCO': ''}
-202611: 18935 fundos com PL, 20935 posições bancárias, identificado R$ 426.4 bi, sigiloso R$ 368.7 bi
+202611: 25521 fundos com PL, 25453 posições bancárias, identificado R$ 473.8 bi, sigiloso R$ 478.8 bi
 tipos em 202611 (R$ bi):
-  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 318.18
-  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 90.73
-  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 14.28
-  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 3.15
+  ('Depósitos a prazo e outros títulos de IF', 'Letra Financeira', 'LF') 347.58
+  ('Depósitos a prazo e outros títulos de IF', 'CDB/ RDB', 'CDB/RDB') 106.35
+  ('Depósitos a prazo e outros títulos de IF', 'Outros', 'Outros') 15.53
+  ('Depósitos a prazo e outros títulos de IF', 'DPGE', 'DPGE') 4.34
   ('Títulos ligados ao agronegócio', 'LCA', 'LCI/LCA') 0.02
   ('Depósitos a prazo e outros títulos de IF', 'Letra de Câmbio/ Letra Hipotecária/ Letra Imobiliária', 'Outros') 0.02
 indexadores em 202611 (linhas):
-  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 24249
-  ('DI DE UM DIA', 'pi>0', '', '') 1710
-  ('', '', '', 'pre>0') 1635
-  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 825
-  ('OUTROS', 'pi>0', 'cp>0', '') 322
-  ('DI DE UM DIA', '', '', '') 162
-  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 132
-  ('TAXA SELIC', 'pi>0', 'cp>0', '') 114
-  ('TAXA SELIC', 'pi>0', '', '') 85
+  ('DI DE UM DIA', 'pi>0', 'cp>0', '') 28893
+  ('', '', '', 'pre>0') 1975
+  ('DI DE UM DIA', 'pi>0', '', '') 1913
+  ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', 'cp>0', '') 976
+  ('OUTROS', 'pi>0', 'cp>0', '') 352
+  ('DI DE UM DIA', '', '', '') 174
+  ('TAXA SELIC', 'pi>0', 'cp>0', '') 151
+  ('TAXA DE JURO PREFIXADA', 'pi>0', 'cp>0', '') 134
+  ('TAXA SELIC', 'pi>0', '', '') 94
+  ('', '', '', '') 18
   ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', '', '', '') 11
   ('TAXA DE JURO PREFIXADA', 'pi>0', '', '') 8
   ('TAXA SELIC', '', '', '') 5
-  ('', '', '', '') 4
+  ('DOLAR COMERCIAL', 'pi>0', 'cp>0', '') 3
   ('TAXA DE JURO PREFIXADA', '', '', '') 2
   ('INDICE DE PRECOS AO CONSUMIDOR AMPLO (IPCA/IBGE)', 'pi>0', '', '') 2
+  ('OUTROS', 'pi>0', '', '') 1
 referência 202608, anterior 202607
 bancos 214, fundos 3147, gestores 258, posições 56050; total R$ 941.15 bi
 maiores bancos (R$ bi):
@@ -120,4 +122,4 @@ maiores bancos (R$ bi):
   BDMG | 38486817 0.51
   Randon | 11476673,89086144 0.51
   Pine | 62144175 0.43
-tamanho 2745694
+tamanho 2746482
