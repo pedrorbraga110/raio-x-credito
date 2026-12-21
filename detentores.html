@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>/* formato: celular ou computador, lembra a escolha; sem escolha segue o aparelho */(function(){var p=null;try{p=localStorage.getItem('raiox-formato')}catch(e){}var n=Math.min(screen.width,screen.height)<600,f=(p==='cel'||p==='desk')?p:(n?'cel':'desk'),d=document.documentElement;d.dataset.formato=f;if(n)d.dataset.estreito='1';if(n&&f==='desk')document.querySelector('meta[name=viewport]').setAttribute('content','width=1280')})()</script>
 <title>CreditDash · Detentores de debêntures</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23F9C113%27/%3E%3Crect x=%277%27 y=%2717%27 width=%274%27 height=%278%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2714%27 y=%2712%27 width=%274%27 height=%2713%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3Crect x=%2721%27 y=%277%27 width=%274%27 height=%2718%27 rx=%271%27 fill=%27%231F2F44%27/%3E%3C/svg%3E">
-<meta name="claude:search" content="Visão de detentores de debêntures do CreditDash: quanto cada fundo e cada gestor carrega de cada debênture e de cada emissor, com variação no mês e participação no estoque, a partir da carteira mensal (CDA) entregue à CVM. Tabelas por emissor, por papel e por gestor com ficha de detalhe. Paleta marinho e ouro.">
+<meta name="claude:search" content="Visão de detentores de debêntures do CreditDash: quanto cada fundo e cada gestor carrega de cada debênture e de cada emissor, com variação em 1, 3, 6 e 12 meses, evolução mês a mês e participação no estoque, a partir da carteira mensal (CDA) entregue à CVM. Tabelas por emissor, por papel e por gestor com ficha de detalhe. Paleta marinho e ouro.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,14 @@ tbody tr{cursor:pointer}
 .pos{color:var(--grn)}.neg{color:var(--red)}
 .seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.seg>span{font-size:13px;color:var(--mut);margin-right:2px}
 .ctl{gap:12px 20px}
+.evo{position:relative;margin:6px 0 2px}.evo svg{display:block;width:100%;height:auto;overflow:visible}.evo text{font:12px Inter,system-ui,sans-serif;fill:var(--mut);font-variant-numeric:tabular-nums}.evo text.fim{font-weight:600;fill:var(--ink)}
+.evo h4{margin:10px 0 2px;font:500 13px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.5;box-shadow:0 4px 18px rgba(0,0,0,.18);white-space:nowrap;z-index:3}
+.spark{display:inline-block;width:96px;height:24px;vertical-align:middle;overflow:visible}
+.mx th:first-child,.mx td:first-child{position:sticky;left:0;z-index:1;background:var(--bg);width:280px;min-width:280px;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mx th:first-child{background:light-dark(#1F2F44,#1a2738);z-index:2}
+.mx th,.mx tbody tr{cursor:default}.mx tr.tot td{font-weight:600;border-top:2px solid var(--line)}
+.ctl2{display:flex;flex-wrap:wrap;gap:8px 20px;margin:8px 0}.ctl2 .chip{min-height:34px;padding:4px 12px;font-size:13px}
+@media(max-width:600px){.mx th:first-child,.mx td:first-child{width:130px;min-width:130px;max-width:130px}.ctl2 .chip{min-height:40px}}
 @media(max-width:600px){.bar{grid-template-columns:minmax(0,9em) minmax(30px,1fr) 9.5em;font-size:13px;gap:8px}}
 </style>
 <style>/* CreditDash: barra de marca comum a todas as visões */
@@ -109,6 +117,7 @@ button.tema.fmt+button.tema{margin-left:8px}
   <div class="ctl">
     <div class="seg" id="fix"><span>Indexador</span></div>
     <div class="seg" id="ftp"><span>Fundos</span></div>
+    <div class="seg" id="fper"><span>Variação em</span></div>
   </div>
   <div class="kpis" id="kpis"></div>
   <p class="mut sm" id="kref"></p>
@@ -132,59 +141,117 @@ if(window.CD)CD.asofData(String(H.ref),'Carteira CDA de');
 const CAD=K.d;
 const cnpjF=s=>s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
 // papel -> info
-const PAP=H.C.map(c=>{const k=CAD[c];if(k)return{c,em:k[0]||'Sem nome',ecn:k[1],set:k[2],ix:k[3]||'Outro',rem:k[4],venc:k[5],est:k[9]!=null?k[9]:k[6],lei:k[7]};
+const papeis=()=>H.C.map(c=>{const k=CAD[c];if(k)return{c,em:k[0]||'Sem nome',ecn:k[1],set:k[2],ix:k[3]||'Outro',rem:k[4],venc:k[5],est:k[9]!=null?k[9]:k[6],lei:k[7]};
   if(c.startsWith('CNPJ:')){const cn=c.slice(5);return{c:'Sem código',em:'CNPJ '+cnpjF(cn),ecn:cn,ix:'Sem cadastro',est:0}}
   return{c,em:'Sem cadastro ('+c.replace(/\d+$/,'').slice(0,4)+')',ix:'Sem cadastro',est:0}});
+let PAP=papeis();
 const IXS=['IPCA+','DI+','% DI','Pré','Sem cadastro','Outro'];const ixOf=p=>IXS.includes(p.ix)?p.ix:'Outro';
-const st={vis:'em',ix:new Set(IXS),tp:new Set(['inc','nor']),q:'',n:50,sort:['v',-1],sel:null};
-try{const o=JSON.parse(localStorage.getItem('holders-v1')||'null');if(o&&['em','pa','ge'].includes(o.vis))st.vis=o.vis}catch(e){}
+const st={vis:'em',ix:new Set(IXS),tp:new Set(['inc','nor']),q:'',n:50,sort:['v',-1],sel:null,per:1,mv:'ge',mm:'x'};
+try{const o=JSON.parse(localStorage.getItem('holders-v1')||'null');if(o&&['em','pa','ge'].includes(o.vis))st.vis=o.vis;if(o&&[1,3,6,12].includes(o.per))st.per=o.per}catch(e){}
 const chip=(el,txt,on,fn)=>{const b=document.createElement('button');b.className='chip';b.textContent=txt;b.setAttribute('aria-pressed',on);b.onclick=()=>fn(b);el.append(b);return b};
+const guarda=()=>{try{localStorage.setItem('holders-v1',JSON.stringify({vis:st.vis,per:st.per}))}catch(e){}};
 const VIS=[['em','Emissor'],['pa','Papel'],['ge','Gestor']];
-const vb=VIS.map(([v,t])=>chip($('#fvis'),t,st.vis===v,()=>{st.vis=v;st.sel=null;st.n=50;st.sort=['v',-1];vb.forEach((b,i)=>b.setAttribute('aria-pressed',VIS[i][0]===v));try{localStorage.setItem('holders-v1',JSON.stringify({vis:v}))}catch(e){}tudo()}));
+const vb=VIS.map(([v,t])=>chip($('#fvis'),t,st.vis===v,()=>{st.vis=v;st.sel=null;st.n=50;st.sort=['v',-1];vb.forEach((b,i)=>b.setAttribute('aria-pressed',VIS[i][0]===v));guarda();tudo()}));
 for(const ix of IXS)chip($('#fix'),ix,true,b=>{if(st.ix.has(ix)){if(st.ix.size===1)return;st.ix.delete(ix)}else st.ix.add(ix);b.setAttribute('aria-pressed',st.ix.has(ix));tudo()});
 for(const [t,n] of [['inc','Incentivados (Lei 12.431)'],['nor','Normais']])chip($('#ftp'),n,true,b=>{if(st.tp.has(t)){if(st.tp.size===1)return;st.tp.delete(t)}else st.tp.add(t);b.setAttribute('aria-pressed',st.tp.has(t));tudo()});
+// histórico mensal (dados/holders_hist.json.gz): quando chega, as posições passam a vir dele, com a variação do período escolhido
+// X = série mensal {M: meses, V: [mês][linha] posição, X: [mês][linha] compras menos vendas}, em R$ mil
+let HX=null;
+const PER=[[1,'1 mês'],[3,'3 meses'],[6,'6 meses'],[12,'12 meses']],perTxt=()=>st.per===1?'no mês':`em ${st.per} meses`;
+const pb=PER.map(([n,t])=>chip($('#fper'),t,st.per===n,()=>{st.per=n;pb.forEach((b,i)=>b.setAttribute('aria-pressed',PER[i][0]===n));guarda();periodo();const s=st.sel;tudo();if(s!=null)reabre(s)}));
+$('#fper').hidden=true;
+function periodo(){if(!HX)return;const n=HX.M.length-1,i0=Math.max(0,n-st.per),V=HX.V[n],A=HX.V[i0],P=[];
+  for(let j=0;j<HX.p.length;j++){let x=0,viu=V[j]||A[j];for(let i=i0+1;i<=n;i++){x+=HX.X[i][j];viu=viu||HX.V[i][j]}if(viu||x)P.push([HX.p[j],HX.f[j],V[j]/1e3,A[j]/1e3,0,x/1e3,j])}
+  H.P=P;H.ant=HX.M[i0]}
+const soma=(P,A)=>A.map(L=>{let s=0;for(const p of P)s+=L[p[6]];return s/1e3});
+async function historico(){
+  try{let D=window.__HOLDX__;if(!D){const r=await fetch('dados/holders_hist.json.gz',{cache:'no-cache'});if(!r.ok)throw 0;const u=new Uint8Array(await r.arrayBuffer());
+      D=u[0]===0x1f&&u[1]===0x8b?await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).json():JSON.parse(new TextDecoder().decode(u))}
+    // remonta as posições de cada mês (formato descrito em coleta/holders.py)
+    D.V=[D.V0];D.X.unshift(D.V0.map(()=>0));for(let i=1;i<D.M.length;i++){const a=D.V[i-1],k=D.k[i-1],x=D.X[i],q=D.R[i-1];D.V.push(a.map((v,j)=>Math.floor((v*k[D.p[j]]+500000)/1e6)+x[j]+q[j]))}
+    if(String(D.M[D.M.length-1])!==String(H.ref))throw 0;
+    const pl=new Map(H.F.map(f=>[f[2],f[3]]));
+    H.C=D.C;H.G=D.G;H.F=D.F.map(f=>[f[0],f[1],f[2],pl.get(f[2])||0,f[3]]);PAP=papeis();HX=D;
+    pb.forEach((b,i)=>b.hidden=PER[i][0]>D.M.length-1);$('#fper').hidden=false;periodo();notas();const s=st.sel;tudo();if(s!=null)reabre(s,true)}
+  catch(e){st.per=1}}
 const fundo=i=>i<0?{n:'Posições menores que R$ 100 mil (somadas)',g:'Diversos',tp:null}:{n:H.F[i][0],g:H.G[H.F[i][1]],tp:H.F[i][4],cn:H.F[i][2],pl:H.F[i][3]};
 // posições filtradas
 function posicoes(){return H.P.filter(p=>st.ix.has(ixOf(PAP[p[0]]))&&(p[1]<0||st.tp.has(H.F[p[1]][4])))}
-function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,f:new Set(),pp:new Set(),P:[]});g.v+=p[2];g.a+=p[3];if(p[1]>=0)g.f.add(p[1]);g.pp.add(p[0]);g.P.push(p)}return[...m.values()]}
+function agrupa(P,key){const m=new Map();for(const p of P){const k=key(p);let g=m.get(k);if(!g)m.set(k,g={k,v:0,a:0,x:0,f:new Set(),pp:new Set(),P:[]});g.v+=p[2];g.a+=p[3];g.x+=p[5]||0;if(p[2]>0){if(p[1]>=0)g.f.add(p[1]);g.pp.add(p[0])}g.P.push(p)}return[...m.values()]}
 const kEm=p=>PAP[p[0]].em,kPa=p=>p[0],kGe=p=>p[1]<0?'Diversos':H.G[H.F[p[1]][1]];
 let PF;
 function kpis(){const v=PF.reduce((s,p)=>s+p[2],0),a=PF.reduce((s,p)=>s+p[3],0);
-  const ne=new Set(PF.map(kEm)).size,np=new Set(PF.map(p=>p[0])).size,ng=new Set(PF.filter(p=>p[1]>=0).map(kGe)).size;
-  $('#kpis').innerHTML=[[f2(v/1000)+' bi',`Em fundos em ${mesBR(H.ref)}`,''],[sg(v-a)+' mi',`Variação sobre ${mesBR(H.ant)}`,cl(v-a)],[ni.format(ne),'Emissores',''],[ni.format(np),'Papéis',''],[ni.format(ng),'Gestores','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
+  const at=PF.filter(p=>p[2]>0),x=PF.reduce((s,p)=>s+(p[5]||0),0);
+  const ne=new Set(at.map(kEm)).size,np=new Set(at.map(p=>p[0])).size,ng=new Set(at.filter(p=>p[1]>=0).map(kGe)).size;
+  $('#kpis').innerHTML=[[f2(v/1000)+' bi',`Em fundos em ${mesBR(H.ref)}`,''],[sg(v-a)+' mi',`Variação sobre ${mesBR(H.ant)}`,cl(v-a)],...(HX?[[sg(x)+' mi','Compras menos vendas',cl(x)]]:[]),[ni.format(ne),'Emissores',''],[ni.format(np),'Papéis',''],[ni.format(ng),'Gestores','']].map(([x,t,c])=>`<div><b class="${c}">${x}</b><span>${t}</span></div>`).join('');
   const sr=H.sigilo&&H.sigilo[H.recente];
   $('#kref').innerHTML=`Valores em R$. Carteira de ${mesBR(H.ref)}, a mais recente sem posições sob sigilo.`+(sr&&H.recente!==H.ref?` A de ${mesBR(H.recente)} ainda tem R$ ${f2(sr[1]*1000)} mi em sigilo, contra R$ ${f2(sr[0]*1000)} mi abertos.`:'')}
 function filtraQ(rows,txt){const q=st.q;if(!q)return rows;return rows.filter(r=>txt(r).toLowerCase().includes(q))}
-function tabela(cols,rows){const t=$('#tb'),[k,dir]=st.sort;
+function tabela(cols,rows){ROWS=rows;if(!cols.some(c=>c.k===st.sort[0]))st.sort=['v',-1];const t=$('#tb'),[k,dir]=st.sort;
   rows.sort((a,b)=>{const va=a[k],vb=b[k];return typeof va==='string'?dir*va.localeCompare(vb,'pt-BR'):dir*((va??-1e18)-(vb??-1e18))});
   t.tHead.rows[0].innerHTML=cols.map(c=>`<th class="${c.l?'l':''}" data-k="${c.k}" ${c.k===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}>${c.h}</th>`).join('');
   t.tBodies[0].innerHTML=rows.slice(0,st.n).map((r,i)=>`<tr data-i="${i}" tabindex="0" class="${st.sel!=null&&String(r.k)===String(st.sel)?'sel':''}">`+cols.map(c=>`<td class="${c.l?'l':''} ${c.c?c.c(r):''}" data-l="${esc(c.h)}">${c.f?c.f(r):esc(r[c.k])}</td>`).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}" class="l mut">Nada com esses filtros.</td></tr>`;
-  t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
+  t.tHead.querySelectorAll('th').forEach(th=>th.onclick=()=>{const kk=th.dataset.k;if(kk==='ev')return;st.sort=[kk,st.sort[0]===kk?-st.sort[1]:(cols.find(c=>c.k===kk).l?1:-1)];tabelaVis()});
   t.tBodies[0].querySelectorAll('tr[data-i]').forEach(tr=>{const r=rows[+tr.dataset.i];const go=()=>{st.sel=r.k;ficha(r);t.querySelectorAll('tr.sel').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel')};tr.onclick=go;tr.onkeydown=e=>{if(e.key==='Enter')go()}});
   $('#more').hidden=rows.length<=st.n;$('#more').onclick=()=>{st.n+=50;tabelaVis()}}
 const pctPL=(v,pl)=>pl>0&&v/pl<=2?nf.format(v/pl*100)+'%':'–';
 const pctE=(v,e)=>e>0&&v/e<=1.5?nf.format(v/e*100)+'%':'–';
-const Vcol={k:'v',h:`Em fundos (R$ mi)`,f:r=>f2(r.v)},Dcol={k:'d',h:'Variação no mês (R$ mi)',f:r=>sg(r.d),c:r=>cl(r.d)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)};
+const Vcol={k:'v',h:`Em fundos (R$ mi)`,f:r=>f2(r.v)},NFcol={k:'nf',h:'Fundos',f:r=>ni.format(r.nf)};
+const Dcols=()=>[{k:'d',h:`Variação ${perTxt()} (R$ mi)`,f:r=>sg(r.d),c:r=>cl(r.d)},...(HX?[{k:'x',h:'Compras menos vendas (R$ mi)',f:r=>sg(r.x),c:r=>cl(r.x)},{k:'ev',h:`Desde ${mesBR(HX.M[0])}`,f:r=>spark(soma(r.P,HX.V))}]:[])];
+function spark(v){const mx=Math.max(...v),mn=Math.min(...v),d=mx-mn||1,x=i=>2+i*92/(v.length-1),y=a=>mx===mn?12:21-(a-mn)/d*18,u=v.length-1;
+  return`<svg class="spark" viewBox="0 0 96 24" role="img" aria-label="De ${f2(v[0])} para ${f2(v[u])} R$ mi"><polyline points="${v.map((a,i)=>x(i).toFixed(1)+','+y(a).toFixed(1)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(u)}" cy="${y(v[u]).toFixed(1)}" r="2.5" fill="var(--gold)" stroke="var(--acc)"/></svg>`}
+let ROWS=[];
 function tabelaVis(){
-  if(st.vis==='em'){const rows=filtraQ(agrupa(PF,kEm),r=>r.k+' '+[...r.pp].map(i=>PAP[i].c).join(' ')).map(r=>{const est=[...r.pp].reduce((s,i)=>s+(PAP[i].est||0),0);return{...r,np:r.pp.size,nf:r.f.size,d:r.v-r.a,est,pe:est>0&&r.v/est<=1.5?r.v/est*100:null}});
-    tabela([{k:'k',h:'Emissor',l:1},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,{k:'est',h:'Estoque a mercado (R$ mi)',f:r=>r.est?f2(r.est):'–'},{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
+  if(st.vis==='em'){const rows=filtraQ(agrupa(PF,kEm),r=>r.k+' '+[...new Set(r.P.map(p=>p[0]))].map(i=>PAP[i].c).join(' ')).map(r=>{const est=[...r.pp].reduce((s,i)=>s+(PAP[i].est||0),0);return{...r,np:r.pp.size,nf:r.f.size,d:r.v-r.a,est,pe:est>0&&r.v/est<=1.5?r.v/est*100:null}});
+    tabela([{k:'k',h:'Emissor',l:1},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,...Dcols(),{k:'est',h:'Estoque a mercado (R$ mi)',f:r=>r.est?f2(r.est):'–'},{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
   else if(st.vis==='pa'){const rows=filtraQ(agrupa(PF,kPa),r=>PAP[r.k].c+' '+PAP[r.k].em).map(r=>{const p=PAP[r.k];return{...r,c:p.c,em:p.em,ix:p.ix,rem:p.rem||'',venc:p.venc||'',vs:(p.venc||'').split('/').reverse().join(''),nf:r.f.size,d:r.v-r.a,est:p.est||0,pe:p.est>0&&r.v/p.est<=1.5?r.v/p.est*100:null}});
-    tabela([{k:'c',h:'Papel',l:1,f:r=>`<span class="cod">${esc(r.c)}</span>${PAP[r.k].lei?' <span class="pill g">12.431</span>':''}<br><span class="mut sm">${esc(r.em)}</span>`},{k:'rem',h:'Remuneração',l:1},{k:'vs',h:'Vencimento',f:r=>esc(r.venc)},Vcol,Dcol,{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
-  else{const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...r.f].map(i=>H.F[i][0]).join(' ')).map(r=>({...r,nf:r.f.size,np:r.pp.size,ne:new Set(r.P.map(kEm)).size,d:r.v-r.a}));
-    tabela([{k:'k',h:'Gestor',l:1},{k:'ne',h:'Emissores',f:r=>ni.format(r.ne)},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,Dcol,NFcol],rows)}}
+    tabela([{k:'c',h:'Papel',l:1,f:r=>`<span class="cod">${esc(r.c)}</span>${PAP[r.k].lei?' <span class="pill g">12.431</span>':''}<br><span class="mut sm">${esc(r.em)}</span>`},{k:'rem',h:'Remuneração',l:1},{k:'vs',h:'Vencimento',f:r=>esc(r.venc)},Vcol,...Dcols(),{k:'pe',h:'% do estoque',f:r=>r.pe==null?'–':nf.format(r.pe)+'%'},NFcol],rows)}
+  else{const rows=filtraQ(agrupa(PF,kGe),r=>r.k+' '+[...new Set(r.P.map(p=>p[1]))].map(i=>i<0?'':H.F[i][0]).join(' ')).map(r=>({...r,nf:r.f.size,np:r.pp.size,ne:new Set(r.P.map(kEm)).size,d:r.v-r.a}));
+    tabela([{k:'k',h:'Gestor',l:1},{k:'ne',h:'Emissores',f:r=>ni.format(r.ne)},{k:'np',h:'Papéis',f:r=>ni.format(r.np)},Vcol,...Dcols(),NFcol],rows)}}
 function barras(items,tot){const mx=Math.max(...items.map(x=>x.v),1e-9);return`<div class="bars">${items.map(x=>`<div class="bar"><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="t"><i style="width:${Math.max(.5,x.v/mx*100)}%"></i></span><span class="v">${f2(x.v)}${tot?` · ${nf.format(x.v/tot*100)}%`:''}</span></div>`).join('')}</div>`}
+// evolução mês a mês dentro da ficha: gráfico da posição, colunas de compras menos vendas e tabela por gestor, papel, emissor ou fundo
+function evolucao(P){if(!HX)return'';
+  return`<h3 class="fh">Evolução mês a mês</h3><div class="evo" id="evo"></div>
+  <div class="ctl2"><div class="seg" id="mv"><span>Abrir por</span></div><div class="seg" id="mm"><span>Mostrar</span></div></div><div class="scroll"><table class="mx" id="mx"></table></div><p class="mut sm" id="mxn"></p>`}
+function desenhaEvo(P){const el=$('#evo');if(!el)return;const W=Math.max(300,el.clientWidth),cel=W<560,M=HX.M,n=M.length,V=soma(P,HX.V),X=soma(P,HX.X),L=4,R=cel?56:72,h1=cel?130:150,h2=80,pw=(W-L-R)/(n-1||1);
+  const x=i=>L+8+i*(W-L-R-16)/(n-1||1),mxv=Math.max(...V,1e-9)*1.08,y=v=>h1-v/mxv*(h1-12),my=Math.max(...X.slice(1).map(Math.abs),1e-9),z=h2/2,yx=v=>z-v/my*(z-6),bw=Math.min(24,pw*.6);
+  const eixo=M.map((m,i)=>((n-1-i)%(cel?3:1)===0)?`<text x="${x(i)}" y="${h2+16}" text-anchor="${i===0?'start':'middle'}" ${i===0?`dx="-6"`:''}>${mesBR(m)}</text>`:'').join('');
+  el.innerHTML=`<h4>Posição em fundos no fim do mês (R$ mi)</h4><svg viewBox="0 0 ${W} ${h1+4}" role="img" aria-label="Posição de ${f2(V[0])} em ${mesBR(M[0])} para ${f2(V[n-1])} em ${mesBR(M[n-1])}, em R$ milhões">
+    <line x1="${L}" x2="${W-R}" y1="${h1}" y2="${h1}" stroke="var(--line)"/><path d="M${x(0)},${h1} ${V.map((v,i)=>`L${x(i)},${y(v)}`).join(' ')} L${x(n-1)},${h1}Z" fill="var(--acc)" opacity=".1"/><polyline points="${V.map((v,i)=>x(i)+','+y(v)).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(n-1)}" cy="${y(V[n-1])}" r="4.5" fill="var(--gold)" stroke="var(--acc)" stroke-width="2"/><text class="fim" x="${x(n-1)+10}" y="${y(V[n-1])+4}">${f2(V[n-1])}</text></svg>
+  <h4>Compras menos vendas no mês (R$ mi)</h4><svg viewBox="0 0 ${W} ${h2+20}" role="img" aria-label="Compras menos vendas por mês; a tabela abaixo traz os valores">
+    ${X.map((v,i)=>i===0||Math.abs(v)<.5?'':`<rect x="${x(i)-bw/2}" width="${bw}" y="${Math.min(z,yx(v))}" height="${Math.max(1,Math.abs(yx(v)-z))}" rx="2" fill="var(--${v>0?'grn':'red'})"/>`).join('')}<line x1="${L}" x2="${W-R}" y1="${z}" y2="${z}" stroke="var(--mut)" stroke-opacity=".5"/><text class="fim" x="${x(n-1)+bw/2+4}" y="${yx(X[n-1])<z?z-6:z+14}">${sg(X[n-1])}</text>${eixo}</svg>
+  <div class="tip" hidden></div>`;
+  const tip=el.querySelector('.tip'),[s1]=el.querySelectorAll('svg');const gl=document.createElementNS('http://www.w3.org/2000/svg','line');gl.setAttribute('stroke','var(--mut)');gl.setAttribute('stroke-dasharray','3 3');gl.setAttribute('y1',0);gl.setAttribute('y2',h1);gl.style.display='none';s1.append(gl);
+  el.onpointermove=e=>{const b=el.getBoundingClientRect(),px=e.clientX-b.left,i=Math.max(0,Math.min(n-1,Math.round((px-L-8)/((W-L-R-16)/(n-1||1)))));gl.setAttribute('x1',x(i));gl.setAttribute('x2',x(i));gl.style.display='';
+    const d=i?V[i]-V[i-1]:null;tip.innerHTML=`<b>${mesBR(M[i])}</b><br>Posição: ${f2(V[i])}`+(i?`<br>Variação: ${sg(d)}<br>Compras menos vendas: ${sg(X[i])}<br>Preço, juros e amortização: ${sg(d-X[i])}`:'');tip.hidden=false;const w=tip.offsetWidth;tip.style.left=(x(i)+14+w>W?Math.max(0,x(i)-w-14):x(i)+14)+'px';tip.style.top='20px'};
+  el.onpointerleave=()=>{tip.hidden=true;gl.style.display='none'}}
+const MV={ge:['Gestor',kGe,k=>k],em:['Emissor',kEm,k=>k],pa:['Papel',kPa,k=>PAP[k].c==='Sem código'?PAP[k].em:PAP[k].c],fu:['Fundo',p=>p[1],k=>curto(fundo(k).n)]};
+const MM={v:'Posição',d:'Variação',x:'Compras menos vendas'};
+function matriz(P){const t=$('#mx');if(!t)return;const ops=st.vis==='em'?['ge','pa','fu']:st.vis==='pa'?['ge','fu']:['em','pa','fu'];if(!ops.includes(st.mv))st.mv=ops[0];
+  for(const [id,lst,key,nome] of [['#mv',ops,'mv',k=>MV[k][0]],['#mm',Object.keys(MM),'mm',k=>MM[k]]]){const el=$(id);el.querySelectorAll('.chip').forEach(b=>b.remove());lst.forEach(k=>chip(el,nome(k),st[key]===k,()=>{st[key]=k;matriz(P)}))}
+  const n=HX.M.length,[tit,key,nome]=MV[st.mv],i0=st.mm==='v'?0:1,cols=HX.M.slice(i0);
+  const linha=Q=>{const V=soma(Q,HX.V),X=soma(Q,HX.X);const c=st.mm==='v'?V:st.mm==='x'?X.slice(1):V.slice(1).map((v,i)=>v-V[i]);return{c,t:st.mm==='v'?V[n-1]-V[0]:c.reduce((a,b)=>a+b,0),o:st.mm==='v'?V[n-1]:Math.max(...c.map(Math.abs))}};
+  const R=agrupa(P,key).map(g=>({n:nome(g.k),...linha(g.P)})).sort((a,b)=>st.mm==='v'?b.o-a.o:Math.abs(b.t)-Math.abs(a.t)||b.o-a.o),top=R.slice(0,20),T=linha(P),fm=st.mm==='v'?f2:sg,cc=v=>st.mm==='v'?'':cl(Math.round(v));
+  const tr=(r,c='')=>`<tr class="${c}"><td class="l" title="${esc(r.n)}">${esc(r.n)}</td>${r.c.map(v=>`<td class="${cc(v)}">${fm(v)}</td>`).join('')}<td class="${cl(Math.round(r.t))}"><b>${sg(r.t)}</b></td></tr>`;
+  t.innerHTML=`<thead><tr><th class="l">${tit}</th>${cols.map(m=>`<th>${mesBR(m)}</th>`).join('')}<th>${st.mm==='v'?'Variação':'Soma'} ${n-1} meses</th></tr></thead><tbody>${top.map(r=>tr(r)).join('')}${tr({n:'Total',...T},'tot')}</tbody>`;
+  $('#mxn').textContent=`R$ mi. ${R.length>20?`As 20 linhas ${st.mm==='v'?'com maior posição':'que mais mudaram'} de ${ni.format(R.length)}; o total soma todas.`:''}`;
+  const bx=t.closest('.scroll');bx.scrollLeft=bx.scrollWidth}
+let evT;addEventListener('resize',()=>{clearTimeout(evT);evT=setTimeout(()=>{if(HX&&FP&&$('#evo'))desenhaEvo(FP)},150)});
+let FP=null;
+function reabre(k,quieto){const r=ROWS.find(x=>String(x.k)===String(k));if(!r){st.sel=null;return}st.sel=k;ficha(r,quieto!==false);$('#tb').querySelectorAll('tbody tr').forEach(tr=>tr.classList.toggle('sel',ROWS[+tr.dataset.i]===r))}
 const top=(P,key,name,n=12)=>agrupa(P,key).sort((a,b)=>b.v-a.v).slice(0,n).map(g=>({n:name(g.k),v:g.v}));
-function ficha(r){const el=$('#ficha');const P=r.P,tot=r.v;let h='';
-  const tabF=P.slice().sort((a,b)=>b[2]-a[2]).slice(0,40).map(p=>{const f=fundo(p[1]);return`<tr><td class="l"><span title="${esc(f.n)}">${esc(curto(f.n))}</span><br><span class="mut sm">${esc(f.g)}${f.tp==='inc'?' · incentivado':''}</span></td>${st.vis!=='pa'?`<td class="l"><span class="cod">${esc(PAP[p[0]].c)}</span></td>`:''}<td>${f2(p[2])}</td><td title="${f.pl>0?'PL do fundo em '+mesBR(H.ref)+': R$ '+f2(f.pl)+' mi':''}">${pctPL(p[2],f.pl)}</td><td class="${cl(p[2]-p[3])}">${sg(p[2]-p[3])}</td></tr>`}).join('');
-  const tf=`<h3 class="fh">Maiores posições</h3><div class="scroll"><table><thead><tr><th class="l">Fundo</th>${st.vis!=='pa'?'<th class="l">Papel</th>':''}<th>R$ mi</th><th>% do PL</th><th>Variação</th></tr></thead><tbody>${tabF}</tbody></table></div>`;
-  if(st.vis==='em'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em fundos em ${mesBR(H.ref)}, em ${r.pp.size} papéis e ${r.f.size} fundos.</p><div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Por papel (R$ mi · % do total)</h3>${barras(top(P,kPa,k=>PAP[k].c+' · '+(PAP[k].rem||PAP[k].ix)),tot)}</div></div>${tf}`}
-  else if(st.vis==='pa'){const p=PAP[r.k];h=`<h3>${esc(p.c)} · ${esc(p.em)}</h3><p class="mut sm">${esc(p.rem||p.ix)}${p.venc?' · vence em '+esc(p.venc):''}${p.est?' · estoque a mercado R$ '+f2(p.est)+' mi':''}${p.lei?' · Lei 12.431':''}. Em fundos: R$ ${f2(tot)} mi (${pctE(tot,p.est)} do estoque).</p><div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Variação no mês por gestor (R$ mi)</h3>${barras(agrupa(P,kGe).map(g=>({n:g.k+(g.v-g.a>=0?' ▲':' ▼'),v:Math.abs(g.v-g.a)})).sort((a,b)=>b.v-a.v).slice(0,12))}</div></div>${tf}`}
-  else{h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em debêntures em ${mesBR(H.ref)}, em ${r.pp.size} papéis de ${new Set(P.map(kEm)).size} emissores, por ${r.f.size} fundos.</p><div class="cols"><div><h3 class="fh">Por emissor (R$ mi · % da carteira)</h3>${barras(top(P,kEm,k=>k),tot)}</div><div><h3 class="fh">Por indexador (R$ mi · % da carteira)</h3>${barras(top(P,p=>ixOf(PAP[p[0]]),k=>k,6),tot)}</div></div>${tf}`}
-  el.innerHTML=`<section class="ficha2" id="f2">${h}</section>`;$('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
-function tudo(){PF=posicoes();kpis();tabelaVis();$('#ficha').innerHTML=''}
+function ficha(r,parado){const el=$('#ficha');const P=r.P,tot=r.v;let h='';
+  const tabF=P.filter(p=>p[2]>0).sort((a,b)=>b[2]-a[2]).slice(0,40).map(p=>{const f=fundo(p[1]);return`<tr><td class="l"><span title="${esc(f.n)}">${esc(curto(f.n))}</span><br><span class="mut sm">${esc(f.g)}${f.tp==='inc'?' · incentivado':''}</span></td>${st.vis!=='pa'?`<td class="l"><span class="cod">${esc(PAP[p[0]].c)}</span></td>`:''}<td>${f2(p[2])}</td><td title="${f.pl>0?'PL do fundo em '+mesBR(H.ref)+': R$ '+f2(f.pl)+' mi':''}">${pctPL(p[2],f.pl)}</td><td class="${cl(p[2]-p[3])}">${sg(p[2]-p[3])}</td>${HX?`<td class="${cl(p[5])}">${sg(p[5])}</td>`:''}</tr>`}).join('');
+  const tf=`<h3 class="fh">Maiores posições</h3><div class="scroll"><table><thead><tr><th class="l">Fundo</th>${st.vis!=='pa'?'<th class="l">Papel</th>':''}<th>R$ mi</th><th>% do PL</th><th>Variação ${perTxt()}</th>${HX?'<th>Compras menos vendas</th>':''}</tr></thead><tbody>${tabF}</tbody></table></div>`;
+  if(st.vis==='em'){h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em fundos em ${mesBR(H.ref)}, em ${r.pp.size} papéis e ${r.f.size} fundos.</p>${evolucao(P)}<div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Por papel (R$ mi · % do total)</h3>${barras(top(P,kPa,k=>PAP[k].c+' · '+(PAP[k].rem||PAP[k].ix)),tot)}</div></div>${tf}`}
+  else if(st.vis==='pa'){const p=PAP[r.k];h=`<h3>${esc(p.c)} · ${esc(p.em)}</h3><p class="mut sm">${esc(p.rem||p.ix)}${p.venc?' · vence em '+esc(p.venc):''}${p.est?' · estoque a mercado R$ '+f2(p.est)+' mi':''}${p.lei?' · Lei 12.431':''}. Em fundos: R$ ${f2(tot)} mi (${pctE(tot,p.est)} do estoque).</p>${evolucao(P)}<div class="cols"><div><h3 class="fh">Por gestor (R$ mi · % do total)</h3>${barras(top(P,kGe,k=>k),tot)}</div><div><h3 class="fh">Variação ${perTxt()} por gestor (R$ mi)</h3>${barras(agrupa(P,kGe).map(g=>({n:g.k+(g.v-g.a>=0?' ▲':' ▼'),v:Math.abs(g.v-g.a)})).sort((a,b)=>b.v-a.v).slice(0,12))}</div></div>${tf}`}
+  else{h=`<h3>${esc(r.k)}</h3><p class="mut sm">R$ ${f2(tot)} mi em debêntures em ${mesBR(H.ref)}, em ${r.pp.size} papéis de ${new Set(P.map(kEm)).size} emissores, por ${r.f.size} fundos.</p>${evolucao(P)}<div class="cols"><div><h3 class="fh">Por emissor (R$ mi · % da carteira)</h3>${barras(top(P,kEm,k=>k),tot)}</div><div><h3 class="fh">Por indexador (R$ mi · % da carteira)</h3>${barras(top(P,p=>ixOf(PAP[p[0]]),k=>k,6),tot)}</div></div>${tf}`}
+  el.innerHTML=`<section class="ficha2" id="f2">${h}</section>`;FP=P;if(HX){desenhaEvo(P);matriz(P)}if(!parado)$('#f2').scrollIntoView({behavior:'smooth',block:'start'})}
+function tudo(){FP=null;PF=posicoes();kpis();tabelaVis();$('#ficha').innerHTML=''}
 let tq;$('#q').oninput=e=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=e.target.value.trim().toLowerCase();st.n=50;tabelaVis()},150)};
-$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, valor de mercado no fim do mês. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação no mês = valor em ${mesBR(H.ref)} menos valor em ${mesBR(H.ant)}: inclui compras, vendas, marcação a mercado e amortizações. % do PL = posição dividida pelo patrimônio líquido do fundo informado na mesma carteira CDA. Estoque, emissor e remuneração vêm da base de debêntures (SND e ANBIMA, atualizada pelos arquivos que você sobe). O estoque é a quantidade em mercado de hoje vezes o PU mediano de marcação dos fundos na mesma carteira (sem ele, o PU indicativo ANBIMA), na mesma base de valor da carteira. Como a quantidade é de hoje e a carteira é do fim do mês de referência, recompras e resgates feitos depois podem levar o % acima de 100%; acima de 150% aparece como "–". Posições abaixo de R$ 100 mil nos dois meses aparecem somadas por papel. Papéis sem código na carteira aparecem pelo CNPJ do emissor.`;
-tudo();
+const notas=()=>{$('#note').innerHTML=`Fonte: <a href="https://dados.cvm.gov.br/dataset/fi-doc-cda">carteira mensal dos fundos (CDA) da CVM</a>, valor de mercado no fim do mês. A CVM deixa os fundos manterem posições em sigilo por até 90 dias, por isso a referência é o mês mais recente já aberto. Variação = valor em ${mesBR(H.ref)} menos o valor no início do período escolhido: inclui compras, vendas, marcação a mercado, juros e amortizações.${HX?` Compras menos vendas é só a parte que veio de mudança na quantidade de papéis, ao preço do fim de cada mês; vencimento e resgate antecipado contam como saída, e o papel que muda de um fundo para outro aparece como venda em um e compra no outro. Mês em que o fundo não entregou a carteira repete a última conhecida. FIPs, que só entregam em alguns meses do ano, repetem a carteira mais próxima e podem mostrar a mudança com atraso.`:''} % do PL = posição dividida pelo patrimônio líquido do fundo informado na mesma carteira CDA. Estoque, emissor e remuneração vêm da base de debêntures (SND e ANBIMA, atualizada pelos arquivos que você sobe). O estoque é a quantidade em mercado de hoje vezes o PU mediano de marcação dos fundos na mesma carteira (sem ele, o PU indicativo ANBIMA), na mesma base de valor da carteira. Como a quantidade é de hoje e a carteira é do fim do mês de referência, recompras e resgates feitos depois podem levar o % acima de 100%; acima de 150% aparece como "–". Posições abaixo de R$ 100 mil ${HX?'em todos os meses':'nos dois meses'} aparecem somadas por papel. Papéis sem código na carteira aparecem pelo CNPJ do emissor.`};
+notas();tudo();historico();
 })();
 </script>
 <script>(function(){var b=document.getElementById('tema'),d=document.documentElement;function r(){var e=d.dataset.theme==='dark',t=e?'Mudar para modo claro':'Mudar para modo escuro';b.title=t;b.setAttribute('aria-label',t);var l=b.querySelector('.tema-l');if(l)l.textContent=e?'Modo claro':'Modo escuro'}b.addEventListener('click',function(){var n=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('raiox-tema',n)}catch(e){}d.dataset.theme=n;r()});new MutationObserver(r).observe(d,{attributes:true,attributeFilter:['data-theme']});r()})()</script>
