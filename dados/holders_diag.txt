@@ -9,3 +9,17 @@ referência 202608, anterior 202607
 fundos 4292, gestores 294, papéis 2554 (sem cadastro SND: 195), posições 213680
 total em debêntures (identificado) R$ 832.74 bi; sigiloso R$ 1.24 bi
 tamanho 6760968
+histórico 202508 a 202608: 300690 posições, 5107 fundos, 3329 papéis, 912 posições repetidas por falta de entrega, tamanho 7220909
+  202508: R$ 711.4 bi, compras menos vendas R$ 0.0 bi, 26331 fundos, 0 sem entrega
+  202509: R$ 729.8 bi, compras menos vendas R$ 16.9 bi, 26404 fundos, 13 sem entrega
+  202510: R$ 751.3 bi, compras menos vendas R$ 28.0 bi, 26044 fundos, 14 sem entrega
+  202511: R$ 769.6 bi, compras menos vendas R$ 18.6 bi, 26138 fundos, 48 sem entrega
+  202512: R$ 785.0 bi, compras menos vendas R$ 19.6 bi, 27014 fundos, 25 sem entrega
+  202601: R$ 800.8 bi, compras menos vendas R$ 9.2 bi, 26307 fundos, 25 sem entrega
+  202602: R$ 817.1 bi, compras menos vendas R$ 16.6 bi, 26826 fundos, 13 sem entrega
+  202603: R$ 828.1 bi, compras menos vendas R$ 21.8 bi, 27081 fundos, 16 sem entrega
+  202604: R$ 806.0 bi, compras menos vendas R$ -15.0 bi, 26519 fundos, 8 sem entrega
+  202605: R$ 810.6 bi, compras menos vendas R$ 4.6 bi, 26564 fundos, 31 sem entrega
+  202606: R$ 815.6 bi, compras menos vendas R$ 10.0 bi, 27396 fundos, 31 sem entrega
+  202607: R$ 818.4 bi, compras menos vendas R$ 1.0 bi, 26554 fundos, 15 sem entrega
+  202608: R$ 832.7 bi, compras menos vendas R$ 13.4 bi, 26520 fundos, 0 sem entrega
