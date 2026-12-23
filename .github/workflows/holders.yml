@@ -8,7 +8,7 @@ on:
     paths: ['coleta/holders.py', 'dados/deb_cadastro.json', '.github/workflows/holders.yml']
 permissions:
   contents: write
-concurrency: {group: holders, cancel-in-progress: false}
+concurrency: {group: 'holders-${{ github.ref }}', cancel-in-progress: false}
 jobs:
   holders:
     runs-on: ubuntu-latest
@@ -22,7 +22,7 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add dados/holders.json dados/holders_diag.txt
+          git add dados/holders.json dados/holders_hist.json.gz dados/holders_diag.txt
           git commit -m "Detentores de debêntures $(date -u +%F)" || exit 0
           git pull --rebase -X theirs origin ${GITHUB_REF_NAME}
           git push origin HEAD:${GITHUB_REF_NAME}

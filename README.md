@@ -14,7 +14,7 @@ Captação líquida e patrimônio dos fundos de debêntures incentivadas (Lei 12
 
 ## Detentores de debêntures (`detentores.html`)
 
-Quem carrega cada debênture, por emissor, papel ou gestor, com a variação sobre o mês anterior. `coleta/holders.py` roda no GitHub Actions (`.github/workflows/holders.yml`, às segundas às 07h30) e grava `dados/holders.json` a partir da carteira mensal dos fundos (CDA) da CVM. A referência é o mês mais recente sem posições em sigilo (a CVM permite até 90 dias). Emissor, remuneração e estoque vêm de `dados/deb_cadastro.json`, gerado da base de debêntures (SND e ANBIMA).
+Quem carrega cada debênture, por emissor, papel ou gestor, com a variação em 1, 3, 6 e 12 meses separada em compras menos vendas e o resto (preço, juros, amortização), e a evolução mês a mês na ficha. `coleta/holders.py` roda no GitHub Actions (`.github/workflows/holders.yml`, às segundas às 07h30) e grava `dados/holders.json` a partir da carteira mensal dos fundos (CDA) da CVM. O histórico de 13 meses fica em `dados/holders_hist.json.gz` e só é refeito quando o mês de referência muda. A referência é o mês mais recente sem posições em sigilo (a CVM permite até 90 dias). Emissor, remuneração e estoque vêm de `dados/deb_cadastro.json`, gerado da base de debêntures (SND e ANBIMA).
 
 ## Curva de juros (`curva.html`)
 
