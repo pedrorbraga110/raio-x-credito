@@ -14,11 +14,11 @@ daily_treasury_real_yield_curve 2024: 250 dias
 daily_treasury_real_yield_curve 2025: 249 dias
 daily_treasury_real_yield_curve cabeçalho: ['Date', '5 YR', '7 YR', '10 YR', '20 YR', '30 YR']
 daily_treasury_real_yield_curve 2026: 248 dias
-SOFR NY Fed: 1745 dias
-datas 1748 (2020-01-02 a 2026-12-29)
+SOFR NY Fed: 1746 dias
+datas 1749 (2020-01-02 a 2026-12-30)
 prazos UST (meses): [1.0, 1.5, 2.0, 3.0, 4.0, 6.0, 12, 24, 36, 60, 84, 120, 240, 360]
 prazos TIPS (meses): [60, 84, 120, 240, 360]
-último dia UST: [4.34, 4.43, 4.45, 4.47, 4.57, 4.63, 4.75, 4.85, 4.86, 4.89, 4.97, 5.07, 5.49, 5.46]
-último dia TIPS: [2.73, 2.8, 2.89, 3.14, 3.29]
-último dia SOFR: [None, 4.10019, 3.9892, 3.85386]
-tamanho 248181
+último dia UST: None
+último dia TIPS: None
+último dia SOFR: [None, 4.10788, 3.99268, 3.85709]
+tamanho 248235
