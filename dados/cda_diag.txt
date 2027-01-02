@@ -1,4 +1,4 @@
-CDA 202609: 25639 fundos
+CDA 202609: 25640 fundos
 ok https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_202609.zip
 CDA 202610: 25539 fundos
 ok https://dados.cvm.gov.br/dados/FI/DOC/CDA/DADOS/cda_fi_202610.zip
